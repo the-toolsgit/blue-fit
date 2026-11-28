@@ -134,6 +134,9 @@ iPhone web apps can't alert while locked. The app keeps the screen on during a w
 45 s per set + each exercise's rest between sets + 1 min setup per exercise, rounded to 5 min. A drop set adds ½ min.
 - 3 exercises × 3 sets, 2 min rest: 9 × 0.75 + 8 × 2 + 3 ≈ 26 → ~25 min.
 
+**Why did my workout take longer than the estimate?**
+The estimate is the work and the planned rest only. Warm-ups, longer rests, walking between machines and waiting for equipment aren't counted, so real workouts usually run longer.
+
 ## Plan and routines
 
 **How do I edit my plan?**
