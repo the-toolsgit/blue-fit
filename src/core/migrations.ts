@@ -791,6 +791,15 @@ export const MIGRATIONS: Migration[] = [
       return changed ? { ...d, exercises } : null;
     },
   },
+  {
+    // Nov 28 2026 (Leo): the reverse cable crossover is both arms at once, cables crossed; its figure showed one arm.
+    // App copies still on the one-arm figure get the two-arm one.
+    id: "2026-11-28-reverse-crossover-both-arms",
+    run(d) {
+      const was = buildFigure("reverse-fly-cable"), figure = buildFigure("reverse-fly-cable-both");
+      return replaceAppFigures(d, { "reverse-cable-crossover": { was: [figureHash(was)], figure: figure as Exercise["figure"] } });
+    },
+  },
 ];
 
 type FigureUpdates = Record<string, { was: string[]; figure: Exercise["figure"] }>;
