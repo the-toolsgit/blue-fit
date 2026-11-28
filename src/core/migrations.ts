@@ -826,6 +826,17 @@ export const MIGRATIONS: Migration[] = [
       } : e)) };
     },
   },
+  {
+    // Nov 28 2026 (Leo): preacher curl, angled body is fine; the armpit stays tight on the pad (replaces the tip above)
+    id: "2026-11-28-preacher-armpit",
+    run(d) {
+      const swap: Record<string, string> = { "Chest on the pad, shoulders back and down.": "Angle your body so the arm lies flat, armpit tight on the top of the pad, shoulder back and down.", "Shoulders rolling forward.": "Shoulder rolling forward." };
+      const hit = (e: Exercise) => e.id === "one-arm-dumbbell-preacher-curl" && !e.isCustom && [...(e.tips ?? []), ...(e.avoid ?? [])].some((x) => swap[x]);
+      if (!d.exercises.some(hit)) return null;
+      const fix = (l?: string[]) => l?.map((x) => swap[x] ?? x);
+      return { ...d, exercises: d.exercises.map((e) => (hit(e) ? { ...e, tips: fix(e.tips), avoid: fix(e.avoid) } as Exercise : e)) };
+    },
+  },
 ];
 
 type FigureUpdates = Record<string, { was: string[]; figure: Exercise["figure"] }>;
