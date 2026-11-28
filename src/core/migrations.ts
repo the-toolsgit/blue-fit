@@ -810,6 +810,22 @@ export const MIGRATIONS: Migration[] = [
       return { ...d, exercises: d.exercises.map((e) => (hit(e) ? { ...e, setup: e.setup.map((x) => (x === was ? now : x)) } : e)) };
     },
   },
+  {
+    // Nov 28 2026 (Leo): dumbbell preacher curl is one arm at a time; keep the shoulders back (they drift forward).
+    // Only while the lines still read as before.
+    id: "2026-11-28-preacher-one-arm-shoulders",
+    run(d) {
+      const hit = (e: Exercise) => e.id === "one-arm-dumbbell-preacher-curl" && !e.isCustom && e.setup.includes("One arm or both.");
+      if (!d.exercises.some(hit)) return null;
+      const add = (l: string[], x: string) => (l.includes(x) ? l : [...l, x]);
+      return { ...d, exercises: d.exercises.map((e) => (hit(e) ? {
+        ...e,
+        setup: e.setup.map((x) => (x === "One arm or both." ? "One arm at a time." : x)),
+        tips: add(e.tips ?? [], "Chest on the pad, shoulders back and down."),
+        avoid: add(e.avoid ?? [], "Shoulders rolling forward."),
+      } : e)) };
+    },
+  },
 ];
 
 type FigureUpdates = Record<string, { was: string[]; figure: Exercise["figure"] }>;
