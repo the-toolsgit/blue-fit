@@ -800,6 +800,16 @@ export const MIGRATIONS: Migration[] = [
       return replaceAppFigures(d, { "reverse-cable-crossover": { was: [figureHash(was)], figure: figure as Exercise["figure"] } });
     },
   },
+  {
+    // Nov 28 2026 (Leo): reverse cable crossover, say to face the machine. Only while the line still reads as before.
+    id: "2026-11-28-reverse-crossover-face",
+    run(d) {
+      const was = "Pulleys at or above shoulder height.", now = "Face the machine, pulleys at or above shoulder height.";
+      const hit = (e: Exercise) => e.id === "reverse-cable-crossover" && !e.isCustom && e.setup.includes(was);
+      if (!d.exercises.some(hit)) return null;
+      return { ...d, exercises: d.exercises.map((e) => (hit(e) ? { ...e, setup: e.setup.map((x) => (x === was ? now : x)) } : e)) };
+    },
+  },
 ];
 
 type FigureUpdates = Record<string, { was: string[]; figure: Exercise["figure"] }>;
