@@ -9,9 +9,9 @@ export const RECOVERY_COLOR: Record<Recovery, string> = { recovering: "var(--rec
 export type VolumeStage = "none" | "started" | "half" | "target" | "above";
 export const STAGE_STYLE: Record<VolumeStage, { color: string; fill: number; label: string }> = {
   none: { color: "var(--map-guide)", fill: 0, label: "Not yet" },
-  // Gray, not the accent (Nov 27 2026): only In target and Above are colors
-  started: { color: "var(--map-line)", fill: 0.22, label: "Started" },
-  half: { color: "var(--map-half)", fill: 0.62, label: "Halfway" },
+  // Lighter shades of the In target green (Leo, Nov 29 2026), never the accent
+  started: { color: "var(--map-started)", fill: 0.4, label: "Started" },
+  half: { color: "var(--map-half)", fill: 0.6, label: "Halfway" },
   target: { color: "var(--good)", fill: 0.75, label: "In target" },
   above: { color: "var(--pink-2)", fill: 0.75, label: "Above" },
 };

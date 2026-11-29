@@ -14,7 +14,9 @@
   --fig2: #2b5aa6;
   /* Muscle-map body outline (Plan, Progress): gray in every accent, so it never reads as a muscle color (Nov 27 2026) */
   --fig-hi: color-mix(in srgb, var(--fig) 55%, #ffffff); /* the lighter accent: equipment detail (bench rack, plate) */
-  --map-line: #7a8089; --map-guide: #3e4248; --map-half: #b4bac2;
+  --map-line: #7a8089; --map-guide: #3e4248;
+  /* Progress map steps toward the target: lighter shades of the In target green (Leo, Nov 29 2026) */
+  --map-started: color-mix(in srgb, var(--good) 45%, #ffffff); --map-half: color-mix(in srgb, var(--good) 70%, #ffffff);
   /* Your targets map (Leo, Nov 27 2026): in the app's range, above it (priority = --good) */
   --plan-normal: #31aa76; --plan-above: #c67aff;
   --neon: #3d9bff;
