@@ -50,7 +50,11 @@ describe("time estimate", () => {
 
 describe("plates (standard gym plates, unlimited)", () => {
   it("heaviest first, as many as needed", () => {
-    expect(platesFor(70).plates).toEqual([45, 25]);
+    // Same count: one plate size wins (Leo, Dec 1 2026)
+    expect(platesFor(70).plates).toEqual([35, 35]);
+    expect(platesFor(50).plates).toEqual([25, 25]);
+    expect(platesFor(140).plates).toEqual([35, 35, 35, 35]);
+    expect(platesFor(90).plates).toEqual([45, 45]);
     // Fewest plates, not heaviest first (Leo, Nov 23 2026)
     expect(platesFor(60).plates).toEqual([35, 25]);
     expect(platesFor(80).plates).toEqual([45, 35]);

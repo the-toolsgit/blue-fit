@@ -5,7 +5,8 @@ export const STANDARD_PLATES = [45, 35, 25, 10, 5, 2.5] as const;
 export interface PlateResult { plates: number[]; loaded: number; remainder: number }
 
 /** Plates for ONE sleeve (one side of a bar, or the single sleeve of a T-bar), heaviest first: the fewest plates that
- *  make the weight (Leo, Nov 23 2026: 60 = 35 + 25, not 45 + 10 + 5); ties go to the heavier plates. A weight the
+ *  make the weight (Leo, Nov 23 2026: 60 = 35 + 25, not 45 + 10 + 5); on a tie, all one size
+ *  if that works, else the heavier plates. A weight the
  *  plates can't make exactly loads the most they can under it. */
 export function platesFor(weight: number): PlateResult {
   // In half pounds, so 2.5 lb is a whole number
@@ -17,9 +18,12 @@ export function platesFor(weight: number): PlateResult {
   for (let w = 1; w <= target; w++) for (const p of sizes) if (p <= w && best[w - p] + 1 < best[w]) { best[w] = best[w - p] + 1; from[w] = p; }
   let w = target;
   while (w > 0 && best[w] === Infinity) w--;
-  const plates: number[] = [];
+  let plates: number[] = [];
   for (let x = w; x > 0; x -= from[x]) plates.push(from[x] / 2);
   plates.sort((a, b) => b - a);
+  // Same count, one plate size wins (Leo, Dec 1 2026: 70 = 35 × 2, not 45 + 25); the heaviest such size
+  const same = sizes.find((p) => w > 0 && w % p === 0 && w / p === best[w]);
+  if (same && best[w] > 1) plates = new Array<number>(best[w]).fill(same / 2);
   const loaded = w / 2;
   return { plates, loaded, remainder: Math.round((weight - loaded) * 100) / 100 };
 }

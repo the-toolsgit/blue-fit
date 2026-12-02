@@ -313,6 +313,7 @@ Under 1 year ×0.75 · 3+ years ×1.1 · age 40–59 ×0.92 · 60+ ×0.85 · sle
 **What does "Plates per side" show?**
 The fewest standard plates (45, 35, 25, 10, 5, 2.5) for the weight you typed for one side.
 - 60 → 35 + 25 (not 45 + 10 + 5).
+- Same count: one plate size wins. 70 → 35 × 2 (not 45 + 25).
 - A weight they can't make loads the most under it and says what's left.
 
 **Can I set my gym's plates?**
