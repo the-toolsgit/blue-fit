@@ -177,9 +177,6 @@ html, body { overflow: hidden; }
 /* Always the tall size, pushed 66 px down without a dock: it slides up (a transform: no relayout each frame) */
 body:has(.dock > *) .bottom-fade { transform: translate3d(0, 0, 0); }
 .dock { position: fixed; z-index: 25; left: 50%; transform: translate3d(-50%, 0, 0); bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 18px); transition: bottom 0.32s var(--ease); width: min(560px, calc(100% - 24px)); display: grid; gap: 8px; }
-/* While typing (iPhone keyboard open): the bars hide, then come back fresh once it has closed (ui/keyboard.ts; Dec 3 2026,
-   they were left mid-screen at the keyboard's top edge) */
-:root[data-kb] .tabbar, :root[data-kb] .dock, :root[data-kb] .bottom-fade { display: none; }
 .dock > * { animation: dockIn 0.4s var(--ease) both; }
 @keyframes dockIn { from { opacity: 0; transform: translateY(16px); } }
 
