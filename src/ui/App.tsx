@@ -17,6 +17,7 @@ import { PlanScreen } from "./screens/Plan";
 import { SettingsScreen } from "./screens/Settings";
 import { SummaryScreen } from "./screens/Summary";
 import { TodayScreen } from "./screens/Today";
+import { watchKeyboard } from "./keyboard";
 
 // Heavier screens (charts, drag and drop) load on first visit.
 // The logger loads when first opened (it brings the drag library); the rest of startup stays smaller
@@ -97,6 +98,9 @@ export function App() {
       setInterval(check, 30 * 60_000);
     },
   });
+
+  // Fixed bottom bars hide while typing and come back once the iPhone keyboard has closed (ui/keyboard.ts)
+  useEffect(() => watchKeyboard(), []);
 
   // Gray is the only look (Nov 24 2026): index.html sets data-look="gray" and data-theme="dark" on <html>.
   useEffect(() => {
