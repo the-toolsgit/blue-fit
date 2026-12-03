@@ -1,6 +1,7 @@
 // Workout logger. Built for one hand and sweaty fingers: the current set is expanded with big steppers
 // and one big Done button; everything saves on every tap; rest starts automatically.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { scroller } from "../scroller";
 import { DndContext, MeasuringStrategy, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent, type DraggableAttributes, type DraggableSyntheticListeners, type Modifier } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -54,7 +55,7 @@ function scrollBelowHeader(el: HTMLElement | undefined, behavior: ScrollBehavior
   const header = (document.querySelector(".page > header") as HTMLElement | null)?.offsetHeight ?? 0;
   let top = 0;
   for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
-  window.scrollTo({ top: Math.max(0, top - header - 10), behavior });
+  scroller().scrollTo({ top: Math.max(0, top - header - 10), behavior });
 }
 
 export function WorkoutScreen() {
@@ -123,7 +124,7 @@ export function WorkoutScreen() {
     if (!sorting || !k) return;
     keepTop.current = null;
     const el = refs.current.get(k.id);
-    if (el) window.scrollBy(0, el.getBoundingClientRect().top - k.top);
+    if (el) scroller().scrollBy(0, el.getBoundingClientRect().top - k.top);
   }, [sorting]);
   // First workout after this change: the current card slides open a little and back once, to show the swipe
   useEffect(() => {

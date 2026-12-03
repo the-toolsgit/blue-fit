@@ -1,6 +1,8 @@
 // iPhone keyboard vs. the fixed bottom bars (Leo, Dec 3 2026): after typing a weight, iOS can leave the tab bar, dock
 // and bottom fade drawn where the keyboard's top edge was (mid-screen). While a text field has focus they are hidden
 // (`data-kb` on <html>); they come back only once the keyboard has fully closed, so iOS draws them fresh in place.
+import { resetWindowScroll } from "./scroller";
+
 const TYPING = (el: Element | null) =>
   !!el && (el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable)
     || (el instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(el.type)));
@@ -16,8 +18,8 @@ export function watchKeyboard(): () => void {
     // Wait for the keyboard to finish closing (at most ~1.5 s)
     if (!closed() && tries++ < 12) { timer = window.setTimeout(show, 120); return; }
     delete root.dataset.kb;
-    // Nudge iOS to re-place fixed layers
-    window.scrollTo(window.scrollX, window.scrollY);
+    // iOS may have scrolled the window to show the field: put it back (the page scrolls in #app-scroll)
+    resetWindowScroll();
   };
   const onIn = (e: FocusEvent) => { if (TYPING(e.target as Element)) { window.clearTimeout(timer); root.dataset.kb = ""; } };
   const onOut = () => { window.clearTimeout(timer); tries = 0; timer = window.setTimeout(show, 60); };
