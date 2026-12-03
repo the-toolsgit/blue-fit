@@ -17,7 +17,6 @@ import { PlanScreen } from "./screens/Plan";
 import { SettingsScreen } from "./screens/Settings";
 import { SummaryScreen } from "./screens/Summary";
 import { TodayScreen } from "./screens/Today";
-import { resetWindowScroll, scroller } from "./scroller";
 
 // Heavier screens (charts, drag and drop) load on first visit.
 // The logger loads when first opened (it brings the drag library); the rest of startup stays smaller
@@ -119,16 +118,13 @@ export function App() {
   // tap the bar, or open another screen.
   useEffect(() => {
     const root = document.documentElement;
-    // Scroll events don't bubble: catch the page scroller's on the way down (it may mount after this runs)
-    const onScroll = (e: Event) => {
-      if (e.target === document || e.target === window) { resetWindowScroll(); return; } // the window never scrolls
-      if (e.target !== scroller()) return;
-      const y = scroller().scrollTop;
+    const onScroll = () => {
+      const y = window.scrollY;
       if (y < 60) delete root.dataset.compact;
       else if (y > 80) root.dataset.compact = "";
     };
-    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
   // Swipe left / right on a main tab screen switches to the next / previous tab. Skipped where a sideways swipe
   // already means something: horizontally scrolling rows, charts and the muscle-map caption (touch-action pan-y),
@@ -199,9 +195,7 @@ export function App() {
   return (
     <div className="app">
       <div className="bg-fx" />
-      <div id="app-scroll" className="app-scroll">
-        <main key={route.join("/")}><ErrorBoundary resetKey={route.join("/")}><Suspense fallback={<Loading />}>{screen}</Suspense></ErrorBoundary></main>
-      </div>
+      <main key={route.join("/")}><ErrorBoundary resetKey={route.join("/")}><Suspense fallback={<Loading />}>{screen}</Suspense></ErrorBoundary></main>
       {ready && <RestTimerDock />}
       <div className="bottom-fade" aria-hidden="true" />
       <nav className="tabbar glass" aria-label="Main" onClick={() => { delete document.documentElement.dataset.compact; }}>

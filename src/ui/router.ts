@@ -1,13 +1,12 @@
 // Hash routing (GitHub Pages has no SPA fallback): #/today, #/workout, #/exercise/:id, …
 import { useEffect, useState } from "react";
-import { scroller } from "./scroller";
 
 const parse = () => (location.hash.replace(/^#\/?/, "") || "today").split("/").map(decodeURIComponent);
 
 export function useRoute(): string[] {
   const [r, setR] = useState(parse);
   useEffect(() => {
-    const f = () => { setR(parse()); scroller().scrollTo({ top: 0 }); };
+    const f = () => { setR(parse()); window.scrollTo({ top: 0 }); };
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);

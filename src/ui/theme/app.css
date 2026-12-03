@@ -31,11 +31,7 @@ ul { margin: 0; padding-left: 18px; }
   background-size: 28px 28px; mask-image: linear-gradient(to bottom, black, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%); }
 
 /* ---------- Layout ---------- */
-/* The page scrolls inside .app-scroll, never the window (Dec 3 2026): with a scrolled window, iPhone drew the fixed tab
-   bar, dock and fade mid-screen or at the top. html and body stay put at the screen size. */
-html, body { overflow: hidden; }
-.app { height: 100%; }
-.app-scroll { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
+.app { min-height: 100%; }
 .page { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(64px + env(safe-area-inset-bottom) + 112px); animation: pageIn 0.42s var(--ease) both; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: none; } }
 /* Switching tabs with a swipe: the new tab slides in from the side you swiped toward (no fade) */
