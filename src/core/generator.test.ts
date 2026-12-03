@@ -31,6 +31,14 @@ describe("plan generator", () => {
     for (const d of days) expect(d.slots.reduce((a, s) => a + s.sets, 0)).toBeLessThanOrEqual(setsForMinutes(80));
   });
 
+  it("traps only on Pull days (Leo, Dec 3 2026)", () => {
+    for (const trainDays of [SIX, [1, 2, 3, 4, 5], [1, 3, 5, 6]]) for (const seed of [1, 2, 3]) {
+      const days = generatePlan({ goal: "growth", trainDays, maxMinutes: 75, targets, exercises: cat.exercises, seed });
+      for (const d of days.filter((x) => x.title.startsWith("Push")))
+        expect(d.slots.filter((s) => cat.exMap.get(s.exerciseId)!.volume.some((v) => v.group === "traps" && v.weight === 1)).map((s) => s.exerciseId), d.title).toEqual([]);
+    }
+  });
+
   it("no exercise twice in a week, mostly top picks, 2–4 sets each", () => {
     const days = generatePlan({ goal: "growth", trainDays: SIX, maxMinutes: 75, targets, exercises: cat.exercises, seed: 1 });
     const all = ids(days);

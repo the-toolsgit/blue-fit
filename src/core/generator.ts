@@ -123,9 +123,9 @@ export function chooseThemes(trainDays: number[], targets: VolumeTarget[]): Map<
   return best;
 }
 
-/** Pull-family muscles that also fit a Push day (*judgment*: common practice trains rear delts and traps with the
- *  shoulders, forearms with the arms), so Push and Pull days can even out */
-const ALSO_PUSH = new Set<MuscleGroup>(["rearDelts", "traps", "forearms"]);
+/** Pull-family muscles that also fit a Push day (*judgment*: common practice trains rear delts with the shoulders,
+ *  forearms with the arms), so Push and Pull days can even out. Not traps: Pull days only (Leo, Dec 3 2026) */
+const ALSO_PUSH = new Set<MuscleGroup>(["rearDelts", "forearms"]);
 /** Days whose theme trains this muscle (abs and neck: any day) */
 export const allowedDaysFor = (g: MuscleGroup, trainDays: number[], themeOf: Map<number, Theme>) =>
   trainDays.filter((d) => FAMILY[g] === "core" || THEME_FAMILIES[themeOf.get(d)!].includes(FAMILY[g])
