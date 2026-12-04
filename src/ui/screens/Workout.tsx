@@ -415,7 +415,9 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   // Today already proves it: a done set at that weight or heavier reached the plan's reps → no "go down"
   // (new rep range: doing the suggested weight for today's reps is enough)
   const heavyNow = heavy && e.sets.some((x) => x.done && x.type === "working" && (x.weight ?? 0) >= (newRange ? heavy.weight : heavy.from) && (x.reps ?? 0) >= repMin);
-  const hint = hint1.kind === "addWeight" ? hint1
+  // Already doing it: a done set at the suggested weight or heavier hides "go up", Use tapped or not (Leo, Dec 4 2026)
+  const upNow = hint1.kind === "addWeight" && e.sets.some((x) => x.done && x.type === "working" && (x.weight ?? 0) >= hint1.weight);
+  const hint = hint1.kind === "addWeight" ? (upNow ? ({ kind: "none" } as const) : hint1)
     : heavy && !heavyNow ? ({ kind: "lowerWeight", weight: heavy.weight, reps: repMin, got: heavy.reps, from: heavy.from } as const)
     : ({ kind: "none" } as const);
   // Settings → Inline workout tips turns off every tip in the card (go up/down and the effort notes)
