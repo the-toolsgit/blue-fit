@@ -50,4 +50,4 @@ In the browser (dev server, iPhone size):
 - [x] D9 Reduced motion, 44px taps on new controls, no console errors.
 
 Results (Dec 8 2026): 500 random Spotlight setups + Traditional comparison, no crash; one bug found and fixed (a lift that trains two Spotlight muscles, like a deadlift for hamstrings + glutes, could repeat in the week). Edits after building (swap/remove/add/superset/duplicate/backup) and weeks 1–8 (sets, failure, extra sets, workouts) pass as tests (`spotlight.flow.test.ts`). Browser: Spotlight done card + deload suggestion after week 6, Switch Spotlight keeps every answer, Traditional workout logged → summary → History → Progress → Settings (v0.1.295) fine, no new console errors.
-- [ ] D10 Report to Leo: what was tested, what broke, what was fixed, what's left for his phone.
+- [x] D10 Report to Leo: what was tested, what broke, what was fixed, what's left for his phone.
