@@ -518,6 +518,14 @@ export function buildFigure(templateId: string, adj: FigureAdjust = {}): FigureS
     props.push({ cable: t.pulley, to: t.cableTo ?? (side ? "ha" : "barmid") });
   }
   if (!side && prop === "cable" && t.pulley && !t.cableTo) props.push({ bar: 1 });
+  // One arm (front view): the free arm hangs still at the side and holds nothing (Leo, Dec 8 2026: a one-arm upright row
+  // moved both arms). Side views draw one arm anyway.
+  if (!side && adj.oneArm) {
+    (spec.base as any).L = { ua: 8, fa: 8 };
+    for (const k of ["A", "B"] as const) if ((spec as any)[k]) delete (spec as any)[k].L;
+    spec.props = props.filter((q) => q.db !== "haL" && q.to !== "haL" && !(q.hold && q.arm === "L"));
+    return spec;
+  }
   spec.props = props;
   return spec;
 }

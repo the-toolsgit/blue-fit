@@ -7,7 +7,7 @@ import figureAudit from "./seed/figure-audit.json";
 import figureMachines from "./seed/figure-machines.json";
 import formTempoWas from "./seed/form-tempo-was.json";
 import exerciseSeed from "./seed/exercises.json";
-import { benchBarDetail, buildFigure, withPlates } from "./figure/templates";
+import { benchBarDetail, buildFigure, withPlates, type FigureAdjust } from "./figure/templates";
 import exerciseJobs from "./seed/exercise-jobs.json";
 import extraExercises from "./seed/extra-exercises.json";
 import textWas from "./seed/text-review-was.json";
@@ -846,6 +846,24 @@ export const MIGRATIONS: Migration[] = [
       if (!d.exercises.some(hit)) return null;
       const fix = (l?: string[]) => l?.map((x) => swap[x] ?? x);
       return { ...d, exercises: d.exercises.map((e) => (hit(e) ? { ...e, setup: fix(e.setup), avoid: fix(e.avoid) } as Exercise : e)) };
+    },
+  },
+  {
+    // Dec 8 2026 (Leo: "one arm should stay down"): one-arm front-view figures moved both arms; the free arm now hangs
+    // still. Phone copies still on the app's two-arm figure get the new one (a figure the user picked stays).
+    id: "2026-12-08-one-arm-figures",
+    run(d) {
+      // (as the database gives them: plates drawn on a Smith or bar figure)
+      const eq: Record<string, string> = { "smith-machine-one-arm-upright-row": "smith" };
+      const list: [string, string, FigureAdjust][] = [
+        ["single-arm-cable-crossover", "fly-cable", {}], ["cable-press-around", "press-around", {}],
+        ["standing-palm-in-one-arm-dumbbell-press", "press-overhead-standing", { equipmentProp: "db", grip: "neutral" }],
+        ["dumbbell-one-arm-shoulder-press", "press-overhead-standing", { equipmentProp: "db" }], ["one-arm-side-laterals", "lateral-raise", {}],
+        ["dumbbell-one-arm-upright-row", "upright-row", { equipmentProp: "db" }], ["smith-machine-one-arm-upright-row", "upright-row-smith", {}],
+        ["overhead-trap", "y-raise", {}], ["katana-cable-triceps-extension", "katana", {}],
+      ];
+      const fig = (id: string, t: string, adj: FigureAdjust) => withPlates(buildFigure(t, adj), eq[id] ?? "dumbbell");
+      return replaceAppFigures(d, Object.fromEntries(list.map(([id, t, adj]) => [id, { was: [figureHash(fig(id, t, adj)), figureHash(buildFigure(t, adj))], figure: fig(id, t, { ...adj, oneArm: true }) as Exercise["figure"] }])));
     },
   },
 ];
