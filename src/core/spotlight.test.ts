@@ -108,12 +108,19 @@ describe("Spotlight picks and Maintain", () => {
 });
 
 describe("Supersets: one spot in the gym (Leo's table)", () => {
-  const e = (equipment: Exercise["equipment"], id: string) => ({ id, equipment } as Exercise);
+  const e = (equipment: Exercise["equipment"], id: string) => ({ id, name: id, equipment } as Exercise);
   it.each([
     ["cable", "cable", true], ["dumbbell", "dumbbell", true], ["dumbbell", "machine", true], ["cable", "dumbbell", true],
     ["fixedBar", "smith", true], ["smith", "smith", true], ["barbell", "barbell", true],
     ["machine", "machine", false], ["cable", "machine", false], ["cable", "smith", false], ["cable", "barbell", false], ["plateMachine", "machine", false],
   ] as const)("%s + %s → %s", (a, b, ok) => { expect(supersetOk(e(a, a + "1"), e(b, b + "2"))).toBe(ok); });
+  it("a dumbbell or EZ-bar curl on a preacher pad holds the preacher bench: not with a cable, yes with another preacher curl or a free dumbbell", () => {
+    const zott = { id: "zottman-preacher-curl", name: "Zottman Preacher Curl", equipment: "dumbbell", setup: ["Upper arms flat on the pad, palms up."] } as Exercise;
+    const dbPreacher = { id: "db-preacher", name: "Dumbbell Preacher Curl", equipment: "dumbbell" } as Exercise;
+    expect(supersetOk(zott, e("cable", "pushdown"))).toBe(false);
+    expect(supersetOk(zott, dbPreacher)).toBe(true);
+    expect(supersetOk(zott, e("dumbbell", "db-kickback"))).toBe(true);
+  });
 });
 
 describe("Spotlight build", () => {

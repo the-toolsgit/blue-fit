@@ -297,11 +297,17 @@ const PORTABLE = new Set(["dumbbell", "fixedBar"]);
 /** Spots that hold more than one exercise: the same cable station, Smith or bar. A machine or anything else is its own
  *  spot (two different machines can't be held at once in a gym) */
 const SHARED_SPOT = new Set(["cable", "smith", "barbell"]);
+/** Dumbbells or a fixed bar on a preacher pad: the preacher bench is fixed, so the exercise is held at that bench (Leo,
+ *  Dec 8 2026: a Zottman Preacher Curl with a cable pushdown is two stations) */
+const onPreacher = (e: Pick<Exercise, "name" | "setup">) => /preacher/i.test(e.name) || (e.setup ?? []).some((x) => /preacher/i.test(x));
+/** The spot an exercise holds in the gym, or null when it comes with you */
+const spotOf = (e: Exercise): string | null =>
+  PORTABLE.has(e.equipment) ? (onPreacher(e) ? "preacher" : null) : SHARED_SPOT.has(e.equipment) ? e.equipment : "own:" + e.id;
 /** Two exercises can be a superset: one spot in the gym only (Leo's table, Dec 7 2026) */
 export function supersetOk(a: Exercise, b: Exercise): boolean {
   if (a.id === b.id) return false;
-  if (PORTABLE.has(a.equipment) || PORTABLE.has(b.equipment)) return true;
-  return a.equipment === b.equipment && SHARED_SPOT.has(a.equipment);
+  const sa = spotOf(a), sb = spotOf(b);
+  return sa == null || sb == null || sa === sb;
 }
 
 /** Supersets on a Spotlight day: isolation exercises for different muscles that share one spot go back to back,

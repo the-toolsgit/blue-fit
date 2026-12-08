@@ -101,6 +101,7 @@ Limits: one person, one muscle group, 30 days.
      | Cable | Cable, same station | ✅ |
      | Dumbbell | Dumbbell | ✅ |
      | Dumbbell | Cable / machine / Smith / barbell | ✅ (dumbbells come with you) |
+     | Dumbbell or EZ bar on a preacher pad | Cable / machine / Smith / barbell | ❌ (the preacher bench is fixed; Leo, Dec 8 2026) |
      | Fixed bar (EZ) | Anything | ✅ |
      | Floor bodyweight | Anything | ✅ |
      | Smith | Same Smith | ✅ |
