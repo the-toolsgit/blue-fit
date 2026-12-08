@@ -6,6 +6,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { type ReactNode } from "react";
 import type { Exercise, Slot } from "../../core/types";
 import { fmtRest, repRange } from "../format";
+import { isSpotlightSlot, slotSetsOn } from "../../core/spotlight";
 import { vibrate } from "../device";
 import { FailFlame } from "./FailFlame";
 import { Figure } from "./Figure";
@@ -15,7 +16,7 @@ import { FigureTap, useSwipeDelete } from "./swipeDelete";
 /** Rows only move up and down. */
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
-function Row({ slot, ex, index, onOpen, onDelete, onFigure, fail, content }: { slot: Slot; ex: Exercise; index: number; onOpen: () => void; onDelete?: () => void; onFigure?: () => void; fail?: string[]; content?: ReactNode }) {
+function Row({ slot, ex, index, onOpen, onDelete, onFigure, fail, content, week }: { slot: Slot; ex: Exercise; index: number; onOpen: () => void; onDelete?: () => void; onFigure?: () => void; fail?: string[]; content?: ReactNode; week?: number | null }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: slot.id });
   const sw = useSwipeDelete(onDelete);
   const { dx } = sw;
@@ -30,9 +31,9 @@ function Row({ slot, ex, index, onOpen, onDelete, onFigure, fail, content }: { s
         {onFigure ? <FigureTap name={ex.name} onTap={() => (dx ? sw.setDx(0) : onFigure())}><Figure spec={ex.figure} size={44} still className="thin" /></FigureTap> : <Figure spec={ex.figure} size={44} still className="thin" />}
         <span className="grow">
           <span style={{ display: "block", fontWeight: 600 }}>{ex.name} {ex.isHeavy && <span className="star">★</span>}<FailFlame why={fail} /></span>
-          <span className="muted" style={{ fontSize: 12 }}>{slot.supersetGroup ? `Superset ${slot.supersetGroup} · ` : ""}{slot.notes ? `${slot.notes} · ` : ""}rest {fmtRest(slot.restSec)}</span>
+          <span className="muted" style={{ fontSize: 12 }}>{isSpotlightSlot(slot) ? <span className="spot-ink">Spotlight · </span> : null}{slot.supersetGroup ? `Superset ${slot.supersetGroup} · ` : ""}{slot.notes ? `${slot.notes} · ` : ""}rest {fmtRest(slot.restSec)}</span>
         </span>
-        <span className="mono" style={{ whiteSpace: "nowrap" }}>{slot.sets} × {repRange(slot.repMin, slot.repMax, ex?.measure === "time")}{slot.dropSet && !slot.supersetGroup && <span className="drop-tag">+drop</span>}</span>
+        <span className="mono" style={{ whiteSpace: "nowrap" }}>{slotSetsOn(slot, week ?? null)} × {repRange(slot.repMin, slot.repMax, ex?.measure === "time")}{slot.dropSet && !slot.supersetGroup && <span className="drop-tag">+drop</span>}</span>
         <Icon name="chevron" size={16} />
         </>}
       </button>
@@ -40,7 +41,9 @@ function Row({ slot, ex, index, onOpen, onDelete, onFigure, fail, content }: { s
   );
 }
 
-export function SortableDayList({ slots, exMap, onOpen, onMove, onDelete, onFigure, fail, row }: {
+export function SortableDayList({ slots, exMap, onOpen, onMove, onDelete, onFigure, fail, row, week }: {
+  /** A Spotlight plan's week (its Spotlight exercises show this week's sets) */
+  week?: number | null;
   slots: Slot[]; exMap: Map<string, Exercise>; onOpen: (slot: Slot) => void; onMove: (from: number, to: number) => void; fail?: Map<string, string[]>;
   /** Swipe a row left to delete it (Plan tab) */
   onDelete?: (slot: Slot) => void;
@@ -62,7 +65,7 @@ export function SortableDayList({ slots, exMap, onOpen, onMove, onDelete, onFigu
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[verticalOnly]} onDragStart={() => vibrate(10)} onDragEnd={onDragEnd}>
       <SortableContext items={shown.map((s) => s.id)} strategy={verticalListSortingStrategy}>
-        {shown.map((s, i) => <Row key={s.id} slot={s} ex={exMap.get(s.exerciseId)!} index={i} onOpen={() => onOpen(s)} onDelete={onDelete ? () => onDelete(s) : undefined} onFigure={onFigure ? () => onFigure(s) : undefined} fail={fail?.get(s.id)} content={row?.(s, exMap.get(s.exerciseId)!, i)} />)}
+        {shown.map((s, i) => <Row key={s.id} slot={s} ex={exMap.get(s.exerciseId)!} index={i} onOpen={() => onOpen(s)} onDelete={onDelete ? () => onDelete(s) : undefined} onFigure={onFigure ? () => onFigure(s) : undefined} fail={fail?.get(s.id)} content={row?.(s, exMap.get(s.exerciseId)!, i)} week={week} />)}
       </SortableContext>
     </DndContext>
   );

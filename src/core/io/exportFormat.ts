@@ -30,16 +30,18 @@ const slotSchema = z.object({
   restSec: z.number().int().min(0).max(1800), supersetGroup: str.optional(), notes: str.optional(), whyOverride: str.optional(), tipsOverride: strs.optional(), toFailure: z.boolean().optional(), dropSet: z.boolean().optional(),
 });
 const targetSchema = z.object({
-  group, min: z.number().nullable(), max: z.number().nullable(), angles: str.optional(), gap: str.optional(), note: str.optional(), off: z.boolean().optional(), priority: z.boolean().optional(), acceptedBelow: z.boolean().optional(),
+  group, min: z.number().nullable(), max: z.number().nullable(), angles: str.optional(), gap: str.optional(), note: str.optional(), off: z.boolean().optional(), priority: z.boolean().optional(), maintain: z.boolean().optional(), acceptedBelow: z.boolean().optional(),
 });
 export const routineSchema = z.object({
   id: str.min(1), name: str.min(1), isCurrent: z.boolean(), createdAt: str, rules: z.array(z.object({ title: str, text: str })).optional(),
   days: z.array(z.object({ id: str.min(1), weekday: z.number().int().min(0).max(6).nullable(), title: str, slots: z.array(slotSchema) })),
   targets: z.array(targetSchema).optional(),
+  // Spotlight block (Dec 7 2026)
+  spotlight: z.object({ picks: z.array(str), groups: z.array(group), start: str.regex(/^\d{4}-\d{2}-\d{2}$/) }).optional(),
   // How Build my plan made it (Nov 23 2026)
   build: z.object({
     version: str, at: str, goal: z.enum(["growth", "strength", "endurance", "maintenance"]), phase: str.optional(),
-    trainDays: z.array(z.number().int()), maxMinutes: z.number(), restSec: z.number(), seed: z.number(), avoid: z.array(str),
+    trainDays: z.array(z.number().int()), maxMinutes: z.number(), restSec: z.number(), seed: z.number(), avoid: z.array(str), spotlight: z.array(str).optional(),
     targets: z.array(targetSchema), built: z.array(z.object({ weekday: z.number().int().nullable(), title: str, slots: z.array(z.tuple([str, z.number()])) })),
   }).optional(),
 });

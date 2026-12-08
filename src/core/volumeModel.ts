@@ -4,11 +4,11 @@ import { MUSCLE_GROUPS, type Goal, type MuscleGroup, type Routine, type Training
 import { ANGLES, muscleInfo, PROFILE_RULES, profileStep, RULES, type GoalKey } from "./muscles";
 export type { Goal, Phase, TrainingProfile } from "./types";
 
-export type Priority = "priority" | "normal" | "off";
+export type Priority = "priority" | "normal" | "maintain" | "off";
 
 /** A target's priority: off (skipped) wins; otherwise its own flag, else the app default (bold muscles). */
 export const priorityOf = (group: MuscleGroup, t?: VolumeTarget): Priority =>
-  t?.off || t?.acceptedBelow ? "off" : (t?.priority ?? !!MUSCLE_GROUPS.find((m) => m.id === group)?.priority) ? "priority" : "normal";
+  t?.off || t?.acceptedBelow ? "off" : t?.maintain ? "maintain" : (t?.priority ?? !!MUSCLE_GROUPS.find((m) => m.id === group)?.priority) ? "priority" : "normal";
 
 export interface ModelTarget { group: MuscleGroup; min: number; max: number; why: string[] }
 
@@ -69,6 +69,16 @@ export function freshTargets(p: TrainingProfile | null, goal?: Goal): VolumeTarg
  * (Normal the lower half, Priority the upper half; maintain one range). The ceiling leaves 2 sets per angle. A minimum of 0 gives no target (tracked, not checked).
  */
 export function defaultRange(g: MuscleGroup, p: TrainingProfile | null, priority: Exclude<Priority, "off">, goal: Goal = "growth"): { min: number | null; max: number | null } {
+  // Maintain (Dec 7 2026): about ⅓ of the Normal minimum keeps a muscle's size (Bickel 2011), never under 2 sets an
+  // angle; its ceiling stays the usual one
+  if (priority === "maintain") {
+    const n = defaultRange(g, p, "normal", goal);
+    if (n.min == null) return n;
+    // (never more than Normal's minimum: the builder still gives every angle its exercise)
+    const m = Math.min(n.min, Math.max(2 * (ANGLES[g]?.length ?? 1), Math.ceil(n.min / 3)));
+    // The usual ceiling: Maintain is about the minimum; half sets from other lifts may go above it (*judgment*)
+    return { min: m, max: Math.max(m + 2, n.max ?? m + 2) };
+  }
   let min: number, max: number;
   if (p) ({ min, max } = modelTarget(g, p, priority));
   else {

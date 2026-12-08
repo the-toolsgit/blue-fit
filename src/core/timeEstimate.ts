@@ -16,7 +16,9 @@ export function slotsMinutes(slots: Pick<Slot, "sets" | "restSec" | "dropSet" | 
 export function slotsMinutesRaw(slots: Pick<Slot, "sets" | "restSec" | "dropSet" | "supersetGroup">[]): number {
   const sets = slots.reduce((a, s) => a + s.sets, 0);
   if (sets <= 0) return 0;
-  const rest = slots.reduce((a, s) => a + s.sets * (s.restSec || 120), 0) - (slots.at(-1)!.restSec || 120);
+  // In a superset the next exercise follows right away: a round rests once, after its last exercise (Dec 7 2026)
+  const linked = (i: number) => !!slots[i].supersetGroup && slots[i].supersetGroup === slots[i + 1]?.supersetGroup;
+  const rest = slots.reduce((a, s, i) => a + (linked(i) ? 0 : s.sets * (s.restSec || 120)), 0) - (linked(slots.length - 1) ? 0 : slots.at(-1)!.restSec || 120);
   const drops = slots.filter((s) => s.dropSet && !s.supersetGroup && s.sets > 0).length;
   return sets * 0.75 + rest / 60 + slots.length + drops * 0.5;
 }

@@ -12,10 +12,20 @@ import { Icon } from "./Icon";
  *  narrower and higher): `range` is the default range for the chosen priority (volumeModel.defaultRange). Skip keeps
  *  the numbers. */
 export function withPriority(t: VolumeTarget, p: Priority, range: { min: number | null; max: number | null }): VolumeTarget {
-  const { off: _o, acceptedBelow: _a, priority: _p, ...rest } = t;
+  const { off: _o, acceptedBelow: _a, priority: _p, maintain: _m, ...rest } = t;
   if (p === "off") return { ...rest, ...(t.priority != null ? { priority: t.priority } : {}), off: true };
+  if (p === "maintain") return { ...rest, ...(t.priority != null ? { priority: t.priority } : {}), min: range.min, max: range.max, maintain: true };
   const isDefault = priorityOf(t.group) === p;
   return { ...rest, min: range.min, max: range.max, ...(isDefault ? {} : { priority: p === "priority" }) };
+}
+
+/** Sets typed by hand (Dec 7 2026): the range is no longer its choice's default, so no choice is lit and the row says
+ *  Custom. The choice is still stored (Priority still aims higher in the range). */
+export function isCustom(g: MuscleGroup, t: VolumeTarget | undefined, profile: TrainingProfile | null, goal?: Goal): boolean {
+  const p = priorityOf(g, t);
+  if (!t || p === "off" || t.min == null) return false;
+  const d = defaultRange(g, profile, p, goal);
+  return t.min !== d.min || t.max !== d.max;
 }
 
 /** Change one muscle's weekly target: min/max sets and Priority · Normal · Skip.
@@ -52,7 +62,8 @@ export function TargetEdit({ group, label, t, current, onEdit, all, onEditAll, h
   const isDefault0 = edit.min === def.min && edit.max === def.max && priorityOf(group, edit) === "normal";
   const shoulders = DELTS.includes(group) && !!all && !!onEditAll;
   const heads = shoulders ? DELTS.map((g) => priorityOf(g, all!.find((x) => x.group === g))) : [];
-  const focusValue = (shoulders ? (heads.every((x) => x === heads[0]) ? heads[0] : "") : prio) as Priority;
+  const custom = !shoulders && isCustom(group, edit, profile, goal);
+  const focusValue = (shoulders ? (heads.every((x) => x === heads[0]) ? heads[0] : "") : custom ? "" : prio) as Priority;
   // A delt head keeps its Shoulders choice: reset only puts its range back to the default for that choice
   const keepPrio = (hideFocus || shoulders) && prio !== "off";
   const headDef = keepPrio ? defaultRange(group, profile, prio as Exclude<Priority, "off">, goal) : null;
@@ -60,7 +71,7 @@ export function TargetEdit({ group, label, t, current, onEdit, all, onEditAll, h
   const isDefault = headDef ? edit.min === headDef.min && edit.max === headDef.max : isDefault0;
   const reset = () => {
     if (headDef) return onEdit({ ...edit, ...headDef });
-    const { off: _o, acceptedBelow: _a, priority: _p, ...rest } = edit; onEdit({ ...rest, min: def.min, max: def.max, ...(def.priority != null ? { priority: def.priority } : {}) });
+    const { off: _o, acceptedBelow: _a, priority: _p, maintain: _m, ...rest } = edit; onEdit({ ...rest, min: def.min, max: def.max, ...(def.priority != null ? { priority: def.priority } : {}) });
   };
   return (
     <div className="vedit">
@@ -75,8 +86,8 @@ export function TargetEdit({ group, label, t, current, onEdit, all, onEditAll, h
         {shoulders && <span className="vedit-label">Shoulders (all 3 heads)</span>}
         <Seg label={`${shoulders ? "Shoulders" : label}: focus`} value={focusValue}
           onChange={(x: Priority) => (shoulders ? onEditAll!(shouldersTo(all!, x, profile, goal)) : onEdit(withPriority(edit, x, x === "off" ? edit : defaultRange(group, profile, x, goal))))}
-          options={[{ v: "priority", label: "Priority" }, { v: "normal", label: "Normal" }, { v: "off", label: "Skip" }]} />
-        <p className="muted" style={{ fontSize: 12, margin: "6px 2px 0" }}>{shoulders && !focusValue ? "The three heads differ: pick one choice for all of them." : focusValue === "priority" ? "Upper half of the usual range: more sets to grow it faster." : focusValue === "off" ? "Skipped: grayed out, no warnings. Your numbers are kept." : "Lower half of the usual range: enough to grow."}</p>
+          options={[{ v: "priority", label: "Priority" }, { v: "normal", label: "Normal" }, { v: "maintain", label: "Maintain" }, { v: "off", label: "Skip" }]} />
+        <p className="muted" style={{ fontSize: 12, margin: "6px 2px 0" }}>{shoulders && !focusValue ? "The three heads differ: pick one choice for all of them." : custom ? "Custom: your own numbers. Pick a choice to go back to its range." : focusValue === "priority" ? "Upper half of the usual range: more sets to grow it faster." : focusValue === "maintain" ? "About ⅓ of the usual sets: keeps its size. Every angle still trained." : focusValue === "off" ? "Skipped: grayed out, no warnings. Your numbers are kept." : "Lower half of the usual range: enough to grow."}</p>
         </>}
         {!isDefault && <button type="button" className="btn btn-quiet vedit-reset" onClick={reset}><Icon name="undo" size={16} /> Reset to default · {resetTo.min == null ? "no target" : formatTarget(resetTo as VolumeTarget)}</button>}
       </div>

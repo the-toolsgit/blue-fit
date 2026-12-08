@@ -6,8 +6,8 @@ import { createPortal } from "react-dom";
 import { generatePlanAsync } from "../generate";
 import { planConflicts, repsFor, REST_BY_GOAL, swapOptions, type Conflict } from "../../core/generator";
 import { slotsMinutes } from "../../core/timeEstimate";
-import { uid, WEEKDAY_LONG } from "../../core/util";
-import { completeProfile, MUSCLE_GROUPS, muscleLabel, type Goal, type MuscleGroup, type Phase, type PlanBuild, type RoutineDay, type VolumeTarget } from "../../core/types";
+import { localDate, uid, weekStart, WEEKDAY_LONG } from "../../core/util";
+import { completeProfile, MUSCLE_GROUPS, muscleLabel, type Goal, type MuscleGroup, type Phase, type PlanBuild, type RoutineDay, type RoutineSpotlight, type VolumeTarget } from "../../core/types";
 import { formatTarget, isFocus } from "../../core/volume";
 import { defaultRange, priorityOf, type Priority } from "../../core/volumeModel";
 import { editImpact, weekInsight } from "../../core/workoutCheck";
@@ -15,7 +15,7 @@ import { useStore } from "../store";
 import { lockScroll } from "../scrollLock";
 import { Icon } from "../components/Icon";
 import { MuscleMap } from "../components/MuscleMap";
-import { DELTS, shouldersTo, TargetEdit, toggleSkip, withPriority } from "../components/TargetEdit";
+import { DELTS, isCustom, shouldersTo, TargetEdit, toggleSkip, withPriority } from "../components/TargetEdit";
 import type { PlanLevel } from "../components/MuscleMap";
 import { useLongPress } from "../components/longPress";
 import { Seg } from "../components/Controls";
@@ -25,9 +25,14 @@ import { Confirm } from "../components/Sheet";
 import { Figure } from "../components/Figure";
 import { ExerciseSheet } from "./ExerciseScreen";
 import { useWeekFailure } from "../components/FailFlame";
+import { SPOTLIGHT_GROUPS, SPOTLIGHT_SINGLES, spotlightGroups, spotlightSlotIds, spotlightTargets, spotlightPlannedRange, restOfBodyTargets, SPOTLIGHT_MAINTAIN, type SpotlightPick } from "../../core/spotlight";
 import { failureInput, WeekInsight } from "../components/WeekInsight";
 
-export interface WizardResult { days: RoutineDay[]; targets: VolumeTarget[]; goal: Goal; phase: Phase; build?: PlanBuild }
+export interface WizardResult { days: RoutineDay[]; targets: VolumeTarget[]; goal: Goal; phase: Phase; build?: PlanBuild;
+  /** A Spotlight plan's block (absent: a Traditional plan) */
+  spotlight?: RoutineSpotlight }
+/** Open on the Plan type step with a plan's answers kept (the Spotlight done card: only the pick changes) */
+export interface WizardStart { build: PlanBuild; mode: "spotlight" | "traditional" }
 
 const GOALS: { v: Goal; label: string; sub: string }[] = [
   { v: "growth", label: "Mass gain", sub: "Build muscle" },
@@ -48,13 +53,13 @@ const RESTS: { sec: number; big: string; goal: Goal }[] = [
   { sec: 60, big: "1", goal: "endurance" }, { sec: 90, big: "1½", goal: "maintenance" },
   { sec: 120, big: "2", goal: "growth" }, { sec: 180, big: "3", goal: "strength" },
 ];
-const PRIO_LABEL: Record<Priority, string> = { priority: "Priority", normal: "Normal", off: "Skip" };
+const PRIO_LABEL: Record<Priority, string> = { priority: "Priority", normal: "Normal", maintain: "Maintain", off: "Skip" };
 const GOAL_LABEL: Record<Goal, string> = { growth: "mass gain", strength: "strength", endurance: "endurance", maintenance: "maintaining" };
-const STEPS = ["goal", "eating", "days", "length", "rest", "targets", "check", "build"] as const;
+const STEPS = ["goal", "type", "eating", "days", "length", "rest", "targets", "check", "build"] as const;
 type Step = (typeof STEPS)[number];
 
-export function PlanWizard({ open, initialTargets, onClose, onDone }: {
-  open: boolean; initialTargets: VolumeTarget[]; onClose: () => void; onDone: (r: WizardResult) => void;
+export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
+  open: boolean; initialTargets: VolumeTarget[]; onClose: () => void; onDone: (r: WizardResult) => void; start?: WizardStart | null;
 }) {
   const { settings, exercises, routine, exMap, toast } = useStore();
   const [step, setStep] = useState<Step>("goal");
@@ -79,6 +84,18 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
     return () => cancelAnimationFrame(id);
   }, [sel, head]);
   const [seed, setSeed] = useState(1);
+  // Spotlight (Dec 7 2026): a traditional plan or one or two muscles trained every training day
+  const [mode, setMode] = useState<"traditional" | "spotlight">("traditional");
+  const [picks, setPicks] = useState<SpotlightPick[]>([]);
+  const spot = useMemo(() => (mode === "spotlight" ? spotlightGroups(picks) : []), [mode, picks]);
+  const spotArg = spot.length ? spot : undefined;
+  // Small muscles during a Spotlight: their maintenance number to start, or what the user set on the Targets step
+  const pickSpot = (p: SpotlightPick) => setPicks((xs) => {
+    // A group (Arms, Shoulders, Back) is picked alone; single muscles up to 2
+    if (SPOTLIGHT_GROUPS.some((g) => g.id === p)) return xs.includes(p) ? [] : [p];
+    const singles = xs.filter((x) => !SPOTLIGHT_GROUPS.some((g) => g.id === x));
+    return singles.includes(p) ? singles.filter((x) => x !== p) : [...singles, p].slice(-2);
+  });
   const [building, setBuilding] = useState(false);
   const built = useCallback(() => setBuilding(false), []);
   // The built plan, then the user's swaps, removals and additions on top. Built on demand (not derived), so saving
@@ -100,6 +117,10 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
 
   const profileFor = (g: Goal, p: Phase) => completeProfile(settings.profile ? { ...settings.profile, goal: g, phase: p } : null);
   const profile = useMemo(() => profileFor(goal, phase), [settings.profile, goal, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // During a Spotlight the small muscles start on Maintain (Dec 7 2026) until the user changes them on the Targets step
+  const [mine, setMine] = useState<Set<MuscleGroup>>(new Set());
+  const eff = useMemo(() => targets.map((t) => (spot.length && SPOTLIGHT_MAINTAIN.includes(t.group) && !spot.includes(t.group) && !mine.has(t.group) && priorityOf(t.group, t) === "normal"
+    ? withPriority(t, "maintain", defaultRange(t.group, profile, "maintain", goal)) : t)), [targets, spot, mine, profile, goal]);
   // Goal or eating changed and no target was edited yet: work them out again for those answers (the plan's own
   // targets stay until then). Changing the goal also puts the rest back to that goal's best.
   // Each muscle keeps its Priority / Normal / Skip; only the ranges follow the new answers
@@ -112,12 +133,26 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
   useEffect(() => {
     if (!open) return;
     setStep("goal"); setBuilding(false); setResult(null); buildId.current++; setTargets(initialTargets); setTouched(false); setRestPick(null); setSeed(1); setEdited(false);
-    setDays([1, 2, 3, 4, 6, 0]); setMinutes(75); setOpenRow(null); setSel(null); setHead(null); setDir("fwd");
+    setDays([1, 2, 3, 4, 6, 0]); setMinutes(75); setMode("traditional"); setPicks([]); setMine(new Set()); setOpenRow(null); setSel(null); setHead(null); setDir("fwd");
     setGoalRaw(settings.profile?.goal ?? "growth"); setPhaseRaw(settings.profile?.phase ?? "maintaining");
+    if (start) {
+      // Every answer kept; the user picks the type (and a new Spotlight) again
+      const b = start.build;
+      setGoalRaw(b.goal); if (b.phase) setPhaseRaw(b.phase as Phase); setDays([...b.trainDays]); setMinutes(b.maxMinutes); setRestPick(b.restSec);
+      setTargets(structuredClone(b.targets)); setTouched(true); setMode(start.mode); setStep("type");
+    }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => (open ? lockScroll() : undefined), [open]);
 
-  const conflicts = useMemo(() => planConflicts({ trainDays: days, maxMinutes: minutes, targets, restSec, goal }), [days, minutes, targets, restSec, goal]);
+  const conflicts = useMemo(() => {
+    const cs = planConflicts({ trainDays: days, maxMinutes: minutes, targets: spot.length ? restOfBodyTargets(eff, spot).map((t) => {
+      // The Spotlight's own sets count toward the time too (its ceiling is its own: never a conflict here)
+      if (!spot.includes(t.group)) return t;
+      const r = spotlightPlannedRange(t.group, days.length);
+      return { group: t.group, min: r.min, max: r.max * 3 };
+    }) : targets, restSec, goal });
+    return spot.length && days.length < 4 ? [{ id: "spot-days", text: "Spotlight needs at least 4 training days.", edit: { kind: "days" } } as Conflict, ...cs] : cs;
+  }, [days, minutes, targets, eff, restSec, goal, spot]);
   // The plan you come from: its exercises are swapped for others wherever possible
   const avoid = useMemo(() => new Set(routine?.days.flatMap((d) => d.slots.map((s) => s.exerciseId)) ?? []), [routine]);
   // The check screen builds the plan quietly (same seed as the real build) and lists what it would still miss, so
@@ -131,17 +166,21 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
     if (step !== "check") return;
     // Built in a worker (Nov 22 2026), so the screen stays smooth while it works
     let live = true;
-    generatePlanAsync({ goal, trainDays: days, maxMinutes: minutes, targets, exercises, avoid, seed, restSec }).then((p) => { if (live) setPreviewPlan(p); }, console.error);
+    generatePlanAsync({ goal, trainDays: days, maxMinutes: minutes, targets: eff, exercises, avoid, seed, restSec, spotlight: spotArg }).then((p) => { if (live) setPreviewPlan(p); }, console.error);
     return () => { live = false; };
-  }, [step, goal, days, minutes, targets, exercises, avoid, seed, restSec]);
+  }, [step, goal, days, minutes, eff, exercises, avoid, seed, restSec, spotArg]);
+  /** The targets the Plan check uses: Spotlight muscles get their own range, the rest as set */
+  const checkTargetsFor = (p: RoutineDay[] | null) => (!spot.length || !p ? targets : spotlightTargets(eff, spot, p, spotlightSlotIds(p, spot, exMap), exMap));
   const preview = useMemo(() => {
     if (!previewPlan || conflicts.length) return [];
-    const w = weekInsight({ id: "", name: "", isCurrent: false, createdAt: "", days: previewPlan }, exMap, targets, goal);
-    return [...new Set(w.checks.filter((c) => !c.pass && !c.warn).flatMap((c) => c.issues.map((x) => `${x.who}: ${x.what.split(" · ")[0]}`)))];
-  }, [previewPlan, conflicts.length, exMap, targets, goal]);
+    const w = weekInsight({ id: "", name: "", isCurrent: false, createdAt: "", days: previewPlan }, exMap, checkTargetsFor(previewPlan), goal, undefined, { spotlight: spotArg });
+    // Days over the length (+5) are shown too: the Spotlight's own sets never shrink, so a short length can't hold it all
+    const late = previewPlan.filter((d) => slotsMinutes(d.slots) > minutes + 5).map((d) => `${d.title}: ~${slotsMinutes(d.slots)} min`);
+    return [...late, ...new Set(w.checks.filter((c) => !c.pass && !c.warn).flatMap((c) => c.issues.map((x) => `${x.who}: ${x.what.split(" · ")[0]}`)))];
+  }, [previewPlan, conflicts.length, exMap, targets, goal, spotArg]); // eslint-disable-line react-hooks/exhaustive-deps
   const recipeFor = (sd: number, p: RoutineDay[]): PlanBuild => ({
     version: __APP_VERSION__, at: new Date().toISOString(), goal, phase, trainDays: [...days], maxMinutes: minutes, restSec, seed: sd,
-    avoid: [...avoid], targets: structuredClone(targets),
+    avoid: [...avoid], targets: structuredClone(targets), ...(spot.length ? { spotlight: [...picks] } : {}),
     built: p.map((d) => ({ weekday: d.weekday, title: d.title, slots: d.slots.map((x) => [x.exerciseId, x.sets] as [string, number]) })),
   });
   const build = (sd: number) => {
@@ -152,13 +191,14 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
     // Otherwise built in the worker while the splash plays (the plan list waits for it)
     setResult(null);
     const id = ++buildId.current;
-    generatePlanAsync({ goal, trainDays: days, maxMinutes: minutes, targets, exercises, avoid, seed: sd, restSec }).then((p) => { if (buildId.current === id) { setRecipe(recipeFor(sd, p)); setResult(p); } },
+    generatePlanAsync({ goal, trainDays: days, maxMinutes: minutes, targets: eff, exercises, avoid, seed: sd, restSec, spotlight: spotArg }).then((p) => { if (buildId.current === id) { setRecipe(recipeFor(sd, p)); setResult(p); } },
       (e) => { console.error(e); toast({ kind: "error", title: "Couldn't build the plan", body: "Try again or change an answer." }); });
   };
   const plan = useMemo(() => (result ? { id: "wizard", name: "", isCurrent: false, createdAt: "", days: result } : undefined), [result]);
   // Same score as the editor shows once the plan is used: with this week's failure picks
-  const weekFail = useWeekFailure(plan, targets);
-  const check = useMemo(() => (plan ? weekInsight(plan, exMap, targets, goal, failureInput(plan, exMap, weekFail, goal)) : null), [plan, exMap, targets, goal, weekFail]);
+  const checkTargets = useMemo(() => checkTargetsFor(result), [result, targets, spot, exMap]); // eslint-disable-line react-hooks/exhaustive-deps
+  const weekFail = useWeekFailure(plan, checkTargets);
+  const check = useMemo(() => (plan ? weekInsight(plan, exMap, checkTargets, goal, failureInput(plan, exMap, weekFail, goal), { spotlight: spotArg }) : null), [plan, exMap, checkTargets, goal, weekFail, spotArg]);
 
   // (Hooks: above the early return.) After a swap, removal or addition: say what it broke (a muscle over or under its target, an angle left short)
   const editedBy = useRef(false), lastResult = useRef<RoutineDay[] | null>(null);
@@ -168,7 +208,7 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
     if (!editedBy.current || !prev || !result) return;
     editedBy.current = false;
     const R = (days: RoutineDay[]) => ({ id: "", name: "", isCurrent: false, createdAt: "", days });
-    const lines = editImpact(R(prev), R(result), exMap, targets);
+    const lines = editImpact(R(prev), R(result), exMap, checkTargetsFor(prev));
     if (lines.length) toast({ kind: "warn", title: "That change breaks the plan check", body: lines.join(" · ") });
   }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return null;
@@ -193,13 +233,17 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
     const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (dx > 0) { if (i) back(); }
-    else if (STEPS[i + 1] && STEPS[i + 1] !== "build" && !(step === "days" && !days.length)) next();
+    else if (STEPS[i + 1] && STEPS[i + 1] !== "build" && !(step === "days" && !days.length) && !(step === "type" && mode === "spotlight" && !picks.length)) next();
   };
-  const editTarget = (t: VolumeTarget) => { setTouched(true); setTargets((ts) => ts.map((x) => (x.group === t.group ? t : x))); };
+  const editTarget = (t: VolumeTarget) => {
+    // The user's own choice: no longer started on Maintain by the Spotlight
+    setMine((m) => new Set(m).add(t.group));
+    setTouched(true); setTargets((ts) => ts.map((x) => (x.group === t.group ? t : x)));
+  };
   /** Priority / Normal / Skip for all three delt heads at once, each to its own default range */
   /** Press and hold a muscle row: Skip it, or back to Normal when skipped (Shoulders: all three heads) */
   const holdSkip = (g: MuscleGroup) => editAll(toggleSkip(targets, g, profileFor(goal, phase), goal));
-  const editAll = (ns: VolumeTarget[]) => { setTouched(true); setTargets((ts) => ts.map((x) => ns.find((y) => y.group === x.group) ?? x)); };
+  const editAll = (ns: VolumeTarget[]) => { setMine((m) => { const n = new Set(m); ns.forEach((x) => n.add(x.group)); return n; }); setTouched(true); setTargets((ts) => ts.map((x) => ns.find((y) => y.group === x.group) ?? x)); };
   const setShoulders = (x: Priority) => editAll(shouldersTo(targets, x, profile, goal));
   const applyFix = (c: Conflict) => {
     if (c.fix?.maxMinutes) setMinutes(c.fix.maxMinutes);
@@ -232,9 +276,10 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
   // Your targets map (Leo, Nov 27 2026): skipped gray, in the app's range dark green, priority bright green,
   // above the app's range for its Priority / Normal purple
   const level = Object.fromEntries(MUSCLE_GROUPS.map((m) => {
-    const t = targets.find((x) => x.group === m.id);
+    if (spot.includes(m.id)) return [m.id, "spotlight"];
+    const t = eff.find((x) => x.group === m.id);
     if (!t || !isFocus(t)) return [m.id, "skip"];
-    const pr = priorityOf(m.id, t) === "priority" ? "priority" : "normal";
+    const p0 = priorityOf(m.id, t), pr = p0 === "priority" ? "priority" : p0 === "maintain" ? "maintain" : "normal";
     const d = defaultRange(m.id, profile, pr, goal);
     if (d.max != null && t.max != null && t.max > d.max) return [m.id, "above"];
     return [m.id, pr];
@@ -245,6 +290,29 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
       case "goal": return (
         <Screen center eyebrow="Your goal" title="What are you training for?">
           <Choices items={GOALS} value={goal} onPick={(v) => setGoal(v as Goal)} />
+        </Screen>);
+      case "type": return (
+        <Screen center cls={"wz-type" + (mode === "spotlight" ? " spot" : "")} eyebrow="Plan type" title="How do you want to train?">
+          <Choices items={[{ v: "traditional", label: "Traditional", sub: "Every muscle trained for your goal" }, { v: "spotlight", label: "Spotlight", sub: "6 weeks: 1 or 2 muscles almost every day" }]}
+            value={mode} onPick={(v) => setMode(v as "traditional" | "spotlight")} />
+          <div className={"wz-spot" + (mode === "spotlight" ? " open" : "")} aria-hidden={mode !== "spotlight"}>
+            <div className="wz-spot-in">
+              <div className="wz-spot-card">
+                <span className="wz-spot-h">Pick a group</span>
+                <div className="wz-spot-groups">
+                  {SPOTLIGHT_GROUPS.map((g) => (
+                    <button key={g.id} type="button" tabIndex={mode === "spotlight" ? 0 : -1} className={"wz-spot-g" + (picks.includes(g.id) ? " on" : "")} aria-pressed={picks.includes(g.id)} onClick={() => pickSpot(g.id)}>
+                      <b>{g.label}</b><small>{g.sub}</small>
+                    </button>
+                  ))}
+                </div>
+                <div className="wz-or"><span>or up to 2 muscles</span></div>
+                <div className="wz-spot-singles">
+                  {SPOTLIGHT_SINGLES.map((g) => <button key={g} type="button" tabIndex={mode === "spotlight" ? 0 : -1} className={"wz-spot-s" + (picks.includes(g) ? " on" : "")} aria-pressed={picks.includes(g)} onClick={() => pickSpot(g)}><span>{muscleLabel(g)}</span></button>)}
+                </div>
+              </div>
+            </div>
+          </div>
         </Screen>);
       case "eating": return (
         <Screen center eyebrow="Eating" title="How are you eating?">
@@ -288,12 +356,25 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
         </Screen>);
       case "targets": return (
         <Screen eyebrow="Weekly sets per muscle" title="Your targets" sub="Tap to adjust">
-          <div className="wz-map"><MuscleMap level={level} selected={sel} onSelect={(g) => setSel(sel === g ? null : g)} /></div>
+          <div className="wz-map"><MuscleMap level={level} selected={sel} onSelect={(g) => { if (!spot.includes(g)) setSel(sel === g ? null : g); }} /></div>
           <div className="wz-targets">
             {MUSCLE_GROUPS.filter((m) => !DELTS.includes(m.id) || m.id === DELTS[0]).map((m) => {
+              // Spotlight muscles: their own sets, set by the Spotlight, not editable here
+              if (spot.includes(m.id)) {
+                const r = spotlightPlannedRange(m.id, days.length);
+                return (
+                  <div key={DELTS.includes(m.id) ? "shoulders" : m.id} className="wz-trow spot">
+                    <div className="wz-thead">
+                      <span className="wz-tname">{DELTS.includes(m.id) ? "Shoulders" : m.label}</span>
+                      <span className="wz-tprio spotlight">Spotlight</span>
+                      <span className="mono wz-trange">{r.min}–{r.max}</span>
+                    </div>
+                  </div>
+                );
+              }
               if (DELTS.includes(m.id)) {
                 // One Shoulders row: Priority / Normal / Skip for all three heads; tap a head to fine-tune its range
-                const ps = DELTS.map((g) => priorityOf(g, targets.find((x) => x.group === g)));
+                const ps = DELTS.map((g) => priorityOf(g, eff.find((x) => x.group === g)));
                 const p = ps.every((x) => x === ps[0]) ? ps[0] : null, open = !!sel && DELTS.includes(sel);
                 return (
                   <div key="shoulders" className={"wz-trow" + (open ? " open" : "") + (p === "off" ? " skipped" : "")}>
@@ -305,11 +386,11 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
                     {open && (
                       <div className="vedit">
                         <Seg label="Shoulders: focus" value={(p ?? "") as Priority} onChange={setShoulders}
-                          options={[{ v: "priority", label: "Priority" }, { v: "normal", label: "Normal" }, { v: "off", label: "Skip" }]} />
+                          options={[{ v: "priority", label: "Priority" }, { v: "normal", label: "Normal" }, { v: "maintain", label: "Maintain" }, { v: "off", label: "Skip" }]} />
                         <p className="muted" style={{ fontSize: 12, margin: "6px 2px 0" }}>Sets all three heads. Each is still tracked on its own: tap one to change its range.</p>
                         <div className="wz-heads">
                           {DELTS.map((g) => {
-                            const t = targets.find((x) => x.group === g), hp = priorityOf(g, t);
+                            const t = eff.find((x) => x.group === g), hp = priorityOf(g, t);
                             return (
                               <div key={g} className={"wz-trow" + (head === g ? " open" : "") + (hp === "off" ? " skipped" : "")}>
                                 <button type="button" className="wz-thead" onClick={() => { setHead(head === g ? null : g); setSel(g); }} aria-expanded={head === g}>
@@ -327,12 +408,12 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
                   </div>
                 );
               }
-              const t = targets.find((x) => x.group === m.id), p = priorityOf(m.id, t), focus = isFocus(t);
+              const t = eff.find((x) => x.group === m.id), p = priorityOf(m.id, t), focus = isFocus(t);
               return (
                 <div key={m.id} className={"wz-trow" + (sel === m.id ? " open" : "") + (p === "off" ? " skipped" : "")}>
                   <HoldButton className="wz-thead" onClick={() => setSel(sel === m.id ? null : m.id)} onHold={() => holdSkip(m.id)} aria-expanded={sel === m.id}>
                     <span className="wz-tname">{m.label}</span>
-                    <span className={"wz-tprio " + p}>{p === "off" ? "Skip" : p === "priority" ? "Priority" : "Normal"}</span>
+                    <span className={"wz-tprio " + (isCustom(m.id, t, profile, goal) ? "custom" : p)}>{isCustom(m.id, t, profile, goal) ? "Custom" : PRIO_LABEL[p]}</span>
                     <span className="mono wz-trange">{focus ? formatTarget(t) : "—"}</span>
                   </HoldButton>
                   {sel === m.id && <TargetEdit group={m.id} label={m.label} t={t} current={0} onEdit={editTarget} all={targets} onEditAll={editAll} answers={{ goal, phase }} />}
@@ -390,11 +471,15 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
             <div className="wz-conflicts">
               <div className="wz-conflict">
                 <span className="wz-cic"><Icon name="flame" size={18} /></span>
-                <span className="grow">Not everything fits in {days.length} workout{days.length > 1 ? "s" : ""} of {minutes} min. The plan would still miss:</span>
+                <span className="grow">{spot.length
+                  ? `Not everything fits in ${days.length} Spotlight workouts of 6 exercises. The plan would still miss:`
+                  : `Not everything fits in ${days.length} workout${days.length > 1 ? "s" : ""} of ${minutes} min. The plan would still miss:`}</span>
                 <ul className="wz-misses">{preview.slice(0, 6).map((x) => <li key={x}>{x}</li>)}</ul>
+                {spot.length > 0 && <p className="muted" style={{ fontSize: 13, margin: 0 }}>Put a muscle on Maintain or Skip, or train more days.</p>}
                 <div className="wz-fixes">
+                  {spot.length > 0 && <button type="button" className="btn btn-ghost wz-fix" onClick={() => { setDir("back"); setStep("targets"); }}>Change targets</button>}
                   <button type="button" className="btn btn-ghost wz-fix" onClick={() => { setDir("back"); setStep("days"); }}>More days</button>
-                  <button type="button" className="btn btn-ghost wz-fix" onClick={() => { setDir("back"); setStep("length"); }}>Longer workouts</button>
+                  {(!spot.length || preview.some((x) => / min$/.test(x))) && <button type="button" className="btn btn-ghost wz-fix" onClick={() => { setDir("back"); setStep("length"); }}>Longer workouts</button>}
                 </div>
               </div>
               <p className="muted" style={{ fontSize: 13 }}>You can build anyway: the plan gets as close as it can.</p>
@@ -420,10 +505,13 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
                 </div>
                 {d.slots.length > 0 && (
                   <ul>
-                    {d.slots.map((s) => {
+                    {d.slots.map((s, k) => {
                       const on = openRow === s.id, alts = on ? altsOf(d, s.id) : [];
+                      // Supersets: the same cyan bracket as the plan, "Superset A" on its first exercise
+                      const ss = s.supersetGroup, first = !!ss && d.slots[k - 1]?.supersetGroup !== ss, last = !!ss && d.slots[k + 1]?.supersetGroup !== ss;
                       return (
-                        <li key={s.id} className={on ? "open" : ""}>
+                        <li key={s.id} className={(on ? "open" : "") + (ss ? " ss" + (first ? " ss-first" : "") + (last ? " ss-last" : "") : "")}>
+                          {ss && first && <span className="wz-ss-label">Superset {ss}</span>}
                           <button type="button" className="wz-ex" aria-expanded={on} onClick={() => setOpenRow(on ? null : s.id)}>
                             <span>{exMap.get(s.exerciseId)?.name}</span><span className="mono">{s.sets} × {s.repMin === s.repMax ? s.repMin : `${s.repMin}–${s.repMax}`}{s.dropSet && <span className="drop-tag">+drop</span>}</span>
                           </button>
@@ -450,7 +538,7 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
             ))}
           </div>
           {/* The same overview and Plan check as the Plan tab, live with every swap, removal or addition (Leo, Nov 23 2026) */}
-          {plan && <div className="wz-insight"><WeekInsight routine={plan} exMap={exMap} targets={targets} weekFail={weekFail} /></div>}
+          {plan && <div className="wz-insight"><WeekInsight routine={plan} exMap={exMap} targets={checkTargets} weekFail={weekFail} spotlight={spotArg} /></div>}
           <ExercisePicker open={!!addTo} title="Add exercise" onClose={() => setAddTo(null)}
             onPickMany={(es) => { const id = addTo!; setAddTo(null); setEdited(true); editDay(id, (d) => ({ ...d, slots: [...d.slots, ...es.map((e) => ({ id: "slot-" + uid().slice(0, 8), exerciseId: e.id, sets: 3, ...repsFor(e, goal, restSec) }))] })); }} />
         </Screen>);
@@ -461,9 +549,11 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
     ? (building || !result ? null : (
       <div className="wz-ctas">
         <button type="button" className="btn btn-ghost" onClick={() => leavePlan(() => { setSeed(seed + 1); build(seed + 1); setBuilding(true); })}><Icon name="undo" size={18} /> Build again</button>
-        <button type="button" className="btn btn-primary btn-xl" onClick={() => onDone({ days: result.map((d) => ({ ...d, title: !d.slots.length ? "Rest" : d.title === "Rest" ? "Extra" : d.title })), targets, goal, phase, build: recipe ?? undefined })}><Icon name="check" size={20} /> Use this plan</button>
+        <button type="button" className="btn btn-primary btn-xl" onClick={() => onDone({ days: result.map((d) => ({ ...d, title: !d.slots.length ? "Rest" : d.title === "Rest" ? "Extra" : d.title })), targets: eff, goal, phase, build: recipe ?? undefined,
+          // Week 1 starts on the training week this plan is made in
+          ...(spot.length ? { spotlight: { picks: [...picks], groups: spot, start: weekStart(localDate(new Date()), settings.weekStartDay) } } : {}) })}><Icon name="check" size={20} /> Use this plan</button>
       </div>))
-    : <button type="button" className="btn btn-primary btn-xl wz-next" disabled={step === "days" && !days.length} onClick={next}>{step === "check" ? "Build my plan" : "Continue"}</button>;
+    : <button type="button" className="btn btn-primary btn-xl wz-next" disabled={(step === "days" && !days.length) || (step === "type" && mode === "spotlight" && !picks.length)} onClick={next}>{step === "check" ? "Build my plan" : "Continue"}</button>;
 
   return createPortal(
     <div className="wz" role="dialog" aria-modal="true" aria-label="Build a plan">
@@ -484,9 +574,9 @@ export function PlanWizard({ open, initialTargets, onClose, onDone }: {
   );
 }
 
-function Screen({ eyebrow, title, sub, children, center }: { eyebrow: string; title: string; sub?: string; children: React.ReactNode; center?: boolean }) {
+function Screen({ eyebrow, title, sub, children, center, cls }: { eyebrow: string; title: string; sub?: string; children: React.ReactNode; center?: boolean; cls?: string }) {
   return (
-    <div className={"wz-screen" + (center ? " center" : "")}>
+    <div className={"wz-screen" + (center ? " center" : "") + (cls ? " " + cls : "")}>
       <span className="wz-eyebrow">{eyebrow}</span>
       <h2 className="wz-title">{title}</h2>
       {sub && <span className="wz-sub">{sub}</span>}

@@ -13,6 +13,7 @@ import { deloadActive } from "./deload";
 import { failureSet } from "./effort";
 import { needsTest, type PastSets } from "./progression";
 import { hasDrop } from "./dropSet";
+import { slotSetsOn, spotlightView } from "./spotlight";
 
 /** Mass gain and endurance use it. Strength and maintain don't. No profile yet counts as mass gain. */
 export const failureApplies = (goal: Goal | undefined) => { const g = goal ?? "growth"; return g === "growth" || g === "endurance"; };
@@ -87,6 +88,16 @@ export interface FailureContext {
   finished: Session[];
   /** Today's local date: days from here on that aren't finished still count as planned */
   today: string;
+  /** Set by spotlightContext: the Spotlight muscles and this week's number (the routine and targets already adjusted) */
+  spot?: { groups: MuscleGroup[]; week: number };
+}
+
+/** A Spotlight plan seen as it is this week (Dec 7 2026): its Spotlight exercises at this week's sets, the Plan check's
+ *  targets (the Spotlight muscles' own range), and the Spotlight muscles. Same context back for other plans. */
+export function spotlightContext(c: FailureContext): FailureContext {
+  if (c.spot || !c.routine.spotlight) return c;
+  const v = spotlightView(c.routine, c.targets, c.exMap, c.today, c.finished);
+  return v ? { ...c, routine: v.routine, targets: v.targets, spot: { groups: v.groups, week: v.week } } : c;
 }
 
 const dayOn = (r: Routine, date: string) => r.days.find((d) => d.weekday === parseLocalDate(date).getDay());
@@ -139,8 +150,15 @@ function trainedRecently(c: FailureContext, g: MuscleGroup, date: string): boole
  *   only the last exercise for its muscle in the workout · not if that muscle is above its weekly target ·
  *   not if it's trained again within 2 days, or was trained the day before (logged, or planned if still ahead) · priority muscles first · then muscles below target · then later in the workout.
  */
-export function planFailure(day: RoutineDay, date: string, c: FailureContext): FailurePick[] {
+export function planFailure(day: RoutineDay, date: string, c0: FailureContext): FailurePick[] {
+  const c = spotlightContext(c0);
+  // A Spotlight plan: the day at this week's sets (as its routine was adjusted); other plans as passed
+  if (c.spot && c !== c0) { const w = c.spot.week; day = { ...day, slots: day.slots.map((x) => ({ ...x, sets: slotSetsOn(x, w) })) }; }
   const p = c.settings.profile;
+  // Spotlight (Dec 7 2026): week 1 every set stops 2–3 reps short (no app picks for its muscles); from week 2 they may
+  // fail on back-to-back days (they train almost daily by design: the 2-day and day-before rules don't apply to them)
+  const spotG = new Set(c.spot?.groups ?? []);
+  const easyWeek = !!c.spot && c.spot.week === 1;
   if (!failureApplies(p?.goal) || deloadActive(c.settings, date)) return [];
   const label = (g: MuscleGroup) => muscleLabel(g).toLowerCase();
   const manual: FailurePick[] = day.slots.filter((s) => s.toFailure === true && c.exMap.has(s.exerciseId))
@@ -172,9 +190,10 @@ export function planFailure(day: RoutineDay, date: string, c: FailureContext): F
     if (!g || !failureEligible(ex)) return;
     const [last] = pastOf(c, slot.exerciseId, date);
     if (!needsTest(last, slot.repMax ?? slot.repMin)) return;
+    if (spotG.has(g) && easyWeek) return;
     const gap = nextTrained(c.routine, c.exMap, g, date);
-    if (gap != null && gap <= FAILURE_GAP_DAYS) return;
-    if (trainedRecently(c, g, date)) return;
+    if (!spotG.has(g) && gap != null && gap <= FAILURE_GAP_DAYS) return;
+    if (!spotG.has(g) && trainedRecently(c, g, date)) return;
     tests.push({ slotId: slot.id, why: [TEST_WHY] });
   });
   const tested = new Set(tests.map((t) => t.slotId));
@@ -189,9 +208,10 @@ export function planFailure(day: RoutineDay, date: string, c: FailureContext): F
     const t = tmap.get(g);
     const sets = week.get(g) ?? 0;
     if (isFocus(t) && t.max != null && sets > t.max) return;
+    if (spotG.has(g) && easyWeek) return;
     const gap = nextTrained(c.routine, c.exMap, g, date);
-    if (gap != null && gap <= FAILURE_GAP_DAYS) return;
-    if (trainedRecently(c, g, date)) return;
+    if (!spotG.has(g) && gap != null && gap <= FAILURE_GAP_DAYS) return;
+    if (!spotG.has(g) && trainedRecently(c, g, date)) return;
     const pr = priorityOf(g, t);
     const below = isFocus(t) && sets < t.min;
     const why = [`Last ${label(g)} exercise`];
@@ -199,7 +219,7 @@ export function planFailure(day: RoutineDay, date: string, c: FailureContext): F
     if (below) why.push("Below weekly target");
     // The plan repeats weekly, so the next time is usually the same day next week: say so when it's past this week
     const weekEnd = addDays(weekStart(date, c.settings.weekStartDay), 6);
-    why.push(gap == null || addDays(date, gap) > weekEnd ? "Not trained again this week" : `${gap} days rest after`);
+    why.push(spotG.has(g) ? "Spotlight muscle" : gap == null || addDays(date, gap) > weekEnd ? "Not trained again this week" : `${gap} days rest after`);
     cands.push({ slot, index, prio: pr === "priority" ? 2 : pr === "normal" ? 1 : 0, below: below ? 1 : 0, why });
   });
   cands.sort((a, b) => b.prio - a.prio || b.below - a.below || b.index - a.index);
@@ -218,7 +238,8 @@ export function dateInWeek(day: RoutineDay, today: string, weekStartDay: number)
 }
 
 /** Flames for every day of the routine this week: dayId → slotId → reasons. Days already finished show what was stored. */
-export function weekFailure(c: FailureContext): Map<string, Map<string, string[]>> {
+export function weekFailure(c0: FailureContext): Map<string, Map<string, string[]>> {
+  const c = spotlightContext(c0);
   const out = new Map<string, Map<string, string[]>>();
   const ws = weekStart(c.today, c.settings.weekStartDay), we = addDays(ws, 6);
   for (const day of c.routine.days) {
@@ -248,7 +269,10 @@ const directIn = (day: RoutineDay | undefined, g: MuscleGroup, exMap: Map<string
   (day?.slots ?? []).filter((s) => exMap.get(s.exerciseId)?.volume.some((v) => v.group === g && v.weight === 1));
 
 /** Slots of `day` (on `date`) that get one extra set, with the reasons. */
-export function planExtraSets(day: RoutineDay, date: string, c: FailureContext): ExtraPick[] {
+export function planExtraSets(day: RoutineDay, date: string, c0: FailureContext): ExtraPick[] {
+  const c = spotlightContext(c0);
+  // A Spotlight plan: the day at this week's sets (as its routine was adjusted); other plans as passed
+  if (c.spot && c !== c0) { const w = c.spot.week; day = { ...day, slots: day.slots.map((x) => ({ ...x, sets: slotSetsOn(x, w) })) }; }
   if (c.settings.autoAdjust === false || deloadActive(c.settings, date) || date < c.today) return [];
   const ws = weekStart(c.today, c.settings.weekStartDay), we = addDays(ws, 6);
   if (date > we) return [];
@@ -279,7 +303,8 @@ export function planExtraSets(day: RoutineDay, date: string, c: FailureContext):
     // Not if the muscle is hard again within its rest days after this workout (database: 2 big muscles, 1 the rest)
     const rest = restDaysOf(g);
     let tooSoon = false;
-    for (let k = 1; k <= rest; k++) if (directIn(dayOn(c.routine, addDays(date, k)), g, c.exMap).reduce((a, s) => a + s.sets, 0) >= HARD_SETS) tooSoon = true;
+    // (a Spotlight muscle trains almost daily by design: no rest-day rule for it)
+    for (let k = 1; k <= rest && !c.spot?.groups.includes(g); k++) if (directIn(dayOn(c.routine, addDays(date, k)), g, c.exMap).reduce((a, s) => a + s.sets, 0) >= HARD_SETS) tooSoon = true;
     if (tooSoon) continue;
     const slot = [...mine].reverse().find((s) => s.sets < EXTRA_SET_MAX);
     if (!slot) continue;
@@ -290,7 +315,8 @@ export function planExtraSets(day: RoutineDay, date: string, c: FailureContext):
 }
 
 /** Extra sets for every day of the routine this week: dayId → slotId → reasons. Finished days show what was stored. */
-export function weekExtraSets(c: FailureContext): Map<string, Map<string, string[]>> {
+export function weekExtraSets(c0: FailureContext): Map<string, Map<string, string[]>> {
+  const c = spotlightContext(c0);
   const out = new Map<string, Map<string, string[]>>();
   const ws = weekStart(c.today, c.settings.weekStartDay), we = addDays(ws, 6);
   for (const day of c.routine.days) {

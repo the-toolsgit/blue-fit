@@ -120,6 +120,17 @@ export interface Routine {
   targets?: VolumeTarget[];
   /** How Build my plan made it (Nov 23 2026), so a reported plan can be rebuilt exactly; absent for hand-made plans */
   build?: PlanBuild;
+  /** Spotlight (Dec 7 2026): 6 weeks with 1–2 muscles trained on every training day (core/spotlight.ts) */
+  spotlight?: RoutineSpotlight;
+}
+
+/** A Spotlight plan's block: what was picked, its muscles and the day week 1 starts */
+export interface RoutineSpotlight {
+  /** The picks: "arms" / "shoulders" / "back" alone, or up to 2 single muscles */
+  picks: string[];
+  groups: MuscleGroup[];
+  /** First day of week 1 (YYYY-MM-DD, the plan's training-week start on or before the day it was made) */
+  start: string;
 }
 
 /** Build my plan's inputs and its untouched output. Rebuilding with the same inputs (and the same exercise library)
@@ -139,6 +150,8 @@ export interface PlanBuild {
   avoid: string[];
   /** The targets it was built for */
   targets: VolumeTarget[];
+  /** Spotlight picks it was built with (absent: a Traditional plan) */
+  spotlight?: string[];
   /** The plan exactly as built, before any swap, removal or addition: per day, [exerciseId, sets] */
   built: { weekday: number | null; title: string; slots: [string, number][] }[];
 }
@@ -154,6 +167,8 @@ export interface VolumeTarget {
   off?: boolean;
   /** Priority muscle (its range is the upper half of the usual one; Normal the lower half). Unset → the app's default (bold muscles). */
   priority?: boolean;
+  /** Maintain (Dec 7 2026): about ⅓ of the usual sets to keep the muscle's size, every angle still trained */
+  maintain?: boolean;
   /** Older data: below min was a deliberate choice. Treated like `off`. */
   acceptedBelow?: boolean;
 }

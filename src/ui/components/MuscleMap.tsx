@@ -17,12 +17,14 @@ export const STAGE_STYLE: Record<VolumeStage, { color: string; fill: number; lab
 };
 
 /** Build my plan → Your targets (Leo, Nov 27 2026): what each muscle is set to, never the accent */
-export type PlanLevel = "skip" | "normal" | "priority" | "above";
+export type PlanLevel = "skip" | "normal" | "priority" | "maintain" | "above" | "spotlight";
 export const PLAN_LEVEL_STYLE: Record<PlanLevel, { color: string; fill: number; label: string }> = {
   skip: { color: "var(--map-line)", fill: 0.1, label: "Skipped" },
   normal: { color: "var(--plan-normal)", fill: 0.7, label: "In range" },
   priority: { color: "var(--good)", fill: 0.75, label: "Priority" },
   above: { color: "var(--plan-above)", fill: 0.75, label: "Above range" },
+  spotlight: { color: "var(--spotlight)", fill: 0.85, label: "Spotlight" },
+  maintain: { color: "var(--plan-normal)", fill: 0.3, label: "Maintain" },
 };
 
 export function MuscleMap({ intensity, recovery, stage, level, selected, onSelect }: {

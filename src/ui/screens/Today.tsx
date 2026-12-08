@@ -21,13 +21,15 @@ import { ExerciseSheet } from "./ExerciseScreen";
 import { fmtDate, repRange } from "../format";
 import { go } from "../router";
 import { useStore } from "../store";
+import { SPOTLIGHT_WEEKS, spotlightActive, spotlightView, spotlightWeek } from "../../core/spotlight";
+import { SpotlightDone } from "../components/SpotlightDone";
 
 
 
 const LONG = WEEKDAY_LONG;
 
 export function TodayScreen() {
-  const { routine, exMap, finished, active, saveSession, saveRoutine, settings, backup, markBackup, snoozeBackup, exportAll, toast } = useStore();
+  const { routine, exMap, finished, active, saveSession, saveRoutine, settings, backup, markBackup, snoozeBackup, exportAll, toast, targets } = useStore();
   const since = daysSince(backup.lastAt);
   const remind = finished.length > 0 && (since == null || since >= REMIND_AFTER_DAYS) && !(backup.snoozedUntil && backup.snoozedUntil > new Date().toISOString());
   const sd = settings.weekStartDay;
@@ -35,10 +37,14 @@ export function TodayScreen() {
   const todayWd = now.getDay();
   const [wd, setWd] = useState(todayWd);
   const [open, setOpen] = useState<string | null>(null);
-  const day = routine?.days.find((d) => d.weekday === wd);
+  const today = localDate(now);
+  // Spotlight (Dec 7 2026): the plan as it is this week (its Spotlight exercises at 3 sets in weeks 1–3). Edits (reorder)
+  // still go to the saved plan.
+  const spotWeek = useMemo(() => spotlightWeek(routine, today, finished), [routine, today, finished]);
+  const plan = useMemo(() => (routine && routine.spotlight ? spotlightView(routine, targets, exMap, today, finished)?.routine ?? routine : routine), [routine, targets, exMap, today, finished]);
+  const day = plan?.days.find((d) => d.weekday === wd);
   const isRest = !day || day.slots.length === 0;
   const slots = day?.slots ?? [];
-  const today = localDate(now);
   const deloading = deloadActive(settings, today);
   const fail = useWeekFailure(routine).get(day?.id ?? "");
   // Auto-adjust off: what the app would have changed, kept as suggestions on the workout
@@ -49,7 +55,8 @@ export function TodayScreen() {
   const extra = useWeekExtraSets(routine).get(day?.id ?? "");
   const slotSets = (n: number, id?: string) => (deloading ? deloadSets(n) : n + (id && extra?.has(id) ? 1 : 0));
   const sets = slots.reduce((a, s) => a + slotSets(s.sets, s.id), 0);
-  const suggestion = useMemo(() => (active || !settings.deloadSuggestions ? null : deloadSuggestion(finished, routine, exMap, settings, today)), [active, finished, routine, exMap, settings, today]);
+  // No deload suggestion during a Spotlight block; after it, as usual (when the setting is on)
+  const suggestion = useMemo(() => (active || !settings.deloadSuggestions || spotlightActive(spotWeek) ? null : deloadSuggestion(finished, routine, exMap, settings, today)), [active, finished, routine, exMap, settings, today, spotWeek]);
 
   // Days of this week (starting on the chosen week-start day) that have a finished workout
   const doneDays = useMemo(() => {
@@ -82,7 +89,7 @@ export function TodayScreen() {
   const start = () => {
     if (active) return go("workout"); // one workout at a time
     if (!routine || !day) return;
-    const s = createSessionFromDay(routine, day, exMap, finished, new Date(), { deload: deloading, failure: [...(fail ?? [])].map(([slotId, why]) => ({ slotId, why })), extra: [...(extra ?? [])].map(([slotId, why]) => ({ slotId, why })),
+    const s = createSessionFromDay(plan ?? routine, day, exMap, finished, new Date(), { deload: deloading, failure: [...(fail ?? [])].map(([slotId, why]) => ({ slotId, why })), extra: [...(extra ?? [])].map(([slotId, why]) => ({ slotId, why })),
       suggest: autoOff ? { failure: [...(failSug ?? [])].filter(([, why]) => !why.includes(MANUAL_WHY)).map(([slotId, why]) => ({ slotId, why })), extra: [...(extraSug ?? [])].map(([slotId, why]) => ({ slotId, why })) } : undefined });
     saveSession(s);
     go("workout");
@@ -99,6 +106,7 @@ export function TodayScreen() {
       </header>
 
       {suggestion && <DeloadBanner suggestion={suggestion} today={today} />}
+      {routine?.spotlight && spotWeek != null && spotWeek > SPOTLIGHT_WEEKS && <SpotlightDone routine={routine} />}
 
       {remind && (
         <div className="glass row" role="status" style={{ padding: "8px 8px 8px 14px", marginBottom: 12, borderRadius: 16, borderColor: "color-mix(in srgb, var(--warn) 45%, transparent)" }}>
@@ -139,6 +147,7 @@ export function TodayScreen() {
               <div className="grow">
                 <span className="eyebrow">{wd === todayWd ? "Today · " : ""}{LONG[wd]}</span>
                 <h1 className="title-xl neon-grad" style={{ marginTop: 8 }}>{day!.title}</h1>
+                {spotlightActive(spotWeek) && <span className="badge spot-badge" style={{ marginTop: 10, marginRight: 6 }}>Spotlight · week {spotWeek} of {SPOTLIGHT_WEEKS}</span>}
                 {deloading && <span className="badge" style={{ marginTop: 10, marginRight: 6, color: "var(--neon-2)", borderColor: "var(--neon-2)" }}>Deload week · until {fmtDate(settings.deload!.end, { weekday: "short" })}</span>}
                 {doneToday && <span className="badge" style={{ marginTop: 10, color: "var(--good)", borderColor: "var(--good)" }}><Icon name="check" size={14} /> Done today</span>}
               </div>

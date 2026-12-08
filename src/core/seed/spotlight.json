@@ -1,0 +1,9 @@
+{
+  "groups": [
+    { "id": "arms", "label": "Arms", "sub": "Biceps · triceps", "muscles": ["biceps", "triceps"] },
+    { "id": "shoulders", "label": "Shoulders", "sub": "3 heads", "muscles": ["frontDelts", "sideDelts", "rearDelts"] },
+    { "id": "back", "label": "Back", "sub": "3 parts", "muscles": ["back"] }
+  ],
+  "singles": ["chest", "traps", "quads", "hamstrings", "glutes", "calves", "forearms", "abs", "neck", "adductors"],
+  "maintain": ["neck", "forearms", "abs", "adductors", "calves"]
+}

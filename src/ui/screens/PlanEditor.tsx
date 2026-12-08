@@ -1,3 +1,5 @@
+import { localDate } from "../../core/util";
+import { spotlightView } from "../../core/spotlight";
 // Plan editor: edit a draft copy of a routine (days, exercises, sets/reps/rest, supersets),
 // see the weekly volume update live, then Save or Cancel.
 import { draftKey, newPlanKey } from "../planDraft";
@@ -27,7 +29,8 @@ import { replace } from "../router";
 import { useStore } from "../store";
 import { WeekInsight } from "../components/WeekInsight";
 import { ExerciseSheet } from "./ExerciseScreen";
-import { PlanWizard, type WizardResult } from "./PlanWizard";
+import { PlanWizard, type WizardResult, type WizardStart } from "./PlanWizard";
+import { wizardStartKey } from "../components/SpotlightDone";
 
 const SHORT = WEEKDAY_SHORT;
 /** Rows only move up and down. */
@@ -63,7 +66,7 @@ function SlotRow({ slot, ex, index, groupStart, groupEnd, onOpen, onDelete, onFi
 
 /** `onExit`: used when the Plan tab edits in place (no route change); `initialDayId`: keep the day the user was looking at. */
 export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; onExit?: () => void; initialDayId?: string }) {
-  const { routines, exMap, targets: currentTargets, settings, saveRoutine, saveSettings, toast, ensureSaved, deleteRoutine } = useStore();
+  const { routines, exMap, targets: currentTargets, settings, saveRoutine, saveSettings, toast, ensureSaved, deleteRoutine, finished } = useStore();
   /** Build my plan's goal and eating answers: saved to the training profile with the plan, not before */
   const [answers, setAnswers] = useState<{ goal: Goal; phase: Phase } | null>(() => {
     try { const s = sessionStorage.getItem(draftKey(id ?? "") + "-answers"); if (s) return JSON.parse(s); } catch { /* ignore */ }
@@ -80,7 +83,17 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
   const [slotOpen, setSlotOpen] = useState<string | null>(null);
   const [picker, setPicker] = useState<{ mode: "add" } | { mode: "swap"; slotId: string } | null>(null);
   const [howTo, setHowTo] = useState<string | null>(null);
-  const [wizard, setWizard] = useState(false);
+  // The Spotlight done card opens Build my plan here with this plan's answers (Plan type step)
+  const [wizardStart, setWizardStart] = useState<WizardStart | null>(() => {
+    try {
+      const m = sessionStorage.getItem(wizardStartKey(id ?? ""));
+      if (!m) return null;
+      sessionStorage.removeItem(wizardStartKey(id ?? ""));
+      const r = routines.find((x) => x.id === id);
+      return r?.build ? { build: r.build, mode: m === "spotlight" ? "spotlight" : "traditional" } : null;
+    } catch { return null; }
+  });
+  const [wizard, setWizard] = useState(!!wizardStart);
   const [confirm, setConfirm] = useState<null | "cancel" | "deleteDay">(null);
   // This plan's weekly targets are edited here too and saved with Save plan.
   const [tdraft, setTdraft] = useState<VolumeTarget[]>(() => {
@@ -107,7 +120,9 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
   /** A swap, removal, addition or set change: applied, and a notice when it breaks the plan check (a muscle over or
    *  under its target, an angle left short) that was fine before */
   const editDraft = (next: Routine) => {
-    const lines = editImpact(draft, next, exMap, tdraft);
+    // A Spotlight plan: judged with the Spotlight muscles' own range (as its Plan check)
+    const sv = draft.spotlight ? spotlightView(draft, tdraft, exMap, localDate(new Date()), finished) : null;
+    const lines = sv ? editImpact(sv.routine, (spotlightView(next, tdraft, exMap, localDate(new Date()), finished)?.routine ?? next), exMap, sv.targets) : editImpact(draft, next, exMap, tdraft);
     setDraft(next);
     if (lines.length) toast({ kind: "warn", title: "That change breaks the plan check", body: lines.join(" · ") });
   };
@@ -240,8 +255,11 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
         onClose={() => setPicker(null)}
         onPick={picker?.mode === "swap" ? (ex) => { if (day) editDraft(swapSlotExercise(draft, day.id, picker.slotId, ex)); } : undefined}
         onPickMany={picker?.mode === "swap" ? undefined : (exs) => { if (day) editDraft(exs.reduce((r, ex) => addSlot(r, day.id, ex, settings.restDefaultSec).routine, draft)); }} />
-      <PlanWizard open={wizard} initialTargets={tdraft} onClose={() => setWizard(false)} onDone={(r: WizardResult) => {
-        setDraft({ ...draft, days: r.days, build: r.build });
+      <PlanWizard open={wizard} start={wizardStart} initialTargets={tdraft} onClose={() => { setWizard(false); setWizardStart(null); }} onDone={(r: WizardResult) => {
+        // A Spotlight plan keeps its block; a Traditional build drops any old one
+        const { spotlight: _old, ...rest } = draft;
+        setDraft({ ...rest, days: r.days, build: r.build, ...(r.spotlight ? { spotlight: r.spotlight } : {}) });
+        setWizardStart(null);
         setTdraft(r.targets);
         setDayId(r.days.find((d) => d.slots.length)?.id ?? null);
         setAnswers({ goal: r.goal, phase: r.phase });

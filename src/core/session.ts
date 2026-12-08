@@ -1,3 +1,4 @@
+import { slotSetsOn, spotlightWeek } from "./spotlight";
 // Session (logged workout) logic. Pure functions: every operation returns a new Session.
 import { progressionHint } from "./progression";
 import { prsForEntry, type PrKind } from "./records";
@@ -293,7 +294,9 @@ export function deriveSkipped(s: Session, routine: Routine | undefined): { exerc
   if (!day) return [];
   return day.slots.map((slot) => {
     const e = s.entries.find((x) => x.slotId === slot.id);
-    const planned = s.deload ? deloadSets(slot.sets) : slot.sets;
+    // A Spotlight exercise had 3 sets in weeks 1–3 (stored 4)
+    const sets = slotSetsOn(slot, spotlightWeek(routine, s.date));
+    const planned = s.deload ? deloadSets(sets) : sets;
     const done = e ? e.sets.filter((x) => x.done && countsForVolume(x.type)).length : 0;
     return { exerciseId: e?.exerciseId ?? slot.exerciseId, sets: Math.max(0, planned - done) };
   }).filter((x) => x.sets > 0);

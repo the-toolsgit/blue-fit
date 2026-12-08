@@ -7,6 +7,7 @@ import { HOLD_SLOT } from "./routineEdit";
 import { estimateMinutes, slotsMinutes } from "./timeEstimate";
 import { muscleLabel, MUSCLE_GROUPS, type Exercise, type Goal, type MuscleGroup, type RoutineDay, type Slot, type VolumeTarget } from "./types";
 import { uid } from "./util";
+import { buildSpotlight } from "./spotlight";
 import { dropSlotOk } from "./dropSet";
 import { isFocus, planVolume, slotVolumeSets } from "./volume";
 import { priorityOf } from "./volumeModel";
@@ -27,6 +28,13 @@ export interface GenInput {
   restSec?: number;
   /** Different seed → a different plan (Build again) */
   seed?: number;
+  /** Spotlight muscles (Dec 7 2026, core/spotlight.ts): trained first on every training day */
+  spotlight?: MuscleGroup[];
+  /** Most exercises in one workout (Spotlight days leave room for their own); unset → MAX_EXERCISES. Below that, lifts
+   *  that train more muscles at once are preferred so fewer exercises cover the week */
+  maxExercises?: number;
+  /** Aim Normal muscles at their minimum (a Spotlight's rest of the body: "the low end of each target", Dec 7 2026) */
+  aimLow?: boolean;
 }
 
 /** Rest between sets each goal does best with (research: 3 min+ for strength, de Salles 2009; 2 min for growth, more than
@@ -66,7 +74,9 @@ function rng(seed: number) {
 export function aimSets(t: VolumeTarget): number {
   if (!isFocus(t)) return 0;
   const min = t.min!, max = t.max ?? min + 2;
-  return Math.round(min + (max - min) * (priorityOf(t.group, t) === "priority" ? 0.6 : 0.25));
+  // Maintain: its minimum
+  const pr = priorityOf(t.group, t);
+  return Math.round(min + (max - min) * (pr === "priority" ? 0.6 : pr === "maintain" ? 0 : 0.25));
 }
 
 /** Calendar days from weekday a to weekday b going forward (1–7) */
@@ -132,7 +142,10 @@ export const allowedDaysFor = (g: MuscleGroup, trainDays: number[], themeOf: Map
     || (ALSO_PUSH.has(g) && THEME_FAMILIES[themeOf.get(d)!].includes("push")));
 
 export function generatePlan(input: GenInput): RoutineDay[] {
+  if (input.spotlight?.length) return buildSpotlight(input, { generate: generatePlan, repsFor }, LENGTH_BUFFER);
   const rand = rng(input.seed ?? 1);
+  const maxEx = input.maxExercises ?? MAX_EXERCISES;
+  const tight = maxEx < MAX_EXERCISES;
   const restSec = input.restSec ?? REST_BY_GOAL[input.goal];
   const trainDays = WEEK.filter((d) => input.trainDays.includes(d));
   const n = trainDays.length;
@@ -150,7 +163,7 @@ export function generatePlan(input: GenInput): RoutineDay[] {
   const restOf = (ex: Exercise) => repsFor(ex, input.goal, restSec).restSec;
   /** Would this day stay within the time and exercise limits with these slots added? */
   const fits = (d: RoutineDay, add: { sets: number; restSec: number }[]) =>
-    d.slots.length + add.length <= MAX_EXERCISES && slotsMinutes([...d.slots, ...add]) <= limit;
+    d.slots.length + add.length <= maxEx && slotsMinutes([...d.slots, ...add]) <= limit;
 
   // 1. The split: themes on the days, turned for the best spacing (see chooseThemes)
   const themeOf = chooseThemes(trainDays, input.targets);
@@ -158,7 +171,7 @@ export function generatePlan(input: GenInput): RoutineDay[] {
   // 2. Weekly aim per muscle. Every angle needs an exercise of its own: when the ceiling allows, at least 3 sets per
   //    angle (2 when only that fits). Then, when the week can't hold it all in the time, cut Normal muscles toward
   //    their minimum first, then Priority ones, then everything evenly (never under 2 sets).
-  const aim = new Map(focus.map((g) => [g, aimSets(tmap.get(g)!)]));
+  const aim = new Map(focus.map((g) => [g, input.aimLow && priorityOf(g, tmap.get(g)) === "normal" ? tmap.get(g)!.min! : aimSets(tmap.get(g)!)]));
   // Maintain has no Every angle check (minimums only): no room kept for angles there
   const angleRule = input.goal !== "maintenance";
   if (angleRule) for (const g of focus) {
@@ -167,7 +180,7 @@ export function generatePlan(input: GenInput): RoutineDay[] {
   }
   // Strength: ★ lifts rest 3 min whatever the pick, about half the sets (*judgment*), so the day holds fewer
   const capSets = setsForMinutes(limit, input.goal === "strength" ? Math.max(restSec, (restSec + 180) / 2) : restSec);
-  const room = Math.min(capSets, MAX_EXERCISES * 3.5) * n;
+  const room = Math.min(capSets, maxEx * 3.5) * n;
   const direct = () => [...aim.values()].reduce((a, b) => a + b, 0) * INDIRECT_SHARE;
   /** The week was cut to fit the time: later steps don't add the cut sets back */
   const squeezed = direct() > room;
@@ -213,6 +226,8 @@ export function generatePlan(input: GenInput): RoutineDay[] {
       if (isTopPick(e, input.goal)) score += 6;
       score += tierBonus(e, input.goal);
       if (needCompound && e.compound) score += 8;
+      // Fewer exercises a day (Spotlight): a lift that also trains other muscles of the plan covers more in one
+      if (tight) score += (e.compound ? 3 : 0) + 1.5 * e.volume.filter((v) => v.group !== g && isFocus(tmap.get(v.group))).length;
       if (needCompound && e.compound && FREE_WEIGHT.has(e.equipment)) score += 1;
       // The Stretch check is a rule too: as much as a missing angle
       if (STRETCH_MUSCLES.has(g) && !stretched.has(g) && e.stretch?.includes(g)) score += 10;
@@ -335,7 +350,7 @@ export function generatePlan(input: GenInput): RoutineDay[] {
         // takes the time back from muscles over their minimum
         const sets = Math.max(2, Math.min(3, Math.ceil(t.min! - w)));
         // (one over the exercise limit if that's the only way: leaving a muscle out is worse)
-        const d = allowedDaysFor(g, trainDays, themeOf).map(dayOf).filter((x) => x.slots.length <= MAX_EXERCISES && !own.some((o) => o.d === x && o.s.sets < 4)).sort((a, b) => a.slots.length - b.slots.length || sumSets(a) - sumSets(b))[0];
+        const d = allowedDaysFor(g, trainDays, themeOf).map(dayOf).filter((x) => x.slots.length <= maxEx && !own.some((o) => o.d === x && o.s.sets < 4)).sort((a, b) => a.slots.length - b.slots.length || sumSets(a) - sumSets(b))[0];
         const ex = d && pick(g, d, sets);
         if (d && ex) { add(d, ex, sets, g); for (const v of ex.volume) vol.set(v.group, (vol.get(v.group) ?? 0) + sets * v.weight); }
       } else if (w < t.min!) for (const o of own.sort((a, b) => a.s.sets - b.s.sets)) {
@@ -446,7 +461,7 @@ export function generatePlan(input: GenInput): RoutineDay[] {
             // Both days must stay within time and the exercise limit; anything else puts both back exactly as they were
             const keepH = H.slots, keepL = L.slots;
             if (tryMove(o, L, H) && tryMove(s, H, L) && slotsMinutes(H.slots) <= limit && slotsMinutes(L.slots) <= limit
-              && H.slots.length <= MAX_EXERCISES && L.slots.length <= MAX_EXERCISES) { done = true; break; }
+              && H.slots.length <= maxEx && L.slots.length <= maxEx) { done = true; break; }
             H.slots = keepH; L.slots = keepL;
           }
           if (done) break;
@@ -518,7 +533,7 @@ export function generatePlan(input: GenInput): RoutineDay[] {
     const cands = (allowed.length ? allowed : trainDays).map(dayOf).sort((a, b) => slotsMinutes(a.slots) - slotsMinutes(b.slots));
     const vol = volNow();
     const surplus = (x: Slot) => { const m = meta.get(x.id)?.main; const tt = m && tmap.get(m); return tt && tt.min ? (vol.get(m!) ?? 0) / tt.min : 9; };
-    let d = cands.find((x) => x.slots.length < MAX_EXERCISES);
+    let d = cands.find((x) => x.slots.length < maxEx);
     if (!d) {
       // Every day is full: swap out exercises whose muscles stay at or above their minimum without them, most spare
       // first (a muscle already under its minimum may only lose half sets, never down to 0)
@@ -529,13 +544,13 @@ export function generatePlan(input: GenInput): RoutineDay[] {
           const tt = tmap.get(v.group), now = v2.get(v.group) ?? 0, after = now - v.weight * x.sets;
           return !isFocus(tt) || after >= tt.min || (now < tt.min && v.weight < 1 && after > 0);
         });
-        while (keep.length >= MAX_EXERCISES) {
+        while (keep.length >= maxEx) {
           const s = keep.filter(stays2).sort((a, b) => surplus(b) - surplus(a))[0];
           if (!s) break;
           keep.splice(keep.indexOf(s), 1);
           for (const v of exMap.get(s.exerciseId)!.volume) v2.set(v.group, (v2.get(v.group) ?? 0) - v.weight * s.sets);
         }
-        if (keep.length >= MAX_EXERCISES) continue;
+        if (keep.length >= maxEx) continue;
         day.slots = keep;
         for (const [k, v] of v2) vol.set(k, v);
         d = day;
@@ -605,15 +620,15 @@ export function generatePlan(input: GenInput): RoutineDay[] {
     const before = missingAll(), snap = snapshot();
     // An angle nothing trains directly (lower back: a hinge) may go on any day (a hinge sits well on a legs day)
     const directOnly = pool.some((e) => e.volume.some((v) => v.group === g && v.weight === 1) && [e.jobs?.[g]].flat().includes(job));
-    const ds = (directOnly ? allowedDaysFor(g, trainDays, themeOf) : trainDays).map(dayOf).sort((x, y) => (x.slots.length >= MAX_EXERCISES ? 1 : 0) - (y.slots.length >= MAX_EXERCISES ? 1 : 0) || slotsMinutes(x.slots) - slotsMinutes(y.slots));
+    const ds = (directOnly ? allowedDaysFor(g, trainDays, themeOf) : trainDays).map(dayOf).sort((x, y) => (x.slots.length >= maxEx ? 1 : 0) - (y.slots.length >= maxEx ? 1 : 0) || slotsMinutes(x.slots) - slotsMinutes(y.slots));
     let ok = false;
     for (const d of ds) {
       // A full day: one exercise goes whose muscles keep their minimum, angles and stretch without it
       // (else one over the limit, as step 4 allows: a missing angle is worse than an 11th exercise)
-      if (d.slots.length >= MAX_EXERCISES) {
+      if (d.slots.length >= maxEx) {
         const spare = d.slots.filter((y) => meta.get(y.id)?.main !== g).sort((p, q) => p.sets - q.sets).find((y) => safe(y, y.sets));
         if (spare) d.slots = d.slots.filter((y) => y !== spare);
-        else if (d.slots.length > MAX_EXERCISES) continue;
+        else if (d.slots.length > maxEx) continue;
       }
       const taken = new Set(d.slots.filter((x) => meta.get(x.id)?.main === g).map((x) => moveKey(exMap.get(x.exerciseId)!, g)));
       // Direct work for the angle; an angle nothing trains directly (lower back) takes a half-set one (a hinge)
@@ -725,6 +740,7 @@ function addDropSets(c: { train: RoutineDay[]; exMap: Map<string, Exercise>; tma
 function polish(c: { days: RoutineDay[]; train: RoutineDay[]; meta: Map<string, Meta>; exMap: Map<string, Exercise>; pool: Exercise[]; input: GenInput;
   restSec: number; limit: number; themeOf: Map<number, Theme>; trainDays: number[]; rand: () => number }) {
   const { days, train, meta, exMap, pool, input, restSec, limit, themeOf, trainDays } = c;
+  const maxEx = input.maxExercises ?? MAX_EXERCISES;
   const plan = { id: "", name: "", isCurrent: false, createdAt: "", days };
   const tmap = new Map(input.targets.map((t) => [t.group, t]));
   const sumSets = (d: RoutineDay) => d.slots.reduce((a, s) => a + s.sets, 0);
@@ -734,7 +750,7 @@ function polish(c: { days: RoutineDay[]; train: RoutineDay[]; meta: Map<string, 
     let k = 0;
     for (const ch of w.checks) if (!ch.pass) k += (ch.warn ? 150 : 1000) * Math.max(1, ch.issues.length);
     for (const d of train) {
-      k += 500 * Math.max(0, slotsMinutes(d.slots) - limit) + 600 * Math.max(0, d.slots.length - MAX_EXERCISES) + 4 * d.slots.filter((s) => s.sets < 3).length;
+      k += 500 * Math.max(0, slotsMinutes(d.slots) - limit) + 600 * Math.max(0, d.slots.length - maxEx) + 4 * d.slots.filter((s) => s.sets < 3).length;
     }
     const ss = train.map(sumSets);
     k += 25 * Math.max(0, Math.max(...ss) - Math.min(...ss) - 2);
@@ -775,7 +791,7 @@ function polish(c: { days: RoutineDay[]; train: RoutineDay[]; meta: Map<string, 
   for (let round = 0; round < 40 && tries < 320; round++) {
     // Muscles the check names, then the days over time
     const P = [...new Set(best.w.checks.filter((ch) => !ch.pass).flatMap((ch) => ch.issues.map((i) => label.get(i.who)).filter((g): g is MuscleGroup => !!g && isFocus(tmap.get(g)))))].slice(0, 6);
-    const late = train.filter((d) => slotsMinutes(d.slots) > limit || d.slots.length > MAX_EXERCISES);
+    const late = train.filter((d) => slotsMinutes(d.slots) > limit || d.slots.length > maxEx);
     const twos = train.flatMap((d) => d.slots.filter((s) => s.sets < 3).map((s) => ({ d, s })));
     const moves: (() => void)[] = [];
     const used = new Set(days.flatMap((d) => d.slots.map((s) => s.exerciseId)));
@@ -791,13 +807,13 @@ function polish(c: { days: RoutineDay[]; train: RoutineDay[]; meta: Map<string, 
         if (s.sets < 4) moves.push(() => { s.sets++; });
         if (s.sets > 2) moves.push(() => { s.sets--; });
         for (const e of cands) moves.push(() => { s.exerciseId = e.id; Object.assign(s, repsFor(e, input.goal, restSec)); meta.set(s.id, { main: g }); });
-        for (const L of allowed(g)) if (L !== d && L.slots.length < MAX_EXERCISES && !L.slots.some((x) => x.exerciseId === s.exerciseId)) moves.push(() => { d.slots = d.slots.filter((x) => x !== s); L.slots = [...L.slots, s]; });
+        for (const L of allowed(g)) if (L !== d && L.slots.length < maxEx && !L.slots.some((x) => x.exerciseId === s.exerciseId)) moves.push(() => { d.slots = d.slots.filter((x) => x !== s); L.slots = [...L.slots, s]; });
         if (mine.length > 1) moves.push(() => { d.slots = d.slots.filter((x) => x !== s); });
       }
-      for (const e of cands) for (const L of allowed(g)) if (L.slots.length < MAX_EXERCISES) for (const n of [3, 2]) moves.push(() => { L.slots = [...L.slots, newSlot(e, n, g)]; });
+      for (const e of cands) for (const L of allowed(g)) if (L.slots.length < maxEx) for (const n of [3, 2]) moves.push(() => { L.slots = [...L.slots, newSlot(e, n, g)]; });
       // A full day: free a spot by folding an exercise that repeats an angle into its twin (up to 4 sets), then add
       const jobsFor = (e: Exercise, m: MuscleGroup) => [e.jobs?.[m]].flat().filter(Boolean) as string[];
-      for (const L of allowed(g)) if (L.slots.length >= MAX_EXERCISES - 1) for (const x of L.slots) {
+      for (const L of allowed(g)) if (L.slots.length >= maxEx - 1) for (const x of L.slots) {
         const mx = meta.get(x.id)?.main;
         if (!mx || mx === g) continue;
         const jx = jobsFor(exMap.get(x.exerciseId)!, mx);
@@ -812,7 +828,7 @@ function polish(c: { days: RoutineDay[]; train: RoutineDay[]; meta: Map<string, 
     for (const d of late) for (const s of d.slots) {
       if (s.sets > 2) moves.push(() => { s.sets--; });
       const g = meta.get(s.id)?.main;
-      if (g) for (const L of allowed(g)) if (L !== d && L.slots.length < MAX_EXERCISES && !L.slots.some((x) => x.exerciseId === s.exerciseId)) moves.push(() => { d.slots = d.slots.filter((x) => x !== s); L.slots = [...L.slots, s]; });
+      if (g) for (const L of allowed(g)) if (L !== d && L.slots.length < maxEx && !L.slots.some((x) => x.exerciseId === s.exerciseId)) moves.push(() => { d.slots = d.slots.filter((x) => x !== s); L.slots = [...L.slots, s]; });
     }
     for (const { s } of twos.slice(0, 4)) moves.push(() => { s.sets++; });
     // Same-day trade: a set from a muscle above its minimum to a short one (time stays the same)
@@ -829,7 +845,7 @@ function polish(c: { days: RoutineDay[]; train: RoutineDay[]; meta: Map<string, 
       if (twin) moves.push(() => { twin.sets = Math.min(4, twin.sets + x.sets); d.slots = d.slots.filter((z) => z !== x); });
       // …or spread the repeats: one of them to another day that trains the muscle
       const many = d.slots.filter((y) => meta.get(y.id)?.main === g).length >= 3;
-      if (twin || many) for (const L of allowed(g)) if (L !== d && L.slots.length < MAX_EXERCISES && !L.slots.some((z) => z.exerciseId === x.exerciseId))
+      if (twin || many) for (const L of allowed(g)) if (L !== d && L.slots.length < maxEx && !L.slots.some((z) => z.exerciseId === x.exerciseId))
         moves.push(() => { d.slots = d.slots.filter((z) => z !== x); L.slots = [...L.slots, x]; });
     }
     // A themed day without its big muscle's compound: bring one from another day, or add one
@@ -849,7 +865,7 @@ function polish(c: { days: RoutineDay[]; train: RoutineDay[]; meta: Map<string, 
     // Even days: exercises from the busier days to lighter ones
     for (const H of [...train].sort((a, b) => sumSets(b) - sumSets(a)).slice(0, 3)) for (const s of [...H.slots].sort((a, b) => a.sets - b.sets)) {
       const g = meta.get(s.id)?.main;
-      if (g) for (const L of allowed(g)) if (L !== H && L.slots.length < MAX_EXERCISES && sumSets(L) + s.sets < sumSets(H) && !L.slots.some((x) => x.exerciseId === s.exerciseId)) moves.push(() => { H.slots = H.slots.filter((x) => x !== s); L.slots = [...L.slots, s]; });
+      if (g) for (const L of allowed(g)) if (L !== H && L.slots.length < maxEx && sumSets(L) + s.sets < sumSets(H) && !L.slots.some((x) => x.exerciseId === s.exerciseId)) moves.push(() => { H.slots = H.slots.filter((x) => x !== s); L.slots = [...L.slots, s]; });
     }
     let improved = false;
     for (const m of moves) {

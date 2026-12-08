@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { SPOTLIGHT_GROUPS, SPOTLIGHT_WEEKS, spotlightActive, spotlightWeek } from "../../core/spotlight";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { muscleLabel, type MuscleGroup } from "../../core/types";
 // A normal import (not lazy): a lazy list showed about 0.3 s after the rest of the screen the first time
 import { SortableDayList } from "../components/SortableDayList";
 import { draftKey, newPlanKey } from "../planDraft";
@@ -29,6 +31,8 @@ export function PlanScreen() {
   const { routine, routines, exMap, targets, sessions, saveRoutine, saveRoutines, saveTargets, deleteRoutine, toast, settings, saveSettings } = useStore();
   const today = localDate(new Date());
   const weekFail = useWeekFailure(routine);
+  const { finished } = useStore();
+  const spotWeek = useMemo(() => spotlightWeek(routine, today, finished), [routine, today, finished]);
   const deloading = deloadActive(settings, today);
   const [confirmDeload, setConfirmDeload] = useState(false);
   const [manage, setManage] = useState(false);
@@ -124,6 +128,7 @@ export function PlanScreen() {
       <InlineText as="h1" className="title-lg" textClass="neon-grad" style={{ marginTop: 6 }} label="Plan name" value={routine.name}
         onSave={(name) => saveRoutine({ ...routine, name })} />
       <p className="muted" style={{ marginTop: 4, fontSize: 14 }}>{days.length} days · {routine.days.flatMap((d) => d.slots).length} exercises · {allSets} sets a week</p>
+      {routine.spotlight && <p className="spot-ink" style={{ marginTop: 2, fontSize: 13, fontWeight: 600 }}>Spotlight · {routine.spotlight.picks.map((p) => SPOTLIGHT_GROUPS.find((g) => g.id === p)?.label ?? muscleLabel(p as MuscleGroup)).join(" + ")}{spotlightActive(spotWeek) ? ` · week ${spotWeek} of ${SPOTLIGHT_WEEKS}` : spotWeek != null && spotWeek > SPOTLIGHT_WEEKS ? " · done" : ""}</p>}
 
       {/* Week strip: every day's workout at a glance, tap one to see and edit it below */}
       <div className="week-strip" style={{ gridTemplateColumns: `repeat(${chips.length}, minmax(0, 1fr))` }}>
@@ -156,7 +161,7 @@ export function PlanScreen() {
           </div>
           <div className="glass" style={{ padding: 4 }}>
               <SortableDayList slots={day.slots} exMap={exMap} onOpen={(s) => setSlotId(s.id)} onDelete={removeWithUndo} onFigure={(s) => setHowTo(s.id)}
-                onMove={(from, to) => saveRoutine(moveSlot(routine, day.id, from, to))} fail={weekFail.get(day.id)} />
+                onMove={(from, to) => saveRoutine(moveSlot(routine, day.id, from, to))} fail={weekFail.get(day.id)} week={spotWeek} />
             <button className="list-row add-row" onClick={() => setPicker({ mode: "add" })}><Icon name="plus" /> Add exercise</button>
           </div>
           <div className="row" style={{ margin: "6px 4px 0", justifyContent: "flex-end" }}>

@@ -1,3 +1,4 @@
+import { isSpotlightSlot, SPOTLIGHT_WEEKS, spotlightActive, spotlightWeek } from "../../core/spotlight";
 // Workout logger. Built for one hand and sweaty fingers: the current set is expanded with big steppers
 // and one big Done button; everything saves on every tap; rest starts automatically.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -147,6 +148,9 @@ export function WorkoutScreen() {
   const total = s.entries.reduce((a, e) => a + e.sets.length, 0);
   const done = s.entries.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0);
   const day = routine?.days.find((d) => d.id === s.dayId);
+  // Spotlight: the week this workout falls in (its plan's block)
+  const spotRoutine = store.routines.find((r) => r.id === s.routineId);
+  const spotWeek = spotRoutine?.spotlight ? spotlightWeek(spotRoutine, s.date, store.finished) : null;
 
   /** Target button: scroll to the current card, or flash its border when it's already in view. */
   const goToCurrent = () => {
@@ -240,7 +244,7 @@ export function WorkoutScreen() {
       <header className="glass" style={{ position: "sticky", top: 0, zIndex: 20, background: "var(--surface-solid)", backdropFilter: "none", WebkitBackdropFilter: "none", margin: "0 -16px 14px", padding: "calc(env(safe-area-inset-top) + 10px) 16px 12px", borderRadius: "0 0 22px 22px", borderTop: 0 }}>
         <div className="spread">
           <div className="grow">
-            <div className="eyebrow" style={{ fontSize: 11 }}>{s.deload ? <span style={{ color: "var(--neon-2)" }}>Deload · </span> : null}{day ? "Workout" : "Free workout"} · <Elapsed s={s} /></div>
+            <div className="eyebrow" style={{ fontSize: 11 }}>{s.deload ? <span style={{ color: "var(--neon-2)" }}>Deload · </span> : null}{spotlightActive(spotWeek) && !s.deload ? <span className="spot-ink">Spotlight · week {spotWeek} of {SPOTLIGHT_WEEKS} · </span> : null}{day ? "Workout" : "Free workout"} · <Elapsed s={s} /></div>
             <h1 className="title-md" style={{ textTransform: "uppercase", fontSize: 24, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.title}</h1>
           </div>
           <button className="icon-btn" aria-label="Go to the current exercise" onClick={goToCurrent}><Icon name="target" /></button>
@@ -385,8 +389,11 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   s: Session; e: SessionEntry; ex: Exercise; index: number; focused: boolean;
   onFocus: () => void; onToggle: (x: LoggedSet) => void; commit: (n: Session) => void; onDetail: () => void; drag?: DragProps;
 }) {
-  const { finished, exMap, settings } = useStore();
+  const { finished, exMap, settings, routines } = useStore();
   const [sel, setSel] = useState<string | null>(null);
+  // Spotlight week 1: every set stops 2–3 reps short (Dec 7 2026), on the Spotlight exercises
+  const spotR = routines.find((r) => r.id === s.routineId);
+  const easySpot = !!e.slotId && isSpotlightSlot({ id: e.slotId }) && !!spotR?.spotlight && spotlightWeek(spotR, s.date, finished) === 1 && !s.deload;
   // Missing weight/reps on a refused "done": which set, and a counter to restart the shake
   const [missing, setMissing] = useState<{ id: string; n: number; from: "check" | "done" } | null>(null);
   const refuse = (x: LoggedSet, from: "check" | "done") => { onFocus(); setSel(x.id); setMissing((m) => ({ id: x.id, n: (m?.n ?? 0) + 1, from })); vibrate([30, 40, 30]); };
@@ -473,9 +480,10 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
 
       {e.notes && <div className="row" style={{ gap: 8, alignItems: "center", fontSize: 13, marginTop: 8, padding: "8px 10px", borderRadius: 10, background: "var(--surface-2)" }}><span style={{ display: "inline-flex", flex: "none" }}><Icon name="note" size={15} /></span><span>{e.notes}</span></div>}
 
-      {(last || hint.kind !== "none" || s.deload || (lastLight && !allDone) || sugExtra || sugFail) && (
+      {(last || hint.kind !== "none" || s.deload || (lastLight && !allDone) || sugExtra || sugFail || easySpot) && (
         <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
           {last && <div className="mono muted" style={{ fontSize: 13 }}>Last: {setsLine(last.entry.sets)}</div>}
+          {easySpot && !allDone && <div className="spot-cue"><Icon name="timer" size={18} /><span className="grow">Spotlight week 1: stop 2–3 reps short.</span></div>}
           {s.deload && !allDone && (
             <div className="row" style={{ padding: "8px 10px", borderRadius: 12, fontSize: 14, border: "1px solid color-mix(in srgb,var(--neon-2) 40%,transparent)", background: "color-mix(in srgb,var(--neon-2) 10%,transparent)" }}>
               <span style={{ color: "var(--neon-2)" }}><Icon name="timer" size={18} /></span>

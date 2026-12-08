@@ -864,3 +864,60 @@ html { touch-action: manipulation; } /* no double-tap zoom */
 :root[data-flat] .neon-grad, :root[data-flat] .run-air line, :root[data-flat] .lifted .lf-m { filter: none; }
 :root[data-flat] .btn-primary, :root[data-flat] .swatch i, :root[data-flat] .pulse::after { box-shadow: none; }
 :root[data-flat] .swatch[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sw); }
+
+/* Spotlight picks: slide open under the Plan type choices */
+.wz-spot { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s ease, opacity .3s ease; width: 100%; }
+.wz-spot.open { grid-template-rows: 1fr; opacity: 1; }
+.wz-spot-in { overflow: hidden; display: grid; gap: 10px; padding-top: 4px; }
+.wz-spot.open .wz-spot-in { padding-top: 18px; }
+.wz-spot-card { display: grid; gap: 10px; padding: 12px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface-2); text-align: left; }
+.wz-spot-h { font: 600 11px var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.wz-spot-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wz-spot-g, .wz-spot-s { border-radius: 14px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); transition: border-color .2s, box-shadow .2s, background .2s, transform .12s; }
+.wz-spot-g { display: grid; gap: 3px; justify-items: center; align-content: center; min-height: 58px; padding: 6px 4px; }
+.wz-spot-g b { font: 800 20px/1 var(--display); text-transform: uppercase; }
+.wz-spot-g small { font-size: 11px; color: var(--muted); }
+.wz-spot-singles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wz-spot-singles .wz-spot-s { flex: 0 1 calc((100% - 24px) / 4); min-width: 0; padding: 0 4px; container-type: inline-size; }
+/* The label as big as the tile allows: "Hamstrings", the longest, fills it edge to edge (same size on every tile) */
+.wz-spot-s span { display: block; font-size: min(20px, 18cqi); white-space: nowrap; }
+.wz-spot-s { min-height: 44px; font: 600 13px var(--body); }
+.wz-spot-g:active, .wz-spot-s:active { transform: scale(.97); }
+.wz-spot-g.on, .wz-spot-s.on { border-color: var(--neon); background: color-mix(in srgb, var(--neon) 14%, var(--surface-2)); box-shadow: 0 0 18px -8px var(--neon); color: var(--neon-ink); }
+.wz-spot-card .wz-or { margin: 2px 0; }
+@media (prefers-reduced-motion: reduce) { .wz-spot { transition: none; } }
+/* Plan type: the two choices fill the screen, half each; picking Spotlight gives the picks their room */
+.wz-body:has(.wz-type) { display: grid; }
+.wz-type { width: 100%; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.wz-type .wz-choices { grid-template-rows: 1fr 1fr; min-height: 0; }
+.wz-type .wz-choice { align-content: center; min-height: 96px; gap: 8px; }
+.wz-type .wz-choice b { font-size: clamp(30px, 10vw, 44px); }
+.wz-type .wz-choice span { font-size: 14px; }
+.wz-type.spot .wz-choice { min-height: 70px; padding: 10px 14px; gap: 4px; }
+.wz-type.spot .wz-choice b { font-size: 30px; }
+.wz-type.spot .wz-choice span { font-size: 13px; }
+/* Spotlight muscles on the Targets step: their color, locked */
+.wz-tprio.spotlight { color: var(--spotlight); border-color: var(--spotlight); }
+.wz-trow.spot .wz-thead { cursor: default; }
+.wz-trow.spot .wz-tname { color: var(--spotlight); }
+.wz-trow.spot .wz-trange { color: var(--spotlight); }
+:root[data-flat] .wz-spot-g.on, :root[data-flat] .wz-spot-s.on { box-shadow: none; }
+.wz-spot:not(.open) .wz-spot-in { padding-top: 0; }
+/* Small muscles on maintenance during a Spotlight: a calmer tag, still editable */
+.wz-tprio.maintain { color: var(--muted); border-style: dashed; }
+/* Sets typed by hand: no choice lit, the row says Custom */
+.wz-tprio.custom { color: var(--ink); border-color: var(--line-strong); background: transparent; }
+/* Build my plan: supersets get the plan's cyan bracket on the left and a "Superset A" label */
+.wz-plan li.ss { position: relative; padding-left: 10px; }
+.wz-plan li.ss::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: var(--neon-2); box-shadow: 0 0 10px var(--neon-2); }
+.wz-plan li.ss-first::before { top: 22px; }
+.wz-plan li.ss-last::before { bottom: 12px; }
+.wz-ss-label { display: block; padding-top: 6px; font: 600 10px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--neon-ink-2); }
+:root[data-flat] .wz-plan li.ss::before { box-shadow: none; }
+/* Spotlight on Today and the workout: the stage-light orange */
+.spot-badge { color: var(--spotlight); border-color: var(--spotlight); }
+.spot-ink { color: var(--spotlight); }
+.spot-done { padding: 16px; margin-bottom: 12px; border-color: color-mix(in srgb, var(--spotlight) 50%, transparent); box-shadow: 0 0 40px -18px var(--spotlight); }
+:root[data-flat] .spot-done { box-shadow: none; }
+.spot-cue { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; font-size: 13px; color: var(--ink); border: 1px dashed color-mix(in srgb, var(--spotlight) 55%, transparent); }
+.spot-cue svg { color: var(--spotlight); flex: none; }

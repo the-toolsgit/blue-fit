@@ -36,6 +36,7 @@
   --pink-glow: rgba(255, 63, 168, 0.5);
   --good: #3dffb0;
   --warn: #ffc53d;
+  --spotlight: #ff8a3d; /* Spotlight muscles: the stage-light orange */
   --bad: #ff2c2c; /* the one error red, everywhere */
   --star: #ffc53d;
   --on-neon: #02101f;

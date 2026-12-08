@@ -139,7 +139,7 @@ const isDirect = (ex: Exercise | undefined, g: MuscleGroup) => !!ex?.volume.some
 export function weekInsight(routine: Routine, exMap: Map<string, Exercise>, targets: VolumeTarget[], goal: Goal = "growth",
   failure?: { muscles: Set<MuscleGroup>; eligible: (ex: Exercise) => boolean; applies: boolean },
   /** Build my plan's polish runs this hundreds of times: skip the "try …" suggestions (they scan every exercise) */
-  opts?: { fast?: boolean }): WeekInsight {
+  opts?: { fast?: boolean; spotlight?: MuscleGroup[] }): WeekInsight {
   const days = routine.days.map((d) => ({ ...d, slots: d.slots.filter((s) => exMap.has(s.exerciseId)) })).filter((d) => d.slots.length);
   const slots = days.flatMap((d) => d.slots);
   const ex = (s: Slot) => exMap.get(s.exerciseId)!;
@@ -210,6 +210,19 @@ export function weekInsight(routine: Routine, exMap: Map<string, Exercise>, targ
 
   // Hard work again before the muscle's full rest days are up (database: 2 for big muscles, 1 for the rest) → the shortest gap in days
   const tooSoon = (g: MuscleGroup): number | null => {
+    // Spotlight muscles train almost every day on purpose: no recovery rule (Dec 7 2026), except the lower back of a Back
+    // Spotlight: days with lower-back work (a hinge, a back extension) keep the back's rest days between them
+    if (opts?.spotlight?.includes(g)) {
+      if (g !== "back") return null;
+      const lb = days.filter((d) => d.weekday != null && d.slots.some((s) => [ex(s).jobs?.back].flat().includes("lower back")));
+      let worst: number | null = null;
+      for (const a of lb) for (const b of lb) {
+        if (a === b) continue;
+        const gap = (b.weekday! - a.weekday! + 7) % 7;
+        if (gap > 0 && gap - 1 < restDaysOf("back") && (worst == null || gap < worst)) worst = gap;
+      }
+      return worst;
+    }
     const hard = days.filter((d) => d.weekday != null && directSets(d, g) >= HARD_SETS);
     const rest = restDaysOf(g);
     let worst: number | null = null;

@@ -1,3 +1,4 @@
+import { slotSetsOn, spotlightWeek } from "../../core/spotlight";
 // Edit a finished workout: title, date, duration, notes, exercises and every set. Saves on every change.
 import { useEffect, useState } from "react";
 import { deloadSets } from "../../core/deload";
@@ -44,7 +45,11 @@ export function EditWorkoutScreen({ id }: { id?: string }) {
   const [howTo, setHowTo] = useState<string | null>(null);
   if (!s) return <div className="page"><div className="empty">Workout not found.</div></div>;
   // The day's full plan: exercises that weren't recorded show (dimmed) in plan order so a forgotten one can be added.
-  const planDay = routines.find((r) => r.id === s.routineId)?.days.find((d) => d.id === s.dayId);
+  // (a Spotlight plan's exercises at the sets they had that week)
+  const planR = routines.find((r) => r.id === s.routineId);
+  const planWeek = spotlightWeek(planR, s.date, finished);
+  const planDay0 = planR?.days.find((d) => d.id === s.dayId);
+  const planDay = planDay0 && { ...planDay0, slots: planDay0.slots.map((x) => ({ ...x, sets: slotSetsOn(x, planWeek) })) };
   // Working sets the plan day asks for, per exercise (by the recorded exercise when it was swapped)
   const planned: Record<string, number> | undefined = planDay ? {} : undefined;
   for (const slot of planDay?.slots ?? []) {

@@ -18,7 +18,9 @@ const pts = (l: number[][]) => l.map((q) => q.join(",")).join(" ");
 const WHOLE: [number, number, number, number] = [0, 0, MAP_W, MAP_H + 4];
 
 /** Green = in target; yellow → red = short (red far short); purple = above; grey = skipped or not in the plan */
-export function tileColor(t: Tile | undefined): string {
+export function tileColor(t: Tile | undefined, spot?: MuscleGroup[]): string {
+  // Spotlight muscles: the Spotlight color (Dec 7 2026)
+  if (t && spot?.includes(t.group) && t.status !== "off") return "var(--spotlight)";
   if (!t || t.status === "off" || !t.target || t.target.min == null) return "var(--faint)";
   if (t.status === "above") return "var(--pink-2)";
   if (t.week >= t.target.min) return "var(--good)";
@@ -30,7 +32,7 @@ const stateText = (t: Tile | undefined) => !t || !t.week ? "Not trained in this 
 /** Target editing (Plan tab): the muscle card gets a Change target button. */
 export interface TargetEditing { targets: VolumeTarget[]; onEdit: (t: VolumeTarget) => void; onEditAll: (ts: VolumeTarget[]) => void }
 
-export function WeekMap({ tiles, routine, exMap, edit }: { tiles: Tile[]; routine: Routine; exMap: Map<string, Exercise>; edit?: TargetEditing }) {
+export function WeekMap({ tiles, routine, exMap, edit, spotlight }: { tiles: Tile[]; routine: Routine; exMap: Map<string, Exercise>; edit?: TargetEditing; spotlight?: MuscleGroup[] }) {
   const byGroup = new Map(tiles.map((t) => [t.group, t]));
   const [view, setView] = useState<MapView>("front");
   const [sel, setSel] = useState<MuscleGroup | null>(null);
@@ -101,7 +103,7 @@ export function WeekMap({ tiles, routine, exMap, edit }: { tiles: Tile[]; routin
           <div ref={mapRef} className="weekmap-map" data-noswipe>
             <svg ref={svgRef} viewBox={WHOLE.join(" ")} role="img" aria-label={`Muscle map, ${view}`}>
               {regions.map(({ group, shape }, i) => {
-                const t = byGroup.get(group), c = tileColor(t), on = !!sel && partsKey(sel) === partsKey(group);
+                const t = byGroup.get(group), c = tileColor(t, spotlight), on = !!sel && partsKey(sel) === partsKey(group);
                 const p = { fill: c, fillOpacity: on ? 0.85 : sel ? 0.22 : t ? 0.5 : 0.08, stroke: on ? "var(--ink)" : c, strokeWidth: on ? 1.6 : 1, vectorEffect: "non-scaling-stroke" as const, style: { cursor: "pointer" }, onClick: () => pick(group) };
                 return shape.kind === "ellipse"
                   ? <ellipse key={i} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} transform={`rotate(${shape.rot ?? 0} ${shape.cx} ${shape.cy})`} {...p}><title>{muscleLabel(group)}</title></ellipse>
@@ -138,14 +140,14 @@ export function WeekMap({ tiles, routine, exMap, edit }: { tiles: Tile[]; routin
             const t = byGroup.get(g), open = sel === g;
             return (
               <div key={g}>
-                <ListRow g={g} open={open} color={tileColor(t)} count={`${fmtNum(t?.week ?? 0)}/${t?.target?.min ?? "–"}`} onTap={() => pick(g)} edit={edit} />
+                <ListRow g={g} open={open} color={tileColor(t, spotlight)} count={`${fmtNum(t?.week ?? 0)}/${t?.target?.min ?? "–"}`} onTap={() => pick(g)} edit={edit} />
               </div>
             );
           })}
         </div>
       </div>
       {/* The picked muscle: details across the full width, then its exercises */}
-      {sel && <MuscleDetail key={sel} g={sel} t={byGroup.get(sel)} edit={edit} />}
+      {sel && <MuscleDetail key={sel} g={sel} t={byGroup.get(sel)} edit={edit} spotlight={spotlight} />}
       {sel && <MuscleExercises g={sel} routine={routine} exMap={exMap} t={byGroup.get(sel)} />}
       <div className="weekmap-legend">
         {[["var(--good)", "in target"], ["hsl(50 100% 58%)", "a bit short"], ["hsl(0 100% 58%)", "far short"], ["var(--pink-2)", "above"], ["var(--faint)", "skipped"]].map(([c, l]) => <span key={l}><i style={{ background: c }} />{l}</span>)}
@@ -168,9 +170,9 @@ function ListRow({ g, open, color, count, onTap, edit }: { g: MuscleGroup; open:
 }
 
 /** The opened muscle: sets a week on a bar with the target band, status and days a week, and each part ✓ / ✕. */
-function MuscleDetail({ g, t, edit }: { g: MuscleGroup; t: Tile | undefined; edit?: TargetEditing }) {
+function MuscleDetail({ g, t, edit, spotlight }: { g: MuscleGroup; t: Tile | undefined; edit?: TargetEditing; spotlight?: MuscleGroup[] }) {
   const [editing, setEditing] = useState(false);
-  const week = t?.week ?? 0, min = t?.target?.min ?? null, max = t?.target?.max ?? null, c = tileColor(t);
+  const week = t?.week ?? 0, min = t?.target?.min ?? null, max = t?.target?.max ?? null, c = tileColor(t, spotlight);
   const focus = !!t && t.status !== "off" && min != null;
   const scale = Math.max(week, max ?? (min ?? 0) * 1.4, 1) * 1.12;
   const pct = (v: number) => `${Math.min(100, (v / scale) * 100)}%`;

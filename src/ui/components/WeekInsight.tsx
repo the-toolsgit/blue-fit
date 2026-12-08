@@ -1,3 +1,5 @@
+import { spotlightView } from "../../core/spotlight";
+import { localDate } from "../../core/util";
 // The whole week of a plan at a glance (Plan tab, view and edit mode): quick facts, the muscle map with a list per side
 // (components/WeekMap.tsx), and the Week check (does the routine tick every box for the user's goal).
 import { useMemo } from "react";
@@ -21,17 +23,22 @@ export function failureInput(routine: Routine, exMap: Map<string, Exercise>, wee
   return { muscles, eligible: failureEligible, applies: failureApplies(goal) };
 }
 
-export function WeekInsight({ routine, exMap, targets, weekFail, edit }: {
+export function WeekInsight({ routine: plan0, exMap, targets: targets0, weekFail, edit, spotlight: spot0 }: {
+  /** Spotlight muscles (Build my plan passes them before the plan is saved): their own range, no recovery rule */
+  spotlight?: MuscleGroup[];
   /** Plan tab: change a muscle's target from its card */
   edit?: TargetEditing;
   routine: Routine; exMap: Map<string, Exercise>; targets: VolumeTarget[];
   /** This week's failure picks (dayId → slotId → reasons) */
   weekFail: Map<string, Map<string, string[]>>;
 }) {
-  const { settings } = useStore();
+  const { settings, finished } = useStore();
+  // A saved Spotlight plan: as it is this week (Spotlight sets for the week, the Spotlight muscles' own range)
+  const view = useMemo(() => (!spot0 && plan0.spotlight ? spotlightView(plan0, targets0, exMap, localDate(new Date()), finished) : null), [spot0, plan0, targets0, exMap, finished]);
+  const routine = view?.routine ?? plan0, targets = view?.targets ?? targets0, spotlight = spot0 ?? view?.groups;
   // Muscles that get a failure set this week, for the score
   const goal = settings.profile?.goal;
-  const i = useMemo(() => weekInsight(routine, exMap, targets, goal, failureInput(routine, exMap, weekFail, goal)), [routine, exMap, targets, goal, weekFail]);
+  const i = useMemo(() => weekInsight(routine, exMap, targets, goal, failureInput(routine, exMap, weekFail, goal), { spotlight }), [routine, exMap, targets, goal, weekFail, spotlight]);
   const passed = i.checks.filter((c) => c.pass).length, all = passed === i.checks.length;
   return (
     <>
@@ -42,7 +49,7 @@ export function WeekInsight({ routine, exMap, targets, weekFail, edit }: {
         <div className="insight-fact insight-score"><b className="mono" style={{ color: scoreColor(i.score.score) }}>{i.score.score}</b><span>score</span></div>
       </div>
 
-      <WeekMap tiles={i.tiles} routine={routine} exMap={exMap} edit={edit} />
+      <WeekMap tiles={i.tiles} routine={routine} exMap={exMap} edit={edit} spotlight={spotlight} />
       <p className="muted" style={{ fontSize: 12, margin: "8px 4px 0" }}>Sets a week (indirect = ½) / target. Tap a muscle for its details.</p>
 
       <h2 className="section-title">Plan check</h2>
