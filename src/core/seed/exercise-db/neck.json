@@ -177,6 +177,7 @@
   ],
   "equipment": "plateMachine",
   "loadMode": "total",
+  "singleSleeve": true,
   "compound": false,
   "volume": [
    {
@@ -229,6 +230,7 @@
   ],
   "equipment": "plateMachine",
   "loadMode": "total",
+  "singleSleeve": true,
   "compound": false,
   "volume": [
    {
@@ -331,6 +333,7 @@
   ],
   "equipment": "plateMachine",
   "loadMode": "total",
+  "singleSleeve": true,
   "compound": false,
   "volume": [
    {

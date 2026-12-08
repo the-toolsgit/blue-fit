@@ -866,6 +866,22 @@ export const MIGRATIONS: Migration[] = [
       return replaceAppFigures(d, Object.fromEntries(list.map(([id, t, adj]) => [id, { was: [figureHash(fig(id, t, adj)), figureHash(buildFigure(t, adj))], figure: fig(id, t, { ...adj, oneArm: true }) as Exercise["figure"] }])));
     },
   },
+  {
+    // Dec 8 2026 (Leo: "this machine has plates"): the chest-supported machine row is plate-loaded, logged as all its
+    // plates (both sides; the workout shows half on each side). Belt squat and neck machines load one peg: single sleeve.
+    id: "2026-12-08-plate-machines",
+    run(d) {
+      const one = ["belt-squat", "machine-neck-flexion", "machine-neck-extension", "machine-neck-side-bend"];
+      let changed = false;
+      const exercises = d.exercises.map((e) => {
+        if (e.isCustom) return e;
+        if (e.id === "chest-supported-machine-row" && e.equipment === "machine") { changed = true; return { ...e, equipment: "plateMachine" as const }; }
+        if (one.includes(e.id) && e.equipment === "plateMachine" && e.loadMode === "total" && !e.singleSleeve) { changed = true; return { ...e, singleSleeve: true }; }
+        return e;
+      });
+      return changed ? { ...d, exercises } : null;
+    },
+  },
 ];
 
 type FigureUpdates = Record<string, { was: string[]; figure: Exercise["figure"] }>;

@@ -724,6 +724,7 @@
   ],
   "equipment": "plateMachine",
   "loadMode": "total",
+  "singleSleeve": true,
   "compound": true,
   "volume": [
    {

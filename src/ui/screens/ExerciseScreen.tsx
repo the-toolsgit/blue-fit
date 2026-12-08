@@ -89,7 +89,7 @@ export function ExerciseInfo({ ex, whyOverride, tipsOverride, failWhy }: { ex: E
         <TempoTile tempo={ex.tempo} />
         <div className="info-tile rest-tile"><span className="info-ic"><Icon name="timer" size={20} /></span><div><div className="eyebrow">Rest</div><div className="mono">{fmtRest(restSec)}</div></div></div>
         <div className="info-tile wide"><span className="info-ic"><Icon name="today" size={20} /></span><div><div className="eyebrow">Equipment</div>
-          <div>{EQUIPMENT_LABEL[ex.equipment]}{ex.singleSleeve ? <span className="muted"> · log the plates on it</span> : ex.loadMode === "perSide" ? <span className="muted"> · log one side, no bar</span> : ex.loadMode === "perHand" ? <span className="muted"> · log one hand</span> : null}</div></div></div>
+          <div>{EQUIPMENT_LABEL[ex.equipment]}{ex.singleSleeve ? <span className="muted"> · log the plates on it</span> : ex.loadMode === "perSide" ? <span className="muted"> · log one side, no bar</span> : ex.equipment === "plateMachine" && ex.loadMode === "total" ? <span className="muted"> · log all the plates, both sides</span> : ex.loadMode === "perHand" ? <span className="muted"> · log one hand</span> : null}</div></div></div>
         <div className="info-tile wide"><span className="info-ic"><Icon name="body" size={20} /></span><div><div className="eyebrow">Works</div>
           <div className="row" style={{ flexWrap: "wrap", gap: 6, marginTop: 4 }}>{ex.volume.map((v) => <span key={v.group} className={"badge" + (v.weight === 1 ? " p" : "")}>{muscleLabel(v.group)}{v.weight === 1 ? "" : " ½"}</span>)}</div></div></div>
       </div>

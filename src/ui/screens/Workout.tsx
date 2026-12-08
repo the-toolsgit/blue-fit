@@ -566,7 +566,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
                   {ex.measure === "time" && <HoldTimer onStop={(sec) => commit(updateSet(s, e.id, x.id, { reps: sec }))} />}
                   {x.type === "drop" && <div className="fail-cue drop-cue"><Icon name="down" size={18} /><span><b>Drop set: lower the weight, no rest.</b> Go until you can't do another clean rep.</span></div>}
                   {x.id === failSetId && <div className="fail-cue"><Icon name="flame" size={18} /><span><b>Last set: go to failure.</b> Keep going until you can't do another clean rep.{e.failWhy?.some((w) => w !== MANUAL_WHY) ? <FailWhy why={e.failWhy} /> : null}</span></div>}
-                  {(ex.loadMode === "perSide" || ex.singleSleeve) && x.weight != null && x.weight > 0 && <Plates weight={x.weight} single={ex.singleSleeve} />}
+                  {plateSides(ex) && x.weight != null && x.weight > 0 && <Plates weight={plateSides(ex) === "both" ? x.weight / 2 : x.weight} single={ex.singleSleeve} />}
                   <button key={missing?.id === x.id ? missing.n : 0} className={"btn btn-primary btn-xl" + (missing?.id === x.id && missing.from === "done" ? " shake" : "")} style={{ minHeight: 56 }} onClick={() => { if (needsValues(x, ex)) return refuse(x, "done"); setSel(null); if (!x.done) onToggle(x); }}>
                     <Icon name="check" size={22} stroke={2.6} /> {x.done ? "Save" : <>Done{e.sets.indexOf(x) === e.sets.length - 1 ? "" : ` · set ${e.sets.indexOf(x) + 1}`}</>}
                   </button>
@@ -590,6 +590,11 @@ function needsValues(x: LoggedSet, ex: Exercise): string | null {
   const noW = ex.equipment !== "bodyweight" && (x.weight == null || x.weight <= 0), noR = x.reps == null || x.reps <= 0;
   return noW && noR ? "Enter weight and reps first" : noW ? "Enter the weight first" : noR ? (ex.measure === "time" ? "Enter the seconds first" : "Enter the reps first") : null;
 }
+
+/** Whether the workout shows plates: "one" = the weight is one sleeve's (per side, or a single sleeve); "both" = a
+ *  plate-loaded machine logged as all its plates (two sides: half goes on each). */
+const plateSides = (ex: Exercise): "one" | "both" | null =>
+  ex.loadMode === "perSide" || ex.singleSleeve ? "one" : ex.equipment === "plateMachine" && ex.loadMode === "total" ? "both" : null;
 
 /** Plates to load, as small pills: "(45) × 3  (35) × 1". Standard gym plates, unlimited. */
 function Plates({ weight, single }: { weight: number; single?: boolean }) {

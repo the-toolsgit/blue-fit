@@ -1,5 +1,6 @@
 import { deriveSkipped, reconcileSkipped, skippedVolume } from "./session";
 import { MIGRATIONS, applyMigrations } from "./migrations";
+import type { Exercise } from "./types";
 import { describe, expect, it } from "vitest";
 import { buildSeed } from "./seed";
 import { planVolume, sessionsVolume, tonnage } from "./volume";
@@ -329,6 +330,14 @@ describe("backup export / import", () => {
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.backup.data.settings.accent).toBe(want);
     }
+  });
+  it("plate machines: the chest-supported row becomes plate-loaded (as shown), belt squat and neck machines one sleeve", () => {
+    const d = buildSeed();
+    const mk = (id: string, equipment: Exercise["equipment"]) => ({ ...d.exercises[0], id, equipment, loadMode: "total" as const, singleSleeve: undefined, isCustom: false });
+    const run = MIGRATIONS.find((x) => x.id === "2026-12-08-plate-machines")!.run;
+    const out = run({ ...d, exercises: [mk("chest-supported-machine-row", "machine"), mk("belt-squat", "plateMachine"), mk("leverage-shrug", "plateMachine")] }, "2026-12-08")!;
+    expect(out.exercises.map((e) => [e.equipment, e.loadMode, !!e.singleSleeve])).toEqual([["plateMachine", "total", false], ["plateMachine", "total", true], ["plateMachine", "total", false]]);
+    expect(run(out, "2026-12-08")).toBeNull();
   });
   it("importing a backup from this version re-runs every migration without changing anything", () => {
     const first = applyMigrations(buildSeed(), "2026-11-22");

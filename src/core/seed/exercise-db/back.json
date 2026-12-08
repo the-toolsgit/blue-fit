@@ -1285,7 +1285,7 @@
    "Chest-supported row",
    "Seated machine row"
   ],
-  "equipment": "machine",
+  "equipment": "plateMachine",
   "loadMode": "total",
   "compound": true,
   "volume": [
