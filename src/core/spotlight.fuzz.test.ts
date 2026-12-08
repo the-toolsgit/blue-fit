@@ -62,7 +62,7 @@ it("spotlight fuzz", () => {
     const label = `#${n} ${picks.join("+")} · ${goal}/${phase} · ${k}d ${maxMinutes}m rest ${restSec}s${edits.length ? " · " + edits.join(" ") : ""}`;
 
     // Before the build: the check screen's conflicts
-    const conflicts = [...(k < 4 ? ["Spotlight needs at least 4 training days"] : []), ...planConflicts({ trainDays, maxMinutes, targets: restOfBodyTargets(eff, spot), restSec, goal }).map((c) => c.text)];
+    const conflicts = [...planConflicts({ trainDays, maxMinutes, targets: restOfBodyTargets(eff, spot), restSec, goal }).map((c) => c.text)];
     if (conflicts.length) conflictsShown++;
 
     let days: RoutineDay[];

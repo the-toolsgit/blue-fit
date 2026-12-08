@@ -88,6 +88,7 @@ Limits: one person, one muscle group, 30 days.
 1. **Ramp-up** ✅ (Leo): Spotlight exercises get **3 sets in weeks 1–3, 4 sets in weeks 4–6**. The app has no week-by-week plan today.
    **Effort** ✅ (Leo): week 1 every set stops 2–3 reps short (easing in, like Jeff); failure sets from week 2.
 2. **Rest of the body's volume** ✅ (Leo): each muscle aims for the low end of its normal weekly target (e.g. chest 10–20 → about 10), every set hard. The user can still adjust every target in the builder's Targets step, as today.
+- **No minimum of training days** ✅ (Leo, Dec 8 2026): "someone might still want to focus extra on a muscle group in the time they have available". The "needs 4 days" warning is gone.
 - **6 exercises a day is a hard limit** ✅ (Leo, Dec 7 2026: "7 is too much"). A missing angle goes on any day with room, even one with another theme (a leg curl on a Push day). When 6 a day still can't hold everything, the check screen says so and points to Targets: put a muscle on Maintain or Skip, or train more days (longer workouts don't help then).
 - **Maintain is a 4th choice** ✅ (Leo, Dec 7 2026): Priority · Normal · Maintain · Skip, in both plan types. Maintain = about ⅓ of the Normal minimum (Bickel 2011), at least 2 sets an angle, editable. In a Spotlight the 5 small muscles (neck, forearms, abs, adductors, calves) start on Maintain; the user can change them.
 - **Fewer exercises a day** ✅ (Leo, Dec 7 2026): 7 is already a lot. Use several fixes together, for variety:

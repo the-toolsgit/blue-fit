@@ -152,7 +152,8 @@ export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
       const r = spotlightPlannedRange(t.group, days.length);
       return { group: t.group, min: r.min, max: r.max * 3 };
     }) : targets, restSec, goal });
-    return spot.length && days.length < 4 ? [{ id: "spot-days", text: "Spotlight needs at least 4 training days.", edit: { kind: "days" } } as Conflict, ...cs] : cs;
+    // Any number of days (Leo, Dec 8 2026: someone may want extra focus in the time they have)
+    return cs;
   }, [days, minutes, targets, eff, restSec, goal, spot]);
   // The plan you come from: its exercises are swapped for others wherever possible
   const avoid = useMemo(() => new Set(routine?.days.flatMap((d) => d.slots.map((s) => s.exerciseId)) ?? []), [routine]);
