@@ -1,4 +1,4 @@
-import { SPOTLIGHT_GROUPS, SPOTLIGHT_WEEKS, spotlightActive, spotlightWeek } from "../../core/spotlight";
+import { slotSetsOn, SPOTLIGHT_GROUPS, SPOTLIGHT_WEEKS, spotlightActive, spotlightWeek } from "../../core/spotlight";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { muscleLabel, type MuscleGroup } from "../../core/types";
 // A normal import (not lazy): a lazy list showed about 0.3 s after the rest of the screen the first time
@@ -88,8 +88,10 @@ export function PlanScreen() {
       if (r) saveRoutine(insertSlot(r, dayId, s, at));
     } } });
   };
-  const allSets = routine.days.reduce((a, d) => a + d.slots.reduce((b, s) => b + s.sets, 0), 0);
-  const sets = day?.slots.reduce((a, s) => a + s.sets, 0) ?? 0;
+  // A Spotlight plan: this week's sets (its Spotlight exercises have 3 in weeks 1–3)
+  const weekSlots = (ss: Slot[]) => ss.map((s) => ({ ...s, sets: slotSetsOn(s, spotWeek) }));
+  const allSets = routine.days.reduce((a, d) => a + weekSlots(d.slots).reduce((b, s) => b + s.sets, 0), 0);
+  const sets = weekSlots(day?.slots ?? []).reduce((a, s) => a + s.sets, 0);
 
   return (
     <div className="page">
@@ -157,7 +159,7 @@ export function PlanScreen() {
           <div className="spread" style={{ margin: "14px 4px 8px" }}>
             <InlineText as="h2" className="title-md" style={{ textTransform: "uppercase", flex: 1, minWidth: 0 }} label="Day name" value={day.title}
               onSave={(t) => saveRoutine(renameDay(routine, day.id, t))} />
-            <span className="mono muted" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{sets} sets · ~{slotsMinutes(day.slots)} min</span>
+            <span className="mono muted" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{sets} sets · ~{slotsMinutes(weekSlots(day.slots))} min</span>
           </div>
           <div className="glass" style={{ padding: 4 }}>
               <SortableDayList slots={day.slots} exMap={exMap} onOpen={(s) => setSlotId(s.id)} onDelete={removeWithUndo} onFigure={(s) => setHowTo(s.id)}
