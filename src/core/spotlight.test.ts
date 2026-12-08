@@ -120,6 +120,14 @@ describe("Supersets: one spot in the gym (Leo's table)", () => {
     expect(supersetOk(zott, e("cable", "pushdown"))).toBe(false);
     expect(supersetOk(zott, dbPreacher)).toBe(true);
     expect(supersetOk(zott, e("dumbbell", "db-kickback"))).toBe(true);
+    // A bench isn't portable either (Leo, Dec 8 2026); two bench exercises share one bench; an optional bench doesn't count
+    const incline = { id: "db-incline-curl", name: "DB Incline Curl", equipment: "dumbbell", setup: ["Bench at 45–60°, head and shoulders on it."] } as Exercise;
+    const conc = { id: "conc", name: "Concentration Curl", equipment: "dumbbell", setup: ["Sit, elbow against your inner thigh."] } as Exercise;
+    const kroc = { id: "kroc", name: "Kroc Row", equipment: "dumbbell", setup: ["Free hand on a bench or rack, feet split."] } as Exercise;
+    expect(supersetOk(incline, e("cable", "pushdown"))).toBe(false);
+    expect(supersetOk(conc, e("machine", "m"))).toBe(false);
+    expect(supersetOk(incline, { ...incline, id: "skull", name: "Dumbbell Skullcrusher", setup: ["Lie flat, dumbbells straight up."] })).toBe(true);
+    expect(supersetOk(kroc, e("cable", "pushdown"))).toBe(true);
   });
 });
 

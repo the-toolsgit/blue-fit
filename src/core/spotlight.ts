@@ -297,12 +297,20 @@ const PORTABLE = new Set(["dumbbell", "fixedBar"]);
 /** Spots that hold more than one exercise: the same cable station, Smith or bar. A machine or anything else is its own
  *  spot (two different machines can't be held at once in a gym) */
 const SHARED_SPOT = new Set(["cable", "smith", "barbell"]);
-/** Dumbbells or a fixed bar on a preacher pad: the preacher bench is fixed, so the exercise is held at that bench (Leo,
- *  Dec 8 2026: a Zottman Preacher Curl with a cable pushdown is two stations) */
-const onPreacher = (e: Pick<Exercise, "name" | "setup">) => /preacher/i.test(e.name) || (e.setup ?? []).some((x) => /preacher/i.test(x));
+/** Dumbbells or a fixed bar on a preacher pad or a bench (lying, leaning or sitting on it): the bench is a spot of its own
+ *  (Leo, Dec 8 2026: a Zottman Preacher Curl with a cable pushdown is two stations; a bench can't always be moved next
+ *  to the cables). Two bench exercises share one bench. From the
+ *  exercise's name and setup; a bench that's only an option ("thighs or a bench", "a bench or rack") doesn't count. */
+const benchOf = (e: Pick<Exercise, "name" | "setup">): "preacher" | "bench" | null => {
+  const txt = [e.name, ...(e.setup ?? [])].join(" ");
+  if (/preacher/i.test(txt)) return "preacher";
+  const t = txt.replace(/(thighs|knee) or a bench|a bench or (a )?rack/gi, "");
+  // (sitting needs a bench too: a concentration curl, a seated calf raise)
+  return /\bbench\b|\blie (flat|face|on your side|on a)\b|\bpad\b|\bback support\b|\bsit\b/i.test(t) && !/\bon the floor\b/i.test(t) ? "bench" : null;
+};
 /** The spot an exercise holds in the gym, or null when it comes with you */
 const spotOf = (e: Exercise): string | null =>
-  PORTABLE.has(e.equipment) ? (onPreacher(e) ? "preacher" : null) : SHARED_SPOT.has(e.equipment) ? e.equipment : "own:" + e.id;
+  PORTABLE.has(e.equipment) ? benchOf(e) : SHARED_SPOT.has(e.equipment) ? e.equipment : "own:" + e.id;
 /** Two exercises can be a superset: one spot in the gym only (Leo's table, Dec 7 2026) */
 export function supersetOk(a: Exercise, b: Exercise): boolean {
   if (a.id === b.id) return false;
