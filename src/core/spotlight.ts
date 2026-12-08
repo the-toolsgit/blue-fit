@@ -219,7 +219,7 @@ export function buildSpotlight(input: SpotlightInput, deps: SpotlightDeps, limit
     if (spot.includes("back")) lowerBackRest(base, exById, pool, input.goal, (e) => deps.repsFor(e, input.goal, restSec));
     capDays(base, trainDays, baseTargets, exById, limit);
     fillAngles(base, trainDays, baseTargets, exById, baseInput.exercises, limit, input.goal, (e) => deps.repsFor(e, input.goal, restSec));
-    for (const d of base) if (d.slots.length) pairSupersets(d, exById);
+    for (const d of base) if (d.slots.length) pairSupersets(d, exById, limit);
     // Over the length: sets come off the other exercises (most first, never under 2); Spotlight sets stay
     for (const d of base) for (let guard = 0; guard < 40 && slotsMinutes(d.slots) > limit; guard++) {
       const o = d.slots.filter((x) => !x.id.startsWith(SPOT_PREFIX) && x.sets > 2).sort((a, b) => b.sets - a.sets)[0];
@@ -310,17 +310,36 @@ export function supersetOk(a: Exercise, b: Exercise): boolean {
   return sa == null || sb == null || sa === sb;
 }
 
-/** Supersets on a Spotlight day: isolation exercises for different muscles that share one spot go back to back,
- *  Spotlight ones first (e.g. a curl and a pushdown); heavy compound lifts keep their full rest (*judgment*) */
-function pairSupersets(d: RoutineDay, exById: Map<string, Exercise>) {
+/** Opposite muscles (one pulls where the other pushes): supersets of these cost about nothing in growth (Leo, Dec 8 2026) */
+const OPPOSITE: [MuscleGroup, MuscleGroup][] = [["biceps", "triceps"], ["chest", "back"], ["quads", "hamstrings"], ["frontDelts", "rearDelts"], ["adductors", "glutes"]];
+const opposite = (a?: MuscleGroup, b?: MuscleGroup) => !!a && !!b && OPPOSITE.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+/** Supersets on a Spotlight day: isolation exercises that share one gym spot go back to back. Opposite muscles always
+ *  (curl + pushdown: same growth, less time); other pairs only while the day is over its length (the second exercise
+ *  loses reps from fatigue, so only when the time is needed; Leo, Dec 8 2026). Spotlight ones first; heavy compound
+ *  lifts keep their full rest (*judgment*). */
+function pairSupersets(d: RoutineDay, exById: Map<string, Exercise>, limit: number) {
   const ex = (s: Slot) => exById.get(s.exerciseId);
   const main = (s: Slot) => ex(s)?.volume.find((v) => v.weight === 1)?.group;
   const free = d.slots.filter((s) => !s.supersetGroup && ex(s) && !ex(s)!.compound && !ex(s)!.isHeavy && ex(s)!.measure !== "time");
   const pairs: [Slot, Slot][] = [];
   const taken = new Set<Slot>();
-  for (const a of free) {
+  /** The day with these pairs next to each other (copies, for the time) */
+  const arranged = () => {
+    const out: Slot[] = [];
+    for (const x of d.slots) {
+      if (out.some((y) => y.id === x.id)) continue;
+      const i = pairs.findIndex(([p, q]) => p === x || q === x);
+      if (i < 0) out.push(x); else out.push({ ...pairs[i][0], supersetGroup: "p" + i }, { ...pairs[i][1], supersetGroup: "p" + i });
+    }
+    return out;
+  };
+  const linkedMinutes = () => slotsMinutes(arranged());
+  for (const oppositeOnly of [true, false]) for (const a of free) {
     if (taken.has(a)) continue;
-    const okB = (x: Slot) => x !== a && !taken.has(x) && main(x) !== main(a) && supersetOk(ex(a)!, ex(x)!);
+    // Other pairs only while the day is still over its length
+    if (!oppositeOnly && linkedMinutes() <= limit) break;
+    const okB = (x: Slot) => x !== a && !taken.has(x) && main(x) !== main(a) && supersetOk(ex(a)!, ex(x)!) && (!oppositeOnly || opposite(main(a), main(x)));
     // A Spotlight exercise pairs with the other Spotlight one when it can (curl + pushdown)
     const b = (a.id.startsWith(SPOT_PREFIX) ? free.find((x) => okB(x) && x.id.startsWith(SPOT_PREFIX)) : undefined) ?? free.find(okB);
     if (!b) continue;

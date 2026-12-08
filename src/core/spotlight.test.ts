@@ -146,6 +146,22 @@ describe("Spotlight build", () => {
       for (const [, xs] of groups) { expect(xs).toHaveLength(2); expect(supersetOk(exMap.get(xs[0])!, exMap.get(xs[1])!)).toBe(true); }
     }
   });
+  it("supersets: opposite muscles always; other pairs only on a day over its length", () => {
+    const OPP = [["biceps", "triceps"], ["chest", "back"], ["quads", "hamstrings"], ["frontDelts", "rearDelts"], ["adductors", "glutes"]];
+    for (const picks of [["arms"], ["shoulders"], ["calves", "abs"]]) for (const mins of [60, 90]) {
+      const r = plan(picks, [1, 2, 3, 4, 6, 0], mins);
+      for (const d of r.days) {
+        const groups = new Map<string, string[]>();
+        for (const x of d.slots) if (x.supersetGroup) groups.set(x.supersetGroup, [...(groups.get(x.supersetGroup) ?? []), x.exerciseId]);
+        const unpaired = d.slots.map((x) => ({ ...x, supersetGroup: undefined }));
+        for (const [, [a, b]] of groups) {
+          const ma = exMap.get(a)!.volume.find((v) => v.weight === 1)!.group, mb = exMap.get(b)!.volume.find((v) => v.weight === 1)!.group;
+          const opp = OPP.some(([x, y]) => (x === ma && y === mb) || (x === mb && y === ma));
+          if (!opp) expect(slotsMinutes(unpaired)).toBeGreaterThan(mins + 5);
+        }
+      }
+    }
+  });
   it("Traditional plans are unchanged by Spotlight: no tagged slots", () => {
     const days = generatePlan({ goal: "growth", trainDays: [1, 2, 3, 4, 6, 0], maxMinutes: 75, restSec: 120, targets: freshTargets(null), exercises: cat.exercises, seed: 1 });
     expect(spotlightSlotIds(days).size).toBe(0);

@@ -112,6 +112,7 @@ Limits: one person, one muscle group, 30 days.
      | Bar or station bodyweight | Another station | ❌ |
 
      Always 2 different muscles. Heavy compound lifts keep their full rest (*judgment*).
+     **When** (Leo, Dec 8 2026): opposite muscles (curl + pushdown) on every day, they cost about nothing; other pairs only on a day that would run over its length.
   4. **One lift for 2 angles** where one exists.
 - **Too much for one workout** ✅ (Leo, Dec 7 2026): a Spotlight day holds about 6 exercises, 7 at most, Spotlight ones included. To fit the rest of the body: prefer lifts that train several muscles at once, then drop sets to save time, then any other fix. Only when nothing works, tell the user to change the setup (more days, longer workouts, or skip a muscle).
 - **Half sets on the Spotlight muscle are extra** ✅ (Leo, Dec 7 2026): the Spotlight sets (3–4 a day × training days) are not lowered for half sets from other exercises, and the Plan check never flags those half sets as too much. Same as Jeff: direct arm work on top of pressing and pulling.
