@@ -114,7 +114,7 @@ export function PlanScreen() {
                       {r.isCurrent && <span className="badge p">Current</span>}
                     </div>
                     <div className="row" style={{ flexWrap: "wrap", gap: 6, marginTop: 10 }}>
-                      {!r.isCurrent && <button className="chip" onClick={() => { saveRoutines(setCurrent(routines, r.id)); toast({ kind: "info", title: `${r.name} is now current` }); }}>Make current</button>}
+                      {!r.isCurrent && <button className="chip" onClick={() => { saveRoutines(setCurrent(routines, r.id, today, (rid) => sessions.some((x) => x.routineId === rid))); toast({ kind: "info", title: `${r.name} is now current` }); }}>Make current</button>}
                       {!r.isCurrent && <button className="chip" onClick={() => { setManage(false); go(`plan-edit/${r.id}`); }}>Edit</button>}
                       <button className="chip" onClick={() => { const c = duplicateRoutine(r, copyName(r.name, routines.map((x) => x.name)), new Date()); saveRoutine(c); toast({ kind: "info", title: `Copied as ${c.name}` }); }}>Duplicate</button>
                       {!r.isCurrent && <button className="chip" style={{ color: "var(--bad)" }} onClick={() => setDel(r)}>Delete</button>}
@@ -205,7 +205,7 @@ export function PlanScreen() {
         exclude={picker?.mode === "swap" ? day?.slots.find((x) => x.id === picker.slotId)?.exerciseId : undefined}
         swapFor={picker?.mode === "swap" ? exMap.get(day?.slots.find((x) => x.id === picker.slotId)?.exerciseId ?? "") : undefined}
         onClose={() => setPicker(null)}
-        onPick={picker?.mode === "swap" ? (ex) => { if (day) saveEdit(swapSlotExercise(routine, day.id, picker.slotId, ex)); } : undefined}
+        onPick={picker?.mode === "swap" ? (ex) => { if (day) saveEdit(swapSlotExercise(routine, day.id, picker.slotId, ex, exMap)); } : undefined}
         onPickMany={picker?.mode === "swap" ? undefined : (exs) => {
           // A rest day without a plan day yet gets one on that weekday
           const made = day ? { routine, dayId: day.id } : addDay(routine, cur.weekday);

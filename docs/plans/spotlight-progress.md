@@ -19,13 +19,15 @@ Mark each box when done and verified. Notes go under the step.
 - [x] A9 Labels and cues (Progress map keeps its progress colors; Plan tab map, builder map, Today, workout, Plan header done): "Spotlight · week N of 6" on Today and the workout header; week 1 cue "Spotlight week 1: stop 2–3 reps short."; Spotlight color on the Plan tab and Progress muscle maps.
 - [x] A10 Open bugs from the prototype review: 11 sets a workout with Spotlight half sets; heavy and light reps for Spotlight muscles (Back failed "mix"); rest-of-body "low end" shown honestly in Targets (no silent cap); picks list is data.
 - [x] A11 Tests: `spotlight.test.ts` (week counter, sets per week, pick rules, ranges, superset table), the random-setup check as a real test (smaller count), generator fuzz still passing, backup round trip, old data (dexie) still opens.
-- [ ] A12 `docs/APP_SPEC.md` updated: new Spotlight section, Maintain, Custom tag, supersets in Build my plan and the time rule, builder Type step, check screen texts, Targets step, failure, deload, Today, workout, maps.
-- [ ] A13 `npm run build` passes (hooks lint, typecheck), full `npm test` passes.
+- [x] A12 `docs/APP_SPEC.md` updated: new Spotlight section, Maintain, Custom tag, supersets in Build my plan and the time rule, builder Type step, check screen texts, Targets step, failure, deload, Today, workout, maps.
+- [x] A13 `npm run build` passes (hooks lint, typecheck), full `npm test` passes.
 
 ## B. Independent review
 
-- [ ] B1 Reviewer gets only: the code diff, `CLAUDE.md`, and Leo's own messages about Spotlight copied word for word from the chat (no plan docs, no notes of mine). It judges the code against Leo's words and the existing app.
-- [ ] B2 Fix every real finding; list the ones not fixed and why.
+- [x] B1 Reviewer gets only: the code diff, `CLAUDE.md`, and Leo's own messages about Spotlight copied word for word from the chat (no plan docs, no notes of mine). It judges the code against Leo's words and the existing app.
+- [x] B2 Fix every real finding; list the ones not fixed and why.
+
+Review (Dec 7 2026, independent agent given only the diff, CLAUDE.md and Leo's own messages): 15 findings. Fixed: Duplicate dropped the tags; week 1 started at the training-week start (short week 1) and at build time, not when used; a deload crossing two block weeks paused two; no deload suggestion right after the block; Switch Spotlight could put a Normal small muscle back on Maintain (recipe now stores the built targets); swaps could leave a two-station superset; Spotlight muscles editable on the Plan tab map and no legend entry; sets shown differently across screens (labels added); builder failure planning without the Spotlight; Shoulders row showed one head's range; superset time with unequal sets. Not changed: Spotlight exercises get no automatic drop sets (Leo said drop sets are kept = allowed, can be added by hand); "needs 4 days" is a warning only, to confirm with Leo; old targets may now show "Custom" (true: they differ from today's defaults); week numbers follow the start date, not Settings → week start.
 
 ## C. Push
 

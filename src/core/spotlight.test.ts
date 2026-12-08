@@ -7,6 +7,7 @@ import { generatePlan } from "./generator";
 import { defaultRange, freshTargets, priorityOf } from "./volumeModel";
 import { planFailure } from "./failure";
 import { routineSchema } from "./io/exportFormat";
+import { duplicateRoutine, setCurrent } from "./routineEdit";
 import {
   isSpotlightSlot, routineOnWeek, slotSetsOn, SPOTLIGHT_DAY_EXERCISES, SPOTLIGHT_GROUPS, SPOTLIGHT_MAINTAIN, SPOTLIGHT_SINGLES,
   SPOTLIGHT_SETS, spotlightActive, spotlightGroups, spotlightPlannedRange, spotlightSlotIds, spotlightWeek, supersetOk,
@@ -38,8 +39,13 @@ describe("Spotlight week counter", () => {
   });
   it("a deload week of this plan pauses the block", () => {
     const deload: Pick<Session, "date" | "routineId" | "deload">[] = [{ date: addDays(START, 15), routineId: "r1", deload: true }];
-    expect(spotlightWeek(r, addDays(START, 14), deload)).toBe(2);
+    // Not retroactive: the week before the deload stays week 3
+    expect(spotlightWeek(r, addDays(START, 14), deload)).toBe(3);
     expect(spotlightWeek(r, addDays(START, 21), deload)).toBe(3);
+    expect(spotlightWeek(r, addDays(START, 28), deload)).toBe(4);
+    // A deload week that crosses a block week pauses one week, not two
+    const across = [{ date: addDays(START, 17), routineId: "r1", deload: true }, { date: addDays(START, 21), routineId: "r1", deload: true }];
+    expect(spotlightWeek(r, addDays(START, 28), across)).toBe(4);
     // Another plan's deload doesn't count
     expect(spotlightWeek(r, addDays(START, 21), [{ ...deload[0], routineId: "other" }])).toBe(4);
   });
@@ -63,6 +69,22 @@ describe("Spotlight sets", () => {
     expect(spotlightPlannedRange("biceps", 6)).toEqual({ min: 18, max: 24 });
     expect(spotlightPlannedRange("frontDelts", 6)).toEqual({ min: 12, max: 16 });
     expect(spotlightPlannedRange("frontDelts", 5).min + spotlightPlannedRange("sideDelts", 5).min + spotlightPlannedRange("rearDelts", 5).min).toBe(30);
+  });
+});
+
+describe("Spotlight plan edits", () => {
+  it("Duplicate keeps the Spotlight tags; making a plan with no workouts current starts its week 1 that day", () => {
+    const r = plan(["arms"]);
+    const copy = duplicateRoutine(r, "Copy", new Date());
+    expect(spotlightSlotIds(copy.days).size).toBe(spotlightSlotIds(r.days).size);
+    const later = "2026-12-20";
+    expect(setCurrent([{ ...copy, isCurrent: false }], copy.id, later, () => false)[0].spotlight!.start).toBe(later);
+    expect(setCurrent([{ ...copy, isCurrent: false }], copy.id, later, () => true)[0].spotlight!.start).toBe(START);
+  });
+  it("a superset rests once per round; a first exercise with more sets still rests its extra ones", () => {
+    const a = { sets: 3, restSec: 120, supersetGroup: "A" }, b = { sets: 3, restSec: 120, supersetGroup: "A" };
+    expect(slotsMinutes([a, b])).toBeLessThan(slotsMinutes([{ ...a, supersetGroup: undefined }, { ...b, supersetGroup: undefined }]));
+    expect(slotsMinutes([{ ...a, sets: 4 }, b])).toBeGreaterThan(slotsMinutes([a, b]));
   });
 });
 

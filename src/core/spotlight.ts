@@ -10,7 +10,6 @@ import { allowedDaysFor, chooseThemes, restsEnough } from "./generator";
 import { anglesCovered, HARD_SETS, MAX_SESSION_SETS } from "./workoutCheck";
 
 export type SpotlightPick = "arms" | "shoulders" | "back" | MuscleGroup;
-/** The picks: a group (Arms, Shoulders, Back) alone, or up to 2 single muscles */
 /** The picks (data, seed/spotlight.json): a group (Arms, Shoulders, Back) alone, or up to 2 single muscles */
 export const SPOTLIGHT_GROUPS = data.groups.map((g) => ({ id: g.id as SpotlightPick, label: g.label, sub: g.sub, groups: g.muscles as MuscleGroup[] }));
 export const SPOTLIGHT_SINGLES = data.singles as MuscleGroup[];
@@ -40,9 +39,12 @@ export function spotlightWeek(routine: Pick<Routine, "id" | "spotlight"> | null 
   const d = daysBetween(sp.start, date);
   if (d < 0) return null;
   const idx = Math.floor(d / 7);
-  // Deload weeks before this one (and this one) of this plan
-  const paused = new Set(sessions.filter((x) => x.deload && x.routineId === routine!.id).map((x) => Math.floor(daysBetween(sp.start, x.date) / 7)).filter((w) => w >= 0 && w <= idx));
-  return idx + 1 - paused.size;
+  // Each deload of this plan up to this day pauses the block one week: deload workouts within 7 days of the first are
+  // one deload (a deload week that crosses a block week counts once)
+  const dates = sessions.filter((x) => x.deload && x.routineId === routine!.id && x.date >= sp.start && x.date <= date).map((x) => x.date).sort();
+  let episodes = 0, first: string | null = null;
+  for (const x of dates) if (first == null || daysBetween(first, x) >= 7) { episodes++; first = x; }
+  return idx + 1 - episodes;
 }
 /** True while the block runs (weeks 1–6) */
 export const spotlightActive = (week: number | null): week is number => week != null && week >= 1 && week <= SPOTLIGHT_WEEKS;

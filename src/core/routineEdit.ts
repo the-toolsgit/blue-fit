@@ -1,3 +1,4 @@
+import { isSpotlightSlot, supersetOk } from "./spotlight";
 // Plan (routine) editing. Pure functions: every operation returns a new Routine.
 import type { Exercise, Routine, RoutineDay, Session, Slot, VolumeTarget } from "./types";
 import { uid, WEEKDAY_LONG } from "./util";
@@ -67,8 +68,16 @@ export function orderSlotsLike(r: Routine, dayId: string, slotIds: string[]): Ro
 }
 /** Swap the exercise in a slot. Day-specific text overrides are dropped (they described the old exercise), and so is
  *  the drop set when the new exercise can't take one (barbell, plate-loaded, assisted…). */
-export const swapSlotExercise = (r: Routine, dayId: string, slotId: string, ex: Exercise): Routine =>
-  mapDay(r, dayId, (d) => ({ ...d, slots: d.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: ex.id, whyOverride: undefined, tipsOverride: undefined, ...(ex.measure === "time" ? { repMin: HOLD_SLOT.repMin, repMax: HOLD_SLOT.repMax } : {}), ...(s.dropSet && !dropEligible(ex) ? { dropSet: undefined } : {}) } : s)) }));
+export const swapSlotExercise = (r: Routine, dayId: string, slotId: string, ex: Exercise, exMap?: Map<string, Exercise>): Routine =>
+  mapDay(r, dayId, (d) => {
+    let slots = d.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: ex.id, whyOverride: undefined, tipsOverride: undefined, ...(ex.measure === "time" ? { repMin: HOLD_SLOT.repMin, repMax: HOLD_SLOT.repMax } : {}), ...(s.dropSet && !dropEligible(ex) ? { dropSet: undefined } : {}) } : s));
+    // A Spotlight plan's supersets share one gym spot (Leo, Dec 7 2026): one that no longer does comes apart
+    const me = slots.find((s) => s.id === slotId);
+    const mate = me?.supersetGroup ? slots.find((s) => s !== me && s.supersetGroup === me.supersetGroup) : undefined;
+    const other = mate && exMap?.get(mate.exerciseId);
+    if (r.spotlight && me && mate && other && !supersetOk(ex, other)) slots = slots.map((s) => (s.supersetGroup === me.supersetGroup ? { ...s, supersetGroup: undefined } : s));
+    return { ...d, slots };
+  });
 
 /** Link a slot with the next one in a superset, or unlink if they already share a group. */
 export function toggleSlotSuperset(r: Routine, dayId: string, slotId: string): Routine {
@@ -104,7 +113,7 @@ function cleanupSolo(slots: Slot[]): Slot[] {
 export function duplicateRoutine(r: Routine, name: string, now: Date): Routine {
   return {
     ...structuredClone(r), id: "routine-" + uid().slice(0, 8), name, isCurrent: false, createdAt: now.toISOString(),
-    days: r.days.map((d) => ({ ...structuredClone(d), id: "day-" + uid().slice(0, 8), slots: d.slots.map((s) => ({ ...structuredClone(s), id: "slot-" + uid().slice(0, 8) })) })),
+    days: r.days.map((d) => ({ ...structuredClone(d), id: "day-" + uid().slice(0, 8), slots: d.slots.map((s) => ({ ...structuredClone(s), id: (isSpotlightSlot(s) ? "slot-spot-" : "slot-") + uid().slice(0, 8) })) })),
   };
 }
 /** A new empty plan, not current: one empty day per weekday (Mon–Sun) so the editor has a chip for each to fill.
@@ -115,7 +124,10 @@ export function newRoutine(existing: string[], now: Date, targets?: VolumeTarget
   const days: RoutineDay[] = [1, 2, 3, 4, 5, 6, 0].map((wd) => ({ id: "day-" + uid().slice(0, 8), weekday: wd, title: "New day", slots: [] }));
   return { id: "routine-" + uid().slice(0, 8), name, isCurrent: false, createdAt: now.toISOString(), days, ...(targets ? { targets } : {}) };
 }
-export const setCurrent = (routines: Routine[], id: string): Routine[] => routines.map((r) => ({ ...r, isCurrent: r.id === id }));
+/** Make a plan current. A Spotlight plan with no workouts logged yet starts its week 1 that day (`today`), so the block
+ *  runs its full 6 weeks from when it's actually used (Dec 7 2026). */
+export const setCurrent = (routines: Routine[], id: string, today?: string, used?: (routineId: string) => boolean): Routine[] =>
+  routines.map((r) => ({ ...r, isCurrent: r.id === id, ...(r.id === id && r.spotlight && today && !used?.(r.id) ? { spotlight: { ...r.spotlight, start: today } } : {}) }));
 
 /** Next free name like "Leo v3.1 copy", "Leo v3.1 copy 2". */
 export function copyName(name: string, existing: string[]): string {

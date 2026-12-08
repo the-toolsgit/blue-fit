@@ -7,7 +7,7 @@ import { createSessionFromDay } from "../../core/session";
 import { MANUAL_WHY } from "../../core/failure";
 import { ExtraTag, FailFlame, useWeekExtraSets, useWeekFailure } from "../components/FailFlame";
 import { slotsMinutes } from "../../core/timeEstimate";
-import { localDate, weekOrder, weekStart, WEEKDAY_LONG } from "../../core/util";
+import { addDays, localDate, weekOrder, weekStart, WEEKDAY_LONG } from "../../core/util";
 import { reducedMotion } from "../device";
 import { Figure } from "../components/Figure";
 import { tempoTiming } from "../../core/figure/tempo";
@@ -56,7 +56,17 @@ export function TodayScreen() {
   const slotSets = (n: number, id?: string) => (deloading ? deloadSets(n) : n + (id && extra?.has(id) ? 1 : 0));
   const sets = slots.reduce((a, s) => a + slotSets(s.sets, s.id), 0);
   // No deload suggestion during a Spotlight block; after it, as usual (when the setting is on)
-  const suggestion = useMemo(() => (active || !settings.deloadSuggestions || spotlightActive(spotWeek) ? null : deloadSuggestion(finished, routine, exMap, settings, today)), [active, finished, routine, exMap, settings, today, spotWeek]);
+  // …and right after it, a deload is suggested (when the setting is on), unless one was taken or turned down since
+  const suggestion = useMemo(() => {
+    if (active || !settings.deloadSuggestions || spotlightActive(spotWeek) || deloading) return null;
+    if (routine?.spotlight && spotWeek != null && spotWeek > SPOTLIGHT_WEEKS) {
+      const since = routine.spotlight.start;
+      const tookOne = finished.some((x) => x.deload && x.routineId === routine.id && x.date >= addDays(since, 35));
+      const dismissed = !!settings.deloadDismissedAt && settings.deloadDismissedAt >= addDays(since, 35);
+      if (!tookOne && !dismissed) return { reason: "spotlight" as const };
+    }
+    return deloadSuggestion(finished, routine, exMap, settings, today);
+  }, [active, finished, routine, exMap, settings, today, spotWeek, deloading]);
 
   // Days of this week (starting on the chosen week-start day) that have a finished workout
   const doneDays = useMemo(() => {

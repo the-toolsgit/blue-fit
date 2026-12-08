@@ -1,5 +1,5 @@
 import { localDate } from "../../core/util";
-import { spotlightView } from "../../core/spotlight";
+import { isSpotlightSlot, spotlightView } from "../../core/spotlight";
 // Plan editor: edit a draft copy of a routine (days, exercises, sets/reps/rest, supersets),
 // see the weekly volume update live, then Save or Cancel.
 import { draftKey, newPlanKey } from "../planDraft";
@@ -54,7 +54,7 @@ function SlotRow({ slot, ex, index, groupStart, groupEnd, onOpen, onDelete, onFi
           <FigureTap name={ex?.name ?? "this exercise"} onTap={() => (sw.dx ? sw.setDx(0) : onFigure())}><Figure spec={ex?.figure} size={44} still className="thin" /></FigureTap>
           <span className="grow" style={{ minWidth: 0 }}>
             <span style={{ display: "block", fontWeight: 600 }}>{ex?.name ?? slot.exerciseId} {ex?.isHeavy && <span className="star">★</span>}<FailFlame why={fail} /></span>
-            <span className="muted" style={{ fontSize: 12 }}>{slot.supersetGroup && groupStart ? `Superset ${slot.supersetGroup} · ` : ""}{slot.notes ? `${slot.notes} · ` : ""}rest {fmtRest(slot.restSec)}</span>
+            <span className="muted" style={{ fontSize: 12 }}>{isSpotlightSlot(slot) ? <span className="spot-ink">Spotlight (3 sets in weeks 1–3) · </span> : null}{slot.supersetGroup && groupStart ? `Superset ${slot.supersetGroup} · ` : ""}{slot.notes ? `${slot.notes} · ` : ""}rest {fmtRest(slot.restSec)}</span>
           </span>
           <span className="mono" style={{ whiteSpace: "nowrap" }}>{slot.sets} × {repRange(slot.repMin, slot.repMax, ex?.measure === "time")}{slot.dropSet && !slot.supersetGroup && <span className="drop-tag">+drop</span>}</span>
           <Icon name="chevron" size={16} />
@@ -143,7 +143,9 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
     if (issues.length) return toast({ kind: "error", title: "Can't save yet", body: issues[0].message });
     // Database exercises the plan uses get a full copy on the phone, so backups stay complete (§5.26)
     for (const ex of new Set(draft.days.flatMap((d) => d.slots.map((s) => s.exerciseId)))) { const e = exMap.get(ex); if (e) ensureSaved(e); }
-    saveRoutine({ ...draft, name: draft.name.trim(), days: draft.days.map((d) => ({ ...d, title: d.title.trim() })), targets: tdraft });
+    // A Spotlight plan that's current and has no workouts yet starts its week 1 today (the day it's saved)
+    const fresh = draft.spotlight && draft.isCurrent && !finished.some((x) => x.routineId === draft.id) ? { spotlight: { ...draft.spotlight, start: localDate(new Date()) } } : {};
+    saveRoutine({ ...draft, ...fresh, name: draft.name.trim(), days: draft.days.map((d) => ({ ...d, title: d.title.trim() })), targets: tdraft });
     if (answers) {
       // The goal and eating answers update the training profile (the other numbers stay as they were)
       const p = settings.profile;
@@ -253,7 +255,7 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
         exclude={picker?.mode === "swap" ? day?.slots.find((s) => s.id === picker.slotId)?.exerciseId : undefined}
         swapFor={picker?.mode === "swap" ? exMap.get(day?.slots.find((s) => s.id === picker.slotId)?.exerciseId ?? "") : undefined}
         onClose={() => setPicker(null)}
-        onPick={picker?.mode === "swap" ? (ex) => { if (day) editDraft(swapSlotExercise(draft, day.id, picker.slotId, ex)); } : undefined}
+        onPick={picker?.mode === "swap" ? (ex) => { if (day) editDraft(swapSlotExercise(draft, day.id, picker.slotId, ex, exMap)); } : undefined}
         onPickMany={picker?.mode === "swap" ? undefined : (exs) => { if (day) editDraft(exs.reduce((r, ex) => addSlot(r, day.id, ex, settings.restDefaultSec).routine, draft)); }} />
       <PlanWizard open={wizard} start={wizardStart} initialTargets={tdraft} onClose={() => { setWizard(false); setWizardStart(null); }} onDone={(r: WizardResult) => {
         // A Spotlight plan keeps its block; a Traditional build drops any old one

@@ -94,7 +94,7 @@ export function stallCheck(sessions: Session[], routine: Routine | undefined, ex
   return { judged: lifts.length, stalled: lifts.filter((l) => l.stalled).length, lifts };
 }
 
-export type DeloadSuggestion = { reason: "interval"; weeks: number } | { reason: "stall"; stalled: number; judged: number };
+export type DeloadSuggestion = { reason: "interval"; weeks: number } | { reason: "stall"; stalled: number; judged: number } | { reason: "spotlight" };
 
 export function deloadSuggestion(sessions: Session[], routine: Routine | undefined, exMap: Map<string, Exercise>, settings: Settings, today: string): DeloadSuggestion | null {
   if (deloadActive(settings, today)) return null;

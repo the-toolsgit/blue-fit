@@ -1,3 +1,4 @@
+import { isSpotlightSlot } from "../../core/spotlight";
 // One exercise of a plan day: sets, rest, reps, last set to failure, note, and its actions. Used by the Plan tab (saves
 // at once) and the plan editor (changes the draft); only `onPatch` and the action callbacks differ.
 import { tempoTiming } from "../../core/figure/tempo";
@@ -26,7 +27,7 @@ export function SlotSheet({ slot, day, ex, goal, failWhy, restDefault, onPatch, 
             <h3 className="title-md grow">{ex?.name}</h3>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            <Stepper label="Sets" value={slot.sets} step={1} decimals={false} min={1} onChange={(v) => onPatch({ sets: Math.max(1, Math.min(20, v ?? 1)) })} />
+            <Stepper label={isSpotlightSlot(slot) ? "Sets (weeks 4–6)" : "Sets"} value={slot.sets} step={1} decimals={false} min={1} onChange={(v) => onPatch({ sets: Math.max(1, Math.min(20, v ?? 1)) })} />
             <Stepper label="Rest" suffix={fmtRest(slot.restSec)} value={slot.restSec} step={15} decimals={false} onChange={(v) => onPatch({ restSec: v ?? restDefault })} />
             <Stepper label={time ? "Seconds min" : "Reps min"} value={slot.repMin} step={time ? 5 : 1} decimals={false} min={1} onChange={(v) => onPatch({ repMin: Math.max(1, v ?? 1), repMax: Math.max(slot.repMax, v ?? 1) })} />
             <Stepper label={time ? "Seconds max" : "Reps max"} value={slot.repMax} step={time ? 5 : 1} decimals={false} min={1} onChange={(v) => onPatch({ repMax: Math.max(slot.repMin, v ?? slot.repMin) })} />

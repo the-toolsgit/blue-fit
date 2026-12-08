@@ -10,7 +10,8 @@ export const DELOAD_RULE = `Half the sets, 10% lighter, stop every set with ${DE
 export function DeloadBanner({ suggestion, today }: { suggestion: DeloadSuggestion; today: string }) {
   const { settings, saveSettings, toast } = useStore();
   const week = deloadWeek(today, settings.weekStartDay);
-  const why = suggestion.reason === "interval"
+  const why = suggestion.reason === "spotlight" ? "Your 6-week Spotlight is done: a lighter week helps you recover before what's next."
+    : suggestion.reason === "interval"
     ? `It's been ${suggestion.weeks} weeks since ${settings.deload ? "your last deload" : "your first logged workout"}.`
     : `${suggestion.stalled} of your ${suggestion.judged} exercises haven't gone up in ${DELOAD.stallWeeks} weeks.`;
   return (
