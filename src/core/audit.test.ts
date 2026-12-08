@@ -99,3 +99,13 @@ describe("machine flies get the lever arms", async () => {
     expect(run({ exercises: [{ id: "machine-reverse-fly", figure: { ...old, props: [{ db: "haR" }] }, isCustom: false }] } as never, "2026-11-23")).toBeNull();
   });
 });
+
+describe("last time's failure set", () => {
+  const ex: Exercise = { ...base, id: "lp" };
+  const h = sess("a", "2026-12-01", "lp", [set(60, 10), set(60, 10), set(60, 12)]);
+  h.entries[0].toFailure = true;
+  it("starts at the set before's reps when this time isn't to failure", () =>
+    expect(buildEntry(ex, [h], { sets: 3 }).sets.map((x) => x.reps)).toEqual([10, 10, 10]));
+  it("keeps the failure reps when this time is to failure too", () =>
+    expect(buildEntry(ex, [h], { sets: 3, failure: true }).sets.map((x) => x.reps)).toEqual([10, 10, 12]));
+});

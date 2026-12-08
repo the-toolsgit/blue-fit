@@ -33,9 +33,14 @@ const newSet = (weight: number | null, reps: number | null, type: LoggedSet["typ
  * Build an entry, pre-filled with last session's weights and reps (working sets, by position).
  * Deload: half the slot's sets (rounded up) and weights 10% lighter.
  */
-export function buildEntry(ex: Exercise, history: Session[], opts: { sets?: number; repMin?: number; repMax?: number; restSec?: number; slot?: Slot; deload?: boolean } = {}): SessionEntry {
+export function buildEntry(ex: Exercise, history: Session[], opts: { sets?: number; repMin?: number; repMax?: number; restSec?: number; slot?: Slot; deload?: boolean; failure?: boolean } = {}): SessionEntry {
   const last = lastEntryFor(history, ex.id);
-  const lastWork = last?.entry.sets.filter((x) => x.done && x.type !== "warmup" && x.type !== "drop") ?? [];
+  const lastWork0 = last?.entry.sets.filter((x) => x.done && x.type !== "warmup" && x.type !== "drop") ?? [];
+  // Last time's last set went to failure and this time it doesn't (Leo, Dec 8 2026): its reps were failure reps, so
+  // that set starts at the reps of the set before it (or the top of the range), not the failure count.
+  const lastFail = !!lastWork0.length && (last!.entry.toFailure || lastWork0.at(-1)!.type === "failure");
+  const capReps = lastWork0.at(-2)?.reps ?? opts.slot?.repMax ?? opts.repMax ?? lastWork0.at(-1)?.reps ?? null;
+  const lastWork = lastFail && !opts.failure ? lastWork0.map((x, k) => (k === lastWork0.length - 1 && x.reps != null && capReps != null ? { ...x, reps: Math.min(x.reps, capReps) } : x)) : lastWork0;
   const planned = opts.slot?.sets ?? opts.sets ?? (lastWork.length || 3);
   const n = opts.deload ? deloadSets(planned) : planned;
   const top = lastWork.length ? lastWork[lastWork.length - 1] : undefined;
@@ -74,9 +79,9 @@ export function createSessionFromDay(routine: Routine, day: RoutineDay, exercise
     const ex = exercises.get(slot.exerciseId);
     if (!ex) return [];
     const more = extra.get(slot.id);
-    const e0 = buildEntry(ex, history, { slot: more ? { ...slot, sets: slot.sets + 1 } : slot, deload: opts.deload });
-    const e = more ? { ...e0, extraSet: more } : e0;
     const why = fail.get(slot.id);
+    const e0 = buildEntry(ex, history, { slot: more ? { ...slot, sets: slot.sets + 1 } : slot, deload: opts.deload, failure: !!why });
+    const e = more ? { ...e0, extraSet: more } : e0;
     const e2 = why ? { ...e, toFailure: true, failWhy: why } : e;
     const se = sExtra.get(slot.id), sf = why ? undefined : sFail.get(slot.id);
     // plannedSets: working sets at the start, so the summary can tell if a set was added by hand
