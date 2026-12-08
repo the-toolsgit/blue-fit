@@ -126,7 +126,8 @@ export function buildSpotlight(input: SpotlightInput, deps: SpotlightDeps, limit
   const trainDays = WEEK.filter((d) => input.trainDays.includes(d));
   let r = (input.seed ?? 1) >>> 0;
   const rand = () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; };
-  const usedWeek = new Map<MuscleGroup, Set<string>>();
+  // Exercises already used this week by any Spotlight muscle (a deadlift trains hamstrings and glutes: once a week)
+  const used = new Set<string>();
   // Lower-back days by position in the week (Mon 0 … Sun 6), so Sunday and the next week's first one count right
   const pos = (wd: number) => (wd + 6) % 7;
   let lastLowerBack: number | null = null, firstLowerBack: number | null = null;
@@ -144,7 +145,6 @@ export function buildSpotlight(input: SpotlightInput, deps: SpotlightDeps, limit
       let order: (string | null)[] = angles.length ? angles.map((_, k) => angles[(i + k) % angles.length]) : [null];
       if (g === "back") order = order.filter((a) => a !== "lower back" || ((lastLowerBack == null || pos(wd) - lastLowerBack >= LOWER_BACK_GAP)
         && (firstLowerBack == null || firstLowerBack + 7 - pos(wd) >= LOWER_BACK_GAP)));
-      const used = usedWeek.get(g) ?? new Set<string>();
       const today = new Set(slots.map((s) => s.exerciseId));
       let best: Exercise | undefined, bestAngle: string | null = null, bestScore = -Infinity;
       for (const [rankA, angle] of order.entries()) {
@@ -165,7 +165,7 @@ export function buildSpotlight(input: SpotlightInput, deps: SpotlightDeps, limit
       }
       if (!best) continue;
       if (g === "back" && bestAngle === "lower back") { lastLowerBack = pos(wd); firstLowerBack ??= pos(wd); }
-      used.add(best.id); usedWeek.set(g, used);
+      used.add(best.id);
       slots.push({ id: SPOT_PREFIX + uid().slice(0, 8), exerciseId: best.id, sets: SPOTLIGHT_SETS.late, ...deps.repsFor(best, input.goal, restSec) });
     }
     spotDays.set(wd, slots);

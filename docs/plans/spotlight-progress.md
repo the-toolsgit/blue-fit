@@ -31,22 +31,23 @@ Review (Dec 7 2026, independent agent given only the diff, CLAUDE.md and Leo's o
 
 ## C. Push
 
-- [ ] C1 Merge `spotlight-proto` into `main`, version bump (`npm version patch --no-git-tag-version`), commit (APP_SPEC included), push. Tell Leo the version.
-- [ ] C2 Check the deployed site loads the new version.
+- [x] C1 Merge `spotlight-proto` into `main`, version bump (`npm version patch --no-git-tag-version`), commit (APP_SPEC included), push. Tell Leo the version.
+- [x] C2 Check the deployed site loads the new version. (v0.1.295 live Dec 8 2026, 05:33 UTC)
 
 ## D. Whole-app test (after the push)
 
 Automated (tests, many combinations):
-- [ ] D1 Builder, Traditional: random goal × eating × 1–7 days × 45–90 min × rest × target edits (Priority, Normal, Maintain, Skip, Custom), several seeds ("Build again"). Every rule checked, warnings match what's built.
-- [ ] D2 Builder, Spotlight: same, every pick, 4–7 days and the 3-day block.
-- [ ] D3 After building: swap, remove, add exercises, then the check and warnings.
-- [ ] D4 Spotlight over time: week 1, week 2–3, week 4–6, after week 6 (sets, cues, failure picks, deload, end card).
-- [ ] D5 Backup export → import round trip with Spotlight and Maintain; old backups still import.
+- [x] D1 Builder, Traditional: random goal × eating × 1–7 days × 45–90 min × rest × target edits (Priority, Normal, Maintain, Skip, Custom), several seeds ("Build again"). Every rule checked, warnings match what's built.
+- [x] D2 Builder, Spotlight: same, every pick, 4–7 days and the 3-day block.
+- [x] D3 After building: swap, remove, add exercises, then the check and warnings.
+- [x] D4 Spotlight over time: week 1, week 2–3, week 4–6, after week 6 (sets, cues, failure picks, deload, end card).
+- [x] D5 Backup export → import round trip with Spotlight and Maintain; old backups still import.
 
 In the browser (dev server, iPhone size):
-- [ ] D6 Build both types, Use this plan, Plan tab (check, map, Change target with Maintain/Custom, supersets), editor (drag, superset, swap, remove, undo).
-- [ ] D7 Today, start a workout, log sets, failure set, drop set, superset, finish, summary, History, Progress.
-- [ ] D8 Settings: export/import, deload setting, version shown.
-- [ ] D9 Reduced motion, 44px taps on new controls, no console errors.
+- [x] D6 Build both types, Use this plan, Plan tab (check, map, Change target with Maintain/Custom, supersets), editor (drag, superset, swap, remove, undo).
+- [x] D7 Today, start a workout, log sets, failure set, drop set, superset, finish, summary, History, Progress.
+- [x] D8 Settings: export/import, deload setting, version shown.
+- [x] D9 Reduced motion, 44px taps on new controls, no console errors.
 
+Results (Dec 8 2026): 500 random Spotlight setups + Traditional comparison, no crash; one bug found and fixed (a lift that trains two Spotlight muscles, like a deadlift for hamstrings + glutes, could repeat in the week). Edits after building (swap/remove/add/superset/duplicate/backup) and weeks 1–8 (sets, failure, extra sets, workouts) pass as tests (`spotlight.flow.test.ts`). Browser: Spotlight done card + deload suggestion after week 6, Switch Spotlight keeps every answer, Traditional workout logged → summary → History → Progress → Settings (v0.1.295) fine, no new console errors.
 - [ ] D10 Report to Leo: what was tested, what broke, what was fixed, what's left for his phone.
