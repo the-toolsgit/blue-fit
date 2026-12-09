@@ -16,12 +16,12 @@ import { FigureTap, useSwipeDelete } from "./swipeDelete";
 /** Rows only move up and down. */
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
-function Row({ slot, ex, index, onOpen, onDelete, onFigure, fail, content, week }: { slot: Slot; ex: Exercise; index: number; onOpen: () => void; onDelete?: () => void; onFigure?: () => void; fail?: string[]; content?: ReactNode; week?: number | null }) {
+function Row({ slot, ex, index, onOpen, onDelete, onFigure, fail, content, week, ss }: { slot: Slot; ex: Exercise; index: number; onOpen: () => void; onDelete?: () => void; onFigure?: () => void; fail?: string[]; content?: ReactNode; week?: number | null; ss?: string }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: slot.id });
   const sw = useSwipeDelete(onDelete);
   const { dx } = sw;
   return (
-    <div ref={(n) => { setNodeRef(n); sw.wrap.current = n; }} className={"day-row" + (isDragging ? " dragging" : "") + (dx ? " swiping" : "")} data-noswipe={onDelete ? (dx ? "" : "left") : undefined}
+    <div ref={(n) => { setNodeRef(n); sw.wrap.current = n; }} className={"day-row" + (ss ?? "") + (isDragging ? " dragging" : "") + (dx ? " swiping" : "")} data-noswipe={onDelete ? (dx ? "" : "left") : undefined}
       style={{ transform: CSS.Transform.toString(transform), transition }} onClickCapture={sw.onClickCapture}>
       {sw.button}
       <button className="list-row" onClick={() => (dx ? sw.setDx(0) : onOpen())} {...attributes} {...listeners} aria-roledescription="Exercise. Press and hold to move it."
@@ -65,8 +65,15 @@ export function SortableDayList({ slots, exMap, onOpen, onMove, onDelete, onFigu
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[verticalOnly]} onDragStart={() => vibrate(10)} onDragEnd={onDragEnd}>
       <SortableContext items={shown.map((s) => s.id)} strategy={verticalListSortingStrategy}>
-        {shown.map((s, i) => <Row key={s.id} slot={s} ex={exMap.get(s.exerciseId)!} index={i} onOpen={() => onOpen(s)} onDelete={onDelete ? () => onDelete(s) : undefined} onFigure={onFigure ? () => onFigure(s) : undefined} fail={fail?.get(s.id)} content={row?.(s, exMap.get(s.exerciseId)!, i)} week={week} />)}
+        {shown.map((s, i) => <Row key={s.id} ss={ssClass(shown, i)} slot={s} ex={exMap.get(s.exerciseId)!} index={i} onOpen={() => onOpen(s)} onDelete={onDelete ? () => onDelete(s) : undefined} onFigure={onFigure ? () => onFigure(s) : undefined} fail={fail?.get(s.id)} content={row?.(s, exMap.get(s.exerciseId)!, i)} week={week} />)}
       </SortableContext>
     </DndContext>
   );
+}
+
+/** Supersets get the cyan bracket on the left (Dec 9 2026, Leo: same as in the workout): " ss", plus first/last */
+function ssClass(slots: Slot[], i: number): string {
+  const g = slots[i].supersetGroup;
+  if (!g) return "";
+  return " ss" + (slots[i - 1]?.supersetGroup !== g ? " ss-first" : "") + (slots[i + 1]?.supersetGroup !== g ? " ss-last" : "");
 }

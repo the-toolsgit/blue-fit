@@ -914,6 +914,13 @@ html { touch-action: manipulation; } /* no double-tap zoom */
 .wz-plan li.ss-last::before { bottom: 12px; }
 .wz-ss-label { display: block; padding-top: 6px; font: 600 10px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--neon-ink-2); }
 :root[data-flat] .wz-plan li.ss::before { box-shadow: none; }
+/* Plan and Today lists: the same bracket on superset rows */
+.day-row.ss { position: relative; }
+.day-row.ss::before { content: ""; position: absolute; left: 2px; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: var(--neon-2); box-shadow: 0 0 10px var(--neon-2); z-index: 1; pointer-events: none; }
+.day-row.ss-first::before { top: 14px; }
+.day-row.ss-last::before { bottom: 14px; }
+:root[data-flat] .day-row.ss::before { box-shadow: none; }
+.ss-ink { color: var(--neon-ink-2); }
 /* Spotlight on Today and the workout: the stage-light orange */
 .spot-badge { color: var(--spotlight); border-color: var(--spotlight); }
 .spot-ink { color: var(--spotlight); }
