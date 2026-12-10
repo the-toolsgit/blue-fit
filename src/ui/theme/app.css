@@ -142,7 +142,7 @@ ul { margin: 0; padding-left: 18px; }
 /* ---------- Tab bar ---------- */
 /* Fixed bars use translate3d so iPhone keeps each on its own layer: drawn in place while the page scrolls fast
    (Nov 23 2026; the tab bar and bottom fade were seen mid-screen) */
-.tabbar { position: fixed; z-index: 30; left: 50%; transform: translate3d(-50%, 0, 0); bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(560px, calc(100% - 24px));
+.tabbar { position: fixed; z-index: 30; left: 50%; transform: translate3d(-50%, 0, 0); bottom: calc(env(safe-area-inset-bottom) + 2px); width: min(560px, calc(100% - 24px));
   height: var(--tabbar-h); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 22px;
   background: color-mix(in srgb, var(--surface-solid) 92%, transparent); box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
   transition: height 0.32s var(--ease), padding 0.32s var(--ease); }
@@ -172,7 +172,7 @@ ul { margin: 0; padding-left: 18px; }
   transition: transform 0.32s var(--ease); }
 /* Always the tall size, pushed 66 px down without a dock: it slides up (a transform: no relayout each frame) */
 body:has(.dock > *) .bottom-fade { transform: translate3d(0, 0, 0); }
-.dock { position: fixed; z-index: 25; left: 50%; transform: translate3d(-50%, 0, 0); bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 18px); transition: bottom 0.32s var(--ease); width: min(560px, calc(100% - 24px)); display: grid; gap: 8px; }
+.dock { position: fixed; z-index: 25; left: 50%; transform: translate3d(-50%, 0, 0); bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 10px); transition: bottom 0.32s var(--ease); width: min(560px, calc(100% - 24px)); display: grid; gap: 8px; }
 .dock > * { animation: dockIn 0.4s var(--ease) both; }
 @keyframes dockIn { from { opacity: 0; transform: translateY(16px); } }
 
