@@ -47,7 +47,7 @@ export function Stepper({ label, value, step, onChange, decimals = true, suffix,
         <input aria-label={label} aria-invalid={invalid || undefined} inputMode={decimals ? "decimal" : "numeric"} value={text} placeholder="—"
           onFocus={(e) => { if (drag.current?.on) e.currentTarget.blur(); else e.currentTarget.select(); }}
           onChange={(e) => setText(e.target.value.replace(/[^0-9.]/g, ""))}
-          onBlur={() => { if (text === show(value)) return; const n = parseFloat(text); onChange(Number.isFinite(n) ? Math.max(min, decimals ? n : Math.round(n)) : null); }}
+          onBlur={() => { const n = parseFloat(text); onChange(Number.isFinite(n) ? Math.max(min, decimals ? n : Math.round(n)) : null); }}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
         <button type="button" aria-label={`Increase ${label}`} onClick={() => bump(step)}><Icon name="plus" size={24} stroke={2.4} /></button>
       </div>

@@ -1,0 +1,35 @@
+// Compact tab bar: icons only once you scroll down; it stays compact until you're back at the top of the page,
+const y = window.scrollY;
+if (y < 60) delete root.dataset.compact;
+else if (y > 80) root.dataset.compact = "";
+window.addEventListener("scroll", onScroll, { passive: true });
+return () => window.removeEventListener("scroll", onScroll);
+// already means something: horizontally scrolling rows, charts and the muscle-map caption (touch-action pan-y),
+if ((cs.overflowX === "auto" || cs.overflowX === "scroll") && n.scrollWidth > n.clientWidth + 2) return "both";
+useEffect(() => { delete document.documentElement.dataset.compact; }, [route.join("/")]); // eslint-disable-line react-hooks/exhaustive-deps
+<div className="app">
+<div className="bg-fx" />
+<div className="bottom-fade" aria-hidden="true" />
+<nav className="tabbar glass" aria-label="Main" onClick={() => { delete document.documentElement.dataset.compact; }}>
+// Act on touch end: a tap that stops a scrolling page gets no click (and its pointer events are cancelled) on iOS,
+delete document.documentElement.dataset.compact; tapHandled.current = performance.now(); go(t.id);
+--- router
+const f = () => { setR(parse()); window.scrollTo({ top: 0 }); };
+--- scrollLock
+// Page scroll lock for sheets and full-screen overlays. A counter, not "save and restore the old value": two sheets
+// closing out of order used to leave the page at overflow: hidden for good, and on iPhone the page then still scrolls
+// but the sticky workout header, tab bar and bottom fade draw in the wrong place (Leo, Nov 23 2026).
+let locks = 0;
+
+/** Lock page scrolling; call the returned function to release (once). */
+export function lockScroll(): () => void {
+  locks++;
+  document.body.style.overflow = "hidden";
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    locks = Math.max(0, locks - 1);
+    if (!locks) document.body.style.overflow = "";
+  };
+}

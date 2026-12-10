@@ -1,0 +1,33 @@
+html, body { margin: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body { background: transparent; color: var(--ink); font: 15px/1.5 var(--body); overscroll-behavior-y: none; }
+.bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 45% at 10% 0%, var(--bg-fx-1), transparent 70%), radial-gradient(55% 40% at 100% 100%, var(--bg-fx-2), transparent 70%), linear-gradient(var(--bg), var(--bg-2)); }
+.splash .bg-fx::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(to bottom, black, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%); }
+.app { min-height: 100%; }
+.page { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(64px + env(safe-area-inset-bottom) + 112px); animation: pageIn 0.42s var(--ease) both; }
+:root[data-swipe="next"] .page { animation-name: pageInNext; }
+:root[data-swipe="prev"] .page { animation-name: pageInPrev; }
+:root[data-swipe="done"] .page { animation: none; }
+.tabbar.glass, .dock .glass { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+.tabbar { position: fixed; z-index: 30; left: 50%; transform: translate3d(-50%, 0, 0); bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(560px, calc(100% - 24px)); height: var(--tabbar-h); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 22px; background: color-mix(in srgb, var(--surface-solid) 92%, transparent); box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line); transition: height 0.32s var(--ease), padding 0.32s var(--ease); }
+.tab span { max-height: 14px; overflow: hidden; transition: opacity 0.2s, max-height 0.32s var(--ease); }
+:root[data-compact] { --tabbar-h: 46px; }
+:root[data-compact] .tabbar { padding: 4px 6px; }
+:root[data-compact] .tab { gap: 0; }
+:root[data-compact] .tab span { opacity: 0; max-height: 0; }
+.tab svg { width: 24px; height: 24px; }
+:root[data-compact] .tab { align-content: center; }
+:root[data-compact] .tab svg { width: 20px; height: 20px; }
+:root[data-compact] .tab[aria-current="page"] svg { transform: none; }
+:root[data-compact] .tab[aria-current="page"]::after { top: auto; bottom: 2px; width: 14px; height: 2.5px; }
+.tab { position: relative; display: grid; place-items: center; gap: 2px; border-radius: 16px; color: var(--muted); font: 600 10.5px var(--body); letter-spacing: 0.04em; transition: color 0.25s; }
+.tab svg { transition: transform 0.3s var(--ease), filter 0.3s, width 0.32s var(--ease), height 0.32s var(--ease); }
+.tab[aria-current="page"] { color: var(--neon-ink); }
+.tab[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 6px var(--glow)); }
+.tab[aria-current="page"]::after { content: ""; position: absolute; top: 1px; width: 18px; height: 3px; border-radius: 3px; background: var(--neon); box-shadow: 0 0 10px var(--glow); animation: tabDot 0.35s var(--ease); }
+.bottom-fade { position: fixed; z-index: 24; left: 0; right: 0; bottom: 0; pointer-events: none; height: calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 110px); transform: translate3d(0, 66px, 0); background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 78%, transparent) 55%, var(--bg)); transition: transform 0.32s var(--ease); }
+body:has(.dock > *) .bottom-fade { transform: translate3d(0, 0, 0); }
+.dock { position: fixed; z-index: 25; left: 50%; transform: translate3d(-50%, 0, 0); bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 18px); transition: bottom 0.32s var(--ease); width: min(560px, calc(100% - 24px)); display: grid; gap: 8px; }
+.dock > * { animation: dockIn 0.4s var(--ease) both; }
+html { touch-action: manipulation; }
