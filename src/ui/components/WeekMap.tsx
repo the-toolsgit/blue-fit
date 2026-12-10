@@ -151,7 +151,7 @@ export function WeekMap({ tiles, routine, exMap, edit, spotlight }: { tiles: Til
       {sel && <MuscleDetail key={sel} g={sel} t={byGroup.get(sel)} edit={spotlight?.includes(sel) ? undefined : edit} spotlight={spotlight} />}
       {sel && <MuscleExercises g={sel} routine={routine} exMap={exMap} t={byGroup.get(sel)} />}
       <div className="weekmap-legend">
-        {[...(spotlight?.length ? [["var(--spotlight)", "Spotlight"]] : []), ["var(--good)", "in target"], ["hsl(50 100% 58%)", "a bit short"], ["hsl(0 100% 58%)", "far short"], ["var(--pink-2)", "above"], ["var(--faint)", "skipped"]].map(([c, l]) => <span key={l}><i style={{ background: c }} />{l}</span>)}
+        {[...(spotlight?.length ? [["var(--spotlight)", "Spotlight"]] : []), ["var(--good)", "in target"], ["hsl(50 100% 58%)", "a bit short"], ["hsl(0 100% 58%)", "far short"], ["var(--pink-2)", "above"], ["var(--faint)", "skip"]].map(([c, l]) => <span key={l}><i style={{ background: c }} />{l}</span>)}
       </div>
     </div>
   );
