@@ -339,6 +339,16 @@ describe("backup export / import", () => {
     expect(out.exercises.map((e) => [e.equipment, e.loadMode, !!e.singleSleeve])).toEqual([["plateMachine", "total", false], ["plateMachine", "total", true], ["plateMachine", "total", false]]);
     expect(run(out, "2026-12-08")).toBeNull();
   });
+  it("Y raises: the cable tower moves to the raising arm's side; a custom exercise stays", () => {
+    const d = applyMigrations(buildSeed(), "2026-12-10").data;
+    const run = MIGRATIONS.find((x) => x.id === "2026-12-10-y-raise-near-arm")!.run;
+    expect(run(d, "2026-12-10")).toBeNull();
+    const old = { v: "f", base: { L: { ua: 8, fa: 8 } }, A: { ua: 15, fa: 15 }, B: { ua: 155, fa: 155 }, props: [{ line: [34, -22, 34, 104] }, { cable: [34, 104], to: "haR" }] } as unknown as Exercise["figure"];
+    const ex = d.exercises.map((e) => (e.id === "overhead-trap" ? { ...e, figure: old } : e));
+    const out = run({ ...d, exercises: ex }, "2026-12-10")!;
+    expect(out.exercises.find((e) => e.id === "overhead-trap")!.figure).toEqual(d.exercises.find((e) => e.id === "overhead-trap")!.figure);
+    expect(run({ ...d, exercises: ex.map((e) => (e.id === "overhead-trap" ? { ...e, isCustom: true } : e)) }, "2026-12-10")).toBeNull();
+  });
   it("body scan removed: height, sex and body units leave settings (null too); the seed is untouched", () => {
     const d = buildSeed();
     const run = MIGRATIONS.find((x) => x.id === "2026-12-09-remove-body")!.run;

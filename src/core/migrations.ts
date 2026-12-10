@@ -883,6 +883,24 @@ export const MIGRATIONS: Migration[] = [
     },
   },
   {
+    // Dec 10 2026 (Leo: "should be the same arm that is closest to the machine"): the one-arm cable Y raises drew the
+    // cable tower on the far side; it moves to the raising arm's side. Only figures still drawn the old way change.
+    id: "2026-12-10-y-raise-near-arm",
+    run(d) {
+      let changed = false;
+      const ids = ["overhead-trap", "cable-y-raise"];
+      const exercises = d.exercises.map((e) => {
+        const f = e.figure as { v?: string; props?: Record<string, unknown>[] } | undefined;
+        if (e.isCustom || !ids.includes(e.id) || f?.v !== "f" || !f.props?.some((p) => JSON.stringify(p.cable) === "[34,104]" && p.to === "haR")) return e;
+        changed = true;
+        const props = f.props.map((p) =>
+          JSON.stringify(p.cable) === "[34,104]" ? { ...p, cable: [114, 104] } : JSON.stringify(p.line) === "[34,-22,34,104]" ? { ...p, line: [114, -22, 114, 104] } : p);
+        return { ...e, figure: { ...f, props } as Exercise["figure"] };
+      });
+      return changed ? { ...d, exercises } : null;
+    },
+  },
+  {
     // Body scan removed (Dec 9 2026): drop height, sex and body units from settings. Key check: null is a stored value.
     id: "2026-12-09-remove-body",
     run(d) {
