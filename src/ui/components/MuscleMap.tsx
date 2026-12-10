@@ -6,7 +6,7 @@ import { muscleLabel, type MuscleGroup } from "../../core/types";
 const pts = (l: number[][]) => l.map((q) => q.join(",")).join(" ");
 export const RECOVERY_COLOR: Record<Recovery, string> = { recovering: "var(--recovering)", partial: "var(--warn)", fresh: "var(--good)" };
 /** This week's sets against the target, in clear steps (Progress map): not trained = outline only */
-export type VolumeStage = "none" | "started" | "half" | "target" | "above";
+export type VolumeStage = "none" | "started" | "half" | "target" | "above" | "spotlight";
 export const STAGE_STYLE: Record<VolumeStage, { color: string; fill: number; label: string }> = {
   none: { color: "var(--map-guide)", fill: 0, label: "Not yet" },
   // Lighter shades of the In target green (Leo, Nov 29 2026), never the accent
@@ -14,6 +14,7 @@ export const STAGE_STYLE: Record<VolumeStage, { color: string; fill: number; lab
   half: { color: "var(--map-half)", fill: 0.6, label: "Halfway" },
   target: { color: "var(--good)", fill: 0.75, label: "In target" },
   above: { color: "var(--pink-2)", fill: 0.75, label: "Above" },
+  spotlight: { color: "var(--spotlight)", fill: 0.85, label: "Spotlight" },
 };
 
 /** Build my plan → Your targets (Leo, Nov 27 2026): what each muscle is set to, never the accent */

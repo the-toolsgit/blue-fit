@@ -13,6 +13,7 @@ import { ExerciseProgress } from "../components/ExerciseProgress";
 import { Figure } from "../components/Figure";
 import { Icon } from "../components/Icon";
 import { MuscleMap, RECOVERY_COLOR, STAGE_STYLE, type VolumeStage } from "../components/MuscleMap";
+import { spotlightView } from "../../core/spotlight";
 import { fmtVolume, loadSuffix } from "../format";
 import { useStore } from "../store";
 
@@ -23,7 +24,7 @@ const MAP_ORDER: MuscleGroup[] = ["neck", "traps", "frontDelts", "sideDelts", "r
 const REC_LABEL: Record<Recovery, string> = { recovering: "Recovering", partial: "Partly recovered", fresh: "Fresh" };
 
 export function ProgressScreen() {
-  const { finished, exMap, targets, exercises, settings } = useStore();
+  const { finished, exMap, targets, exercises, settings, routine } = useStore();
   const sd = settings.weekStartDay;
   const today = localDate(new Date());
   const [range, setRange] = useKeptState<Range>("progress-range", "4w");
@@ -73,11 +74,15 @@ export function ProgressScreen() {
 
   const thisWeek = weeks[weeks.length - 1]?.sets ?? ({} as Record<MuscleGroup, number>);
   // This week's sets against each muscle's target, in clear steps (no target: any sets count as started)
+  // Active Spotlight block only: its muscles show in the Spotlight color once trained (their sets run above the usual range)
+  const spot = useMemo(() => (routine?.spotlight ? spotlightView(routine, targets, exMap, today, finished)?.groups ?? [] : []), [routine, targets, exMap, today, finished]);
   const stage = Object.fromEntries(MUSCLE_GROUPS.map((m) => {
     const n = thisWeek[m.id] ?? 0, t = tmap.get(m.id), min = t && !t.off ? t.min : null, max = t && !t.off ? t.max : null;
-    const st: VolumeStage = n <= 0 ? "none" : max != null && n > max ? "above" : min != null && n >= min ? "target" : min != null && n >= min / 2 ? "half" : "started";
+    const st: VolumeStage = n <= 0 ? "none" : spot.includes(m.id) ? "spotlight" : max != null && n > max ? "above" : min != null && n >= min ? "target" : min != null && n >= min / 2 ? "half" : "started";
     return [m.id, st];
   })) as Record<MuscleGroup, VolumeStage>;
+  // Spotlight takes Above's place; both show (smaller) only when a muscle outside the block is above too
+  const legend = (Object.keys(STAGE_STYLE) as VolumeStage[]).filter((k) => k !== "none" && (k !== "spotlight" || spot.length > 0) && (k !== "above" || !spot.length || Object.values(stage).includes("above")));
   const recMap = Object.fromEntries(MUSCLE_GROUPS.map((m) => [m.id, rec[m.id].status])) as Record<MuscleGroup, Recovery>;
   const t = tmap.get(muscle);
 
@@ -128,7 +133,7 @@ export function ProgressScreen() {
               ? <><b>{muscleLabel(sel)}</b> · <span className="mono">{fmtNum(thisWeek[sel] ?? 0)}</span> sets this week <span className="muted">· target {formatTarget(tmap.get(sel))}</span></>
               : <><b>{muscleLabel(sel)}</b> · <span style={{ color: RECOVERY_COLOR[rec[sel].status] }}>{REC_LABEL[rec[sel].status]}</span> <span className="muted">· {recNote(rec[sel])}</span></>
           ) : mapMode === "volume"
-            ? <span className="row" style={{ justifyContent: "space-evenly", gap: 7, fontSize: 11, flexWrap: "nowrap", width: "100%", maxWidth: 320, margin: "0 auto" }}>{(Object.keys(STAGE_STYLE) as VolumeStage[]).filter((k) => k !== "none").map((k) => <span key={k} className="row" style={{ gap: 5 }}><i style={{ width: 10, height: 10, borderRadius: 3, border: `1px solid ${STAGE_STYLE[k].color}`, background: STAGE_STYLE[k].fill ? STAGE_STYLE[k].color : "transparent", opacity: k === "started" ? 0.6 : 1, boxShadow: STAGE_STYLE[k].fill >= 0.7 ? `0 0 6px ${STAGE_STYLE[k].color}` : undefined }} />{STAGE_STYLE[k].label}</span>)}</span>
+            ? <span className="row" style={{ justifyContent: "space-evenly", gap: legend.length > 4 ? "4px 10px" : 7, fontSize: 11, flexWrap: legend.length > 4 ? "wrap" : "nowrap", width: "100%", maxWidth: 320, margin: "0 auto" }}>{legend.map((k) => <span key={k} className="row" style={{ gap: 5 }}><i style={{ width: 10, height: 10, borderRadius: 3, border: `1px solid ${STAGE_STYLE[k].color}`, background: STAGE_STYLE[k].fill ? STAGE_STYLE[k].color : "transparent", opacity: k === "started" ? 0.6 : 1, boxShadow: STAGE_STYLE[k].fill >= 0.7 ? `0 0 6px ${STAGE_STYLE[k].color}` : undefined }} />{STAGE_STYLE[k].label}</span>)}</span>
             : <span className="row" style={{ justifyContent: "center", gap: 12, fontSize: 12 }}>{(Object.keys(REC_LABEL) as Recovery[]).map((r) => <span key={r} className="row" style={{ gap: 5 }}><i style={{ width: 10, height: 10, borderRadius: 3, background: RECOVERY_COLOR[r], boxShadow: `0 0 6px ${RECOVERY_COLOR[r]}` }} />{REC_LABEL[r]}</span>)}</span>}
           </div>
           <button className="map-chev" aria-label="Next muscle" onClick={() => step(1)}>›</button>
