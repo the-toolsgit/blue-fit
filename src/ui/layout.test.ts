@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // Layout guard (Dec 10 2026). On the iPhone the tab bar, dock and bottom fade can be left in the middle of the
 // screen after the keyboard closes (iOS 26, WebKit 297779: the keyboard-open height is kept, so anything placed with
-// `bottom` moves up). Since v0.1.312 the bars are placed from the top with 100svh, which the keyboard never changes. The preview can't show the iPhone keyboard, so these tests
+// `bottom` moves up). Since v0.1.312 the bars are placed from the top with 100lvh, which the keyboard never changes. The preview can't show the iPhone keyboard, so these tests
 // lock everything the bars depend on. If one fails, the change touches the bars: test it on the phone first, then
 // update the snapshot on purpose (npx vitest -u).
 import { existsSync, readFileSync } from "node:fs";
@@ -27,7 +27,7 @@ describe("layout guard (iPhone bars)", () => {
     for (const sel of [".tabbar", ".dock", ".bottom-fade"]) {
       const body = css.match(new RegExp(`(^|\\n)\\${sel} \\{([^}]*)\\}`))?.[2] ?? "";
       expect(body, sel).toMatch(/position: fixed/);
-      expect(body, sel).toMatch(/top: [^;]*100svh/);
+      expect(body, sel).toMatch(/top: [^;]*100lvh/);
       expect(body, sel).not.toMatch(/(^|[\s;])bottom:/);
     }
   });
