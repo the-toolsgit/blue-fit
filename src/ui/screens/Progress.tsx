@@ -4,7 +4,7 @@ import { useKeptState } from "../keptState";
 import { inRange, lastChanges, rangeStart, RANGE_LABEL, weeklyTotals, type Range } from "../../core/progress";
 import { recoveryStatus, type MuscleRecovery, type Recovery } from "../../core/recovery";
 import { MUSCLE_GROUPS, muscleLabel, type MuscleGroup } from "../../core/types";
-import { fmtNum, localDate } from "../../core/util";
+import { fmtNum, localDate, weekStart } from "../../core/util";
 import { formatTarget } from "../../core/volume";
 import { CURL } from "../../core/figure/poses";
 import { BarChart, weekLabel } from "../components/Charts";
@@ -72,7 +72,11 @@ export function ProgressScreen() {
   const openEx = (id: string) => { setExDir(null); setExId(id); exSection.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const stepEx = (d: 1 | -1) => { const n = logged[exIdx + d]; if (n) { setExDir(d === 1 ? "next" : "prev"); setExId(n.id); } };
 
-  const thisWeek = weeks[weeks.length - 1]?.sets ?? ({} as Record<MuscleGroup, number>);
+  // This week vs targets: an earlier plan's workouts don't count (a plan switched mid-week; Leo, Dec 10 2026)
+  const thisWeek = useMemo(() => {
+    const mine = finished.filter((s) => !s.routineId || !routine || s.routineId === routine.id);
+    return weeklyTotals(mine, exMap, weekStart(today, sd), today, sd).at(-1)?.sets ?? ({} as Record<MuscleGroup, number>);
+  }, [finished, exMap, routine, today, sd]);
   // This week's sets against each muscle's target, in clear steps (no target: any sets count as started)
   // Active Spotlight block only: its muscles show in the Spotlight color once trained (their sets run above the usual range)
   const spot = useMemo(() => (routine?.spotlight ? spotlightView(routine, targets, exMap, today, finished)?.groups ?? [] : []), [routine, targets, exMap, today, finished]);
