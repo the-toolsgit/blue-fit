@@ -148,6 +148,8 @@ export const TEMPLATES: Record<string, Template> = {
   "face-pull": T({ base: { hx: 48, th: 4, sh: -3 }, A: { t: 0, ua: 95, fa: 95, al: 1, fl: 1 }, B: { t: 0, ua: 92, al: 0.3, fa: 168, fl: 0.75 }, props: [{ line: [110, -16, 110, 104] }, { line: [100, 104, 116, 104] }, { line: [104, -16, 110, -16] }, { cable: [106, 16], to: "ha" }] }, { joint: "ha", dir: "toward" }, "none"),
   "kelso-shrug": T({ base: { hx: 46, hy: 59, t: 42, th: 10, sh: -6, ua: 35, fa: 35 }, A: { sb: 0, tq: 0, al: 1 }, B: { sb: 0, tq: 1, al: 0.8 }, props: [{ line: [56, 63, 78, 41] }, { trap: true }] }, { joint: "ha", dir: "toward" }, "db"),
   "y-raise": T({ v: "f", base: { L: { ua: 4, fa: 4 } }, A: { ua: 15, fa: 15 }, B: { ua: 155, fa: 155 }, props: [tower(114), { cable: [114, 104], to: "haR" }] }, { joint: "haR", dir: "up" }, "none"),
+  // Both arms, cables crossed (Cable Y-Raise, Dec 10 2026): a tower each side, each cable to the opposite hand
+  "y-raise-both": T({ v: "f", base: {}, A: { ua: 15, fa: 15 }, B: { ua: 155, fa: 155 }, props: [tower(6), tower(114), { cable: [6, 104], to: "haR" }, { cable: [114, 104], to: "haL" }] }, { joint: "haR", dir: "up" }, "none"),
   "shrug-db": T({ v: "f", base: {}, A: { ua: 6, fa: 6, shr: 0 }, B: { ua: 6, fa: 6, shr: 7 }, props: [{ db: "haR" }, { db: "haL" }] }, { joint: "haR", dir: "up" }, "none"),
   // Trap bar shrug: the hex bar in both hands
   "shrug-trap-bar": T({ v: "f", base: {}, A: { ua: 6, fa: 6, shr: 0 }, B: { ua: 6, fa: 6, shr: 7 }, props: [{ hex: 1 }] }, { joint: "haR", dir: "up" }, "none"),

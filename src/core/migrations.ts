@@ -901,6 +901,22 @@ export const MIGRATIONS: Migration[] = [
     },
   },
   {
+    // Dec 10 2026: the Cable Y-Raise is both arms with crossed cables (its setup text): both arms raise, a tower on each
+    // side, each cable to the opposite hand. Only the built-in figure as drawn before changes.
+    id: "2026-12-10-cable-y-raise-both-arms",
+    run(d) {
+      let changed = false;
+      const exercises = d.exercises.map((e) => {
+        const f = e.figure as { v?: string; props?: Record<string, unknown>[] } | undefined;
+        if (e.isCustom || e.id !== "cable-y-raise" || f?.v !== "f" || f.props?.some((p) => p.to === "haL")) return e;
+        changed = true;
+        return { ...e, figure: { v: "f", base: {}, A: { ua: 15, fa: 15 }, B: { ua: 155, fa: 155 },
+          props: [{ line: [6, -22, 6, 104] }, { line: [114, -22, 114, 104] }, { cable: [6, 104], to: "haR" }, { cable: [114, 104], to: "haL" }] } as unknown as Exercise["figure"] };
+      });
+      return changed ? { ...d, exercises } : null;
+    },
+  },
+  {
     // Body scan removed (Dec 9 2026): drop height, sex and body units from settings. Key check: null is a stored value.
     id: "2026-12-09-remove-body",
     run(d) {

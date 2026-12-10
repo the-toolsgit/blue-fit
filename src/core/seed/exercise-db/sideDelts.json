@@ -1283,7 +1283,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "y-raise",
+  "figureTemplate": "y-raise-both",
   "source": {
    "url": "https://generationiron.com/jeff-nippard-shoulder-exercises/",
    "url2": "https://builtwithscience.com/fitness-tips/best-shoulder-exercises/"
