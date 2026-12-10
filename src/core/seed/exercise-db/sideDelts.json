@@ -1292,5 +1292,56 @@
    "tier": "S",
    "src": "https://generationiron.com/jeff-nippard-shoulder-exercises/"
   }
+ },
+ {
+  "id": "one-arm-cable-y-raise",
+  "name": "One-arm Cable Y-Raise",
+  "aliases": [
+   "Single-arm Cross-body Cable Y-Raise"
+  ],
+  "equipment": "cable",
+  "loadMode": "total",
+  "compound": false,
+  "volume": [
+   {
+    "group": "sideDelts",
+    "weight": 1
+   },
+   {
+    "group": "traps",
+    "weight": 0.5
+   }
+  ],
+  "jobs": {
+   "sideDelts": "raise",
+   "traps": "mid/lower"
+  },
+  "isHeavy": false,
+  "heavyWhy": "single-joint",
+  "why": "One arm up in a Y, cable across the body: side delts, with the lower traps helping.",
+  "setup": [
+   "One low pulley. Stand side-on, a step away.",
+   "Far hand on the handle: the cable crosses in front of you."
+  ],
+  "form": [
+   "Raise your arm up and out into a Y over your head.",
+   "Hold at the top."
+  ],
+  "tips": [],
+  "avoid": [
+   "Arching your lower back.",
+   "Shrugging up to your ears.",
+   "Twisting toward the machine."
+  ],
+  "rangeOfMotion": "Hand low across your body → arm in a Y overhead",
+  "tempo": "Up 1 s · Hold 1 s · Down 3 s",
+  "defaultRestSec": 120,
+  "incrementLb": 5,
+  "bodyRegion": "upper",
+  "figureTemplate": "y-raise-cross",
+  "source": {
+   "url": "https://generationiron.com/jeff-nippard-shoulder-exercises/",
+   "url2": "https://builtwithscience.com/fitness-tips/best-shoulder-exercises/"
+  }
  }
 ]
