@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // Spotlight random setups: builds plans the way the builder does (random goal, eating, days, length, rest and target
 // changes) and checks every rule. Recovery and lower-back clashes the builder can't avoid are shown by the Plan check,
 // so they're reported, not failed. Set SPOT_FUZZ_N for a longer run (the full report goes to SPOT_FUZZ_OUT).

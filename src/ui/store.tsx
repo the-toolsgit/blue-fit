@@ -9,7 +9,6 @@ import { IdbAdapter } from "../storage/idbAdapter";
 import { mergeCatalog } from "../core/catalog";
 import { targetsOf } from "../core/volumeModel";
 import { resolveProfile } from "../core/profile";
-import type { BodyScan } from "../core/body/types";
 
 export type Toast = { id: number; kind: "info" | "pr" | "error" | "warn"; title: string; body?: string; leaving?: boolean;
   /** A button on the toast (e.g. Undo); tapping it runs `run` and closes the toast */
@@ -31,8 +30,6 @@ interface Store extends AppData {
   restTimer: RestTimer | null;
   saveSession(s: Session): void;
   deleteSession(id: string): void;
-  saveBodyScan(b: BodyScan): void;
-  deleteBodyScan(id: string): void;
   saveSettings(s: Settings): void;
   saveExercise(e: Exercise): void;
   saveRoutine(r: Routine): void;
@@ -60,7 +57,7 @@ export const useStore = () => {
 };
 
 const adapter: StorageAdapter = new IdbAdapter();
-const EMPTY: AppData = { exercises: [], routines: [], sessions: [], targets: [], jefitAliases: [], bodyScans: [], settings: DEFAULT_SETTINGS };
+const EMPTY: AppData = { exercises: [], routines: [], sessions: [], targets: [], jefitAliases: [], settings: DEFAULT_SETTINGS };
 // The seed (plan + exercise library) is only needed on first launch and reset, so it loads on demand.
 export const loadSeed = async () => (await import("../core/seed")).buildSeed();
 // The exercise database (built-in, ~425 exercises) loads with storage; built once.
@@ -186,11 +183,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteSession: (id) => {
         setData((d) => ({ ...d, sessions: d.sessions.filter((s) => s.id !== id) }));
         write(() => adapter.remove("sessions", id));
-      },
-      saveBodyScan: (b) => putRow("bodyScans", b, "id"),
-      deleteBodyScan: (id) => {
-        setData((d) => ({ ...d, bodyScans: d.bodyScans.filter((b) => b.id !== id) }));
-        write(() => adapter.remove("bodyScans", id));
       },
       saveSettings: (s) => {
         setData((d) => ({ ...d, settings: s }));

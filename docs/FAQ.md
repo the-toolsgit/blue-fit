@@ -339,26 +339,6 @@ Yes. Add exercise → **+ New**. Built-in exercises can't be edited. A custom on
 **What about holds like the plank?**
 The reps field is seconds. **Start hold** counts up. No 1RM or tonnage.
 
-## Body scan
-
-**What does it do?**
-Progress → Body → **Scan my body**. The front camera takes 12 photos as you turn, fits a 3D body and measures neck, chest, waist, hips, arms, thighs, calves and body fat (an estimate, about ±3–4%). It's still being tested.
-
-**How do I stand?**
-- Phone upright at waist height on a table or shelf, screen facing you. Not on the floor.
-- Plain wall behind you, good light, whole body in view.
-- Arms straight, a few inches from your sides, feet hip-width apart.
-- Turn clockwise to each hour the voice says and hold still until the shutter.
-
-**What do I wear?**
-Underwear, swimwear or skin-tight clothes. No shoes, socks or accessories. Hair tied up.
-
-**Are the photos saved?**
-No. They're processed on the phone and deleted right after, never sent. Only the measurements are kept.
-
-**Can I add tape measurements instead?**
-Yes. **Add tape measurements**. Tape and camera entries are never compared with each other.
-
 ## Data and privacy
 
 **Where is my data?**
@@ -371,13 +351,13 @@ Settings → Data → **Export** (a JSON file) or **Copy JSON**. Today reminds y
 Settings → Data → **Import file** or **Paste JSON**. It shows what's in it, then replaces all data on the phone.
 
 **What's in a backup?**
-Everything: workouts, exercises, plans, targets, settings and body measurements.
+Everything: workouts, exercises, plans, targets, and settings.
 
 **What if a screen crashes?**
 It offers **Save a backup** right there. Your data stays on the phone.
 
 **Reset everything?**
-Deletes all workouts, measurements, edits and settings, and loads the original plan. Can't be undone. Export first.
+Deletes all workouts, edits and settings, and loads the original plan. Can't be undone. Export first.
 
 ## iPhone
 
@@ -410,5 +390,4 @@ Settings, at the bottom: "Blue Fit · version x.y.z".
 - Auto-adjust workouts (extra sets, app-picked failure sets).
 - Deload suggestions, inline workout tips.
 - Accent color: Blue, Pink, Orange, Brown.
-- Body: height, units (in / cm), body fat formula.
 - Data: export, import, reset.

@@ -2,7 +2,7 @@
 
 Goal: take out everything for body scans and tape measurements (camera scan, 3D fit, measurement rules, Progress → Body,
 Settings → Body, the stored data, the build-time models), without breaking any other feature.
-Status: **plan, not started**. Reviewed by an independent agent on Dec 9 2026; its fixes are folded in (see "Review").
+Status: **done Dec 9 2026**. Reviewed by an independent agent on Dec 9 2026; its fixes are folded in (see "Review").
 
 ## 1. What's removed
 

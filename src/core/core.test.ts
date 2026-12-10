@@ -339,6 +339,15 @@ describe("backup export / import", () => {
     expect(out.exercises.map((e) => [e.equipment, e.loadMode, !!e.singleSleeve])).toEqual([["plateMachine", "total", false], ["plateMachine", "total", true], ["plateMachine", "total", false]]);
     expect(run(out, "2026-12-08")).toBeNull();
   });
+  it("body scan removed: height, sex and body units leave settings (null too); the seed is untouched", () => {
+    const d = buildSeed();
+    const run = MIGRATIONS.find((x) => x.id === "2026-12-09-remove-body")!.run;
+    expect(run(d, "2026-12-09")).toBeNull();
+    const out = run({ ...d, settings: { ...d.settings, heightCm: null, sex: "male", lengthUnit: "cm" } as typeof d.settings }, "2026-12-09")!;
+    for (const k of ["heightCm", "sex", "lengthUnit"]) expect(k in out.settings).toBe(false);
+    expect(out.settings.restDefaultSec).toBe(d.settings.restDefaultSec);
+    expect(run(out, "2026-12-09")).toBeNull();
+  });
   it("importing a backup from this version re-runs every migration without changing anything", () => {
     const first = applyMigrations(buildSeed(), "2026-11-22");
     const again = applyMigrations(structuredClone(first.data), "2026-11-22");
@@ -366,25 +375,18 @@ describe("backup export / import", () => {
     delete old.data.settings.profile;
     expect(parseBackup(JSON.stringify(old)).ok).toBe(true);
   });
-  it("body scans (format 2): round-trip; a format-1 backup imports with none; a newer format is refused", () => {
-    const d = buildSeed();
+  it("an old backup with body scans and height/sex/units imports without them; a newer format is refused", () => {
+    const old = JSON.parse(JSON.stringify(buildBackup(buildSeed(), new Date())));
     // made-up body
-    d.settings = { ...d.settings, heightCm: 180, sex: "male", lengthUnit: "cm" };
-    d.bodyScans = [{ id: "b1", date: "2026-11-24T08:00", source: "manual", scannerVersion: "manual", measureVersion: 1, heightCm: 180, weightLb: 200, sex: "male",
-      measurements: { chest: 110, waistLower: 95, neck: 41 }, confidence: { chest: 1, waistLower: 1, neck: 1 }, bodyFatPct: 20.1, waistToHeight: 0.528 }];
-    const r = parseBackup(JSON.stringify(buildBackup(d, new Date())));
-    expect(r.ok && r.backup.schemaVersion).toBe(2);
-    expect(r.ok && r.backup.data.bodyScans).toEqual(d.bodyScans);
-    expect(r.ok && r.backup.data.settings).toMatchObject({ heightCm: 180, sex: "male", lengthUnit: "cm" });
-    const v1 = JSON.parse(JSON.stringify(buildBackup(buildSeed(), new Date())));
-    v1.schemaVersion = 1;
-    delete v1.data.bodyScans;
-    const r1 = parseBackup(JSON.stringify(v1));
-    expect(r1.ok && r1.backup.data.bodyScans).toEqual([]);
-    expect(parseBackup(JSON.stringify({ ...v1, schemaVersion: 3 }))).toMatchObject({ ok: false });
-    const bad = JSON.parse(JSON.stringify(buildBackup(d, new Date())));
-    bad.data.bodyScans[0].measurements.chest = "big";
-    expect(parseBackup(JSON.stringify(bad))).toMatchObject({ ok: false });
+    old.data.settings = { ...old.data.settings, heightCm: 180, sex: "male", lengthUnit: "cm" };
+    old.data.bodyScans = [{ id: "b1", date: "2026-11-24T08:00", source: "manual", measurements: { chest: "anything" } }];
+    const r = parseBackup(JSON.stringify(old));
+    expect(r.ok).toBe(true);
+    expect(r.ok && "bodyScans" in r.backup.data).toBe(false);
+    for (const k of ["heightCm", "sex", "lengthUnit"]) expect(r.ok && k in r.backup.data.settings).toBe(false);
+    const v1 = { ...old, schemaVersion: 1 };
+    expect(parseBackup(JSON.stringify(v1)).ok).toBe(true);
+    expect(parseBackup(JSON.stringify({ ...old, schemaVersion: 3 }))).toMatchObject({ ok: false });
   });
   it("refuses bad files with a clear message", () => {
     expect(parseBackup("nope")).toEqual({ ok: false, error: "This file isn't valid JSON." });

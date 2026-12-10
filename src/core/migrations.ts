@@ -882,6 +882,16 @@ export const MIGRATIONS: Migration[] = [
       return changed ? { ...d, exercises } : null;
     },
   },
+  {
+    // Body scan removed (Dec 9 2026): drop height, sex and body units from settings. Key check: null is a stored value.
+    id: "2026-12-09-remove-body",
+    run(d) {
+      const s = d.settings as AppData["settings"] & Record<string, unknown>;
+      if (!("heightCm" in s) && !("sex" in s) && !("lengthUnit" in s)) return null;
+      const { heightCm: _h, sex: _s, lengthUnit: _u, ...settings } = s;
+      return { ...d, settings };
+    },
+  },
 ];
 
 type FigureUpdates = Record<string, { was: string[]; figure: Exercise["figure"] }>;

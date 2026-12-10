@@ -25,11 +25,39 @@ describe("IdbAdapter", () => {
     expect((await db.all("sessions"))[0].entries[0].sets[0].weight).toBe(90);
     expect((await db.getSettings()).restDefaultSec).toBe(90);
     expect(await db.getMeta("migrations")).toEqual(["x"]);
-    // the upgrade added the body scans store (Nov 24 2026)
-    expect(await db.all("bodyScans")).toEqual([]);
     // meta written in the same transaction as the data (import: the migrations list)
     await db.replaceAll(await db.exportAll(), { migrations: ["a", "b"] });
     expect(await db.getMeta("migrations")).toEqual(["a", "b"]);
+  });
+  it("opens a version-11 phone database (with body scans) at 12: scans store gone, data kept", async () => {
+    const name = "v11-" + Math.random();
+    const raw = await new Promise<IDBDatabase>((ok, fail) => {
+      const r = indexedDB.open(name, 11);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        for (const [t, k] of [["exercises", "id"], ["routines", "id"], ["sessions", "id"], ["targets", "group"], ["jefitAliases", "jefitName"], ["bodyScans", "id"], ["kv", "key"]]) db.createObjectStore(t, { keyPath: k });
+        const seed = buildSeed();
+        const tx = r.transaction!;
+        for (const e of seed.exercises) tx.objectStore("exercises").put(e);
+        for (const x of seed.routines) tx.objectStore("routines").put(x);
+        tx.objectStore("sessions").put(session("s1"));
+        tx.objectStore("bodyScans").put({ id: "b1", date: "2026-11-24T08:00" });
+        tx.objectStore("kv").put({ key: "settings", value: { ...seed.settings, restDefaultSec: 75, heightCm: 180 } });
+        tx.objectStore("kv").put({ key: "meta:migrations", value: ["x"] });
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => fail(r.error);
+    });
+    raw.close();
+    const db = new IdbAdapter(name);
+    await db.init(() => { throw new Error("must not reseed"); });
+    expect(await db.all("exercises")).toHaveLength(35);
+    expect((await db.all("sessions"))[0].id).toBe("s1");
+    expect((await db.getSettings()).restDefaultSec).toBe(75);
+    expect(await db.getMeta("migrations")).toEqual(["x"]);
+    expect("bodyScans" in (await db.exportAll())).toBe(false);
+    const names = await new Promise<string[]>((ok) => { const r = indexedDB.open(name); r.onsuccess = () => { ok([...r.result.objectStoreNames]); r.result.close(); }; });
+    expect(names).not.toContain("bodyScans");
   });
   it("seeds a new database once, writes through, replaces atomically", async () => {
     const db = new IdbAdapter("new-" + Math.random());
@@ -49,12 +77,6 @@ describe("IdbAdapter", () => {
     expect(await db.all("sessions")).toHaveLength(0);
     expect(await db.all("exercises")).toHaveLength(35);
     expect(await db.getMeta("restTimer")).toBeUndefined();
-    // body scans: stored, exported, cleared by Reset (replaceAll)
-    const scan = { id: "b1", date: "2026-11-24T08:00", source: "manual" as const, scannerVersion: "manual", measureVersion: 1, heightCm: 175, sex: "female" as const, measurements: { hips: 100 }, confidence: { hips: 1 } };
-    await db.put("bodyScans", scan);
-    expect((await db.exportAll()).bodyScans).toEqual([scan]);
-    await db.replaceAll({ ...(await db.exportAll()), bodyScans: [] });
-    expect(await db.all("bodyScans")).toEqual([]);
     // meta written in the same transaction as the data (import: the migrations list)
     await db.replaceAll(await db.exportAll(), { migrations: ["a", "b"] });
     expect(await db.getMeta("migrations")).toEqual(["a", "b"]);
