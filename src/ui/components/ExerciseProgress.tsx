@@ -12,7 +12,7 @@ import { useStore } from "../store";
 type Metric = "e1rm" | "best" | "volume";
 
 export function ExerciseProgress({ ex, from }: { ex: Exercise; from?: string | null }) {
-  const { finished } = useStore();
+  const { finished, settings: { units } } = useStore();
   const [m, setM] = useState<Metric>("e1rm");
   const series = useMemo(() => exerciseSeries(finished, ex.id, ex.measure === "time", loadFactor(ex)).filter((p) => !from || p.date >= from), [finished, ex, from]);
   if (!series.length) return <p className="muted" style={{ fontSize: 14, padding: "8px 0" }}>No sets logged{from ? " in this range" : ""} yet.</p>;
@@ -24,9 +24,9 @@ export function ExerciseProgress({ ex, from }: { ex: Exercise; from?: string | n
   return (
     <div className="stack" style={{ gap: 10 }}>
       <Seg label="Metric" value={m} onChange={setM} options={[{ v: "e1rm", label: "Est. 1RM" }, { v: "best", label: "Best set" }, { v: "volume", label: "Volume" }]} />
-      {m === "e1rm" && <LineChart key="e" points={series.map((p) => ({ label: dayLabel(p.date), value: Math.round(p.e1rm * 10) / 10, sub: `${fmtNum(p.best.weight)} × ${p.best.reps}` }))} unit="lb" />}
-      {m === "best" && <LineChart key="b" points={series.map((p) => ({ label: dayLabel(p.date), value: p.best.weight, sub: `× ${p.best.reps}` }))} unit={`lb${suf ? " " + suf : ""}`} />}
-      {m === "volume" && <BarChart key="v" points={series.map((p) => ({ label: dayLabel(p.date), value: p.volume, sub: `${p.sets} sets` }))} unit="lb" highlightLast />}
+      {m === "e1rm" && <LineChart key="e" points={series.map((p) => ({ label: dayLabel(p.date), value: Math.round(p.e1rm * 10) / 10, sub: `${fmtNum(p.best.weight)} × ${p.best.reps}` }))} unit={units} />}
+      {m === "best" && <LineChart key="b" points={series.map((p) => ({ label: dayLabel(p.date), value: p.best.weight, sub: `× ${p.best.reps}` }))} unit={`${units}${suf ? " " + suf : ""}`} />}
+      {m === "volume" && <BarChart key="v" points={series.map((p) => ({ label: dayLabel(p.date), value: p.volume, sub: `${p.sets} sets` }))} unit={units} highlightLast />}
     </div>
   );
 }

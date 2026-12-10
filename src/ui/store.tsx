@@ -9,6 +9,7 @@ import { IdbAdapter } from "../storage/idbAdapter";
 import { mergeCatalog } from "../core/catalog";
 import { targetsOf } from "../core/volumeModel";
 import { resolveProfile } from "../core/profile";
+import { sessionIn, sessionToLb, stepIn } from "../core/units";
 
 export type Toast = { id: number; kind: "info" | "pr" | "error" | "warn"; title: string; body?: string; leaving?: boolean;
   /** A button on the toast (e.g. Undo); tapping it runs `run` and closes the toast */
@@ -50,6 +51,8 @@ interface Store extends AppData {
 }
 
 const Ctx = createContext<Store | null>(null);
+/** The weight unit chosen in Settings ("lb" / "kg") */
+export const useUnit = () => useStore().settings.units ?? "lb";
 export const useStore = () => {
   const s = useContext(Ctx);
   if (!s) throw new Error("useStore outside provider");
@@ -124,13 +127,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     write(() => adapter.put(table, row));
   }, [write]);
 
-  const cat = useMemo(() => mergeCatalog(data.exercises, db), [data.exercises, db]);
+  // Units (Dec 10 2026): weights are saved in lb; with kg chosen every screen gets workouts and weight steps in kg
+  // (core/units.ts), and saves go back to lb.
+  const u = data.settings.units ?? "lb";
+  const cat = useMemo(() => {
+    const c = mergeCatalog(data.exercises, db);
+    if (u === "lb") return c;
+    const conv = (e: Exercise): Exercise => ({ ...e, incrementLb: stepIn(e.incrementLb > 0 ? e.incrementLb : 5, u) });
+    return { ...c, exercises: c.exercises.map(conv), exMap: new Map([...c.exMap].map(([k, e]) => [k, conv(e)])) };
+  }, [data.exercises, db, u]);
+  // The saved (lb) version of an exercise: its weight step can't be edited, so a save keeps the saved one
+  const rawStep = useCallback((e: Exercise): Exercise => {
+    const o = data.exercises.find((x) => x.id === e.id) ?? db.find((x) => x.id === e.id);
+    return o ? { ...e, incrementLb: o.incrementLb } : e;
+  }, [data.exercises, db]);
   // Speed (Nov 22 2026): workouts sorted once per change to them, so a toast, the rest timer or a settings change
   // doesn't hand every screen new `finished` / `active` lists (which re-ran their memoized work)
   const sessionsView = useMemo(() => {
-    const sorted = [...data.sessions].sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1));
-    return { active: sorted.find((s) => s.status === "active"), finished: sorted.filter((s) => s.status === "finished") };
-  }, [data.sessions]);
+    const all = u === "lb" ? data.sessions : data.sessions.map((s) => sessionIn(s, u));
+    const sorted = [...all].sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1));
+    return { all, active: sorted.find((s) => s.status === "active"), finished: sorted.filter((s) => s.status === "finished") };
+  }, [data.sessions, u]);
   const planView = useMemo(() => {
     const current = data.routines.find((r) => r.isCurrent) ?? data.routines[0];
     return { current, targets: targetsOf(current, data.targets) };
@@ -143,10 +160,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const { current } = planView;
     return {
       ...data,
+      sessions: sessionsView.all,
       settings: settingsView,
       exercises: cat.exercises,
       phoneExercises: data.exercises,
-      ensureSaved: (e) => { if (!cat.phoneIds.has(e.id)) putRow("exercises", e, "id"); },
+      ensureSaved: (e) => { if (!cat.phoneIds.has(e.id)) putRow("exercises", rawStep(e), "id"); },
       ready,
       exMap,
       routine: current,
@@ -161,8 +179,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       markBackup: () => { const at = new Date().toISOString(); setBackup((b) => ({ ...b, lastAt: at })); write(() => adapter.setMeta("lastBackupAt", at)); },
       snoozeBackup: (days) => { const until = new Date(Date.now() + days * 86_400_000).toISOString(); setBackup((b) => ({ ...b, snoozedUntil: until })); write(() => adapter.setMeta("backupSnoozedUntil", until)); },
       dismissToast,
-      saveSession: (s) => putRow("sessions", s, "id"),
-      saveExercise: (e) => putRow("exercises", e, "id"),
+      saveSession: (s) => putRow("sessions", sessionToLb(s, u, data.sessions.find((x) => x.id === s.id)), "id"),
+      saveExercise: (e) => putRow("exercises", u === "lb" ? e : rawStep(e), "id"),
       saveRoutine: (r) => putRow("routines", r, "id"),
       saveRoutines: (rs) => rs.forEach((r) => putRow("routines", r, "id")),
       // Changed targets go into the current plan (merged by muscle)
@@ -205,7 +223,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return adapter.exportAll();
       },
     };
-  }, [data, settingsView, cat, sessionsView, planView, ready, restTimer, toasts, toast, dismissToast, putRow, write, backup]);
+  }, [data, settingsView, cat, sessionsView, planView, ready, restTimer, toasts, toast, dismissToast, putRow, write, backup, u, rawStep]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

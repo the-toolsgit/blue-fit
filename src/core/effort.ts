@@ -6,6 +6,8 @@
 // they're not flagged. Pure and framework-free.
 import type { LoggedSet, SessionEntry } from "./types";
 import { failureWeight } from "./progression";
+import { WEIGHT_RULES, type WeightUnit } from "./units";
+import { fmtNum } from "./util";
 
 /** Every set stops with 0–2 good reps left (APP_SPEC §5.19). */
 export const REPS_LEFT_MAX = 2;
@@ -67,12 +69,12 @@ export const REPS_SHORT = 2;
 /** The failure set shows the weight was too light (a couple short of failure is past the top of the range): time to go heavier. */
 export function tooLight(g: EffortGap, repMax: number): boolean { return g.failReps - REPS_SHORT > repMax; }
 
-/** `increment`: the exercise's weight step, so "add n lb" matches the next workout's "Go up to" hint. */
-export function effortLine(g: EffortGap, repMax?: number, increment = 5): string {
+/** `increment`: the exercise's weight step (in `u`), so "add n lb" matches the next workout's "Go up to" hint. */
+export function effortLine(g: EffortGap, repMax?: number, increment?: number, u: WeightUnit = "lb"): string {
   const lo = g.failReps - g.max, hi = g.failReps - g.min;
   const from = lo === hi ? `${lo}` : `${lo} or ${hi}`, to = g.failReps - REPS_SHORT;
   const head = `Failure at ${g.failReps} reps.`;
-  if (repMax != null && to > repMax) return `${head} The weight was too light: add ${failureWeight(g.weight, g.failReps, repMax, increment) - g.weight} lb.`;
+  if (repMax != null && to > repMax) return `${head} The weight was too light: add ${fmtNum(Math.round((failureWeight(g.weight, g.failReps, repMax, increment ?? WEIGHT_RULES[u].step, u) - g.weight) * 100) / 100)} ${u}.`;
   const where = g.all ? "" : ` on ${setsLabel(g).toLowerCase()}`;
   return `${head} Go from ${from} to ${to} reps${where} to stay a couple short of failure.`;
 }

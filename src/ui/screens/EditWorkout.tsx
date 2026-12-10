@@ -130,7 +130,7 @@ export function EditWorkoutScreen({ id }: { id?: string }) {
               <button className="icon-btn" onClick={() => setMenu(e.id)} aria-label={`Options for ${ex?.name}`}><Icon name="more" /></button>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "40px 1fr 14px 1fr 40px", gap: 6, alignItems: "center", marginTop: 8 }}>
-              <span className="eyebrow" style={{ fontSize: 9 }}>Type</span><span className="eyebrow" style={{ fontSize: 9 }}>lb{ex ? loadSuffix(ex) : ""}</span><span /><span className="eyebrow" style={{ fontSize: 9 }}>{ex?.measure === "time" ? "Sec" : "Reps"}</span><span />
+              <span className="eyebrow" style={{ fontSize: 9 }}>Type</span><span className="eyebrow" style={{ fontSize: 9 }}>{settings.units}{ex ? loadSuffix(ex) : ""}</span><span /><span className="eyebrow" style={{ fontSize: 9 }}>{ex?.measure === "time" ? "Sec" : "Reps"}</span><span />
               {e.sets.map((x: LoggedSet) => {
                 const t = TYPE_UI[x.type];
                 const wi = e.sets.filter((y, k) => y.type === "working" && k <= e.sets.indexOf(x)).length;

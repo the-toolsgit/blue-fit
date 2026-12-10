@@ -9,6 +9,7 @@
 // Top reached without that proof → "hold": stay at the same weight (the app tests it with a failure set when it
 // safely can, core/failure.ts). A failed test → one more workout at that weight, then test again.
 import type { LoggedSet } from "./types";
+import { WEIGHT_RULES, type WeightUnit } from "./units";
 
 export type Hint =
   | { kind: "none" }
@@ -37,32 +38,36 @@ export function atTop(p: PastSets | undefined, repMax: number): boolean {
 }
 
 /** Next weight: one step up, as a round number from 40 lb (multiples of 10; Leo, Nov 18 2026) */
-const nextWeight = (w: number, inc: number) => { const n = w + inc; return n >= 40 ? Math.ceil(n / 10) * 10 : n; };
+const nextWeight = (w: number, inc: number, u: WeightUnit = "lb") => {
+  const n = w + inc, r = WEIGHT_RULES[u];
+  return n >= r.roundFrom ? Math.ceil(n / r.roundTo - 1e-9) * r.roundTo : n;
+};
 
 /**
  * How much to add when the failure set shows the weight was too light (Leo, Nov 19 2026; *judgment*, each spare rep ≈
  * 2–3 % of the load): reps past the target (a couple short of failure = failure − 2) beyond the top of the range,
  * 1–2 → +5 lb, 3+ → +10 lb. Steps of 5 lb allowed here.
  */
-export function failureJump(failReps: number, repMax: number): number {
-  return failReps - READY_MARGIN - repMax >= 3 ? 10 : 5;
+export function failureJump(failReps: number, repMax: number, u: WeightUnit = "lb"): number {
+  const [small, big] = WEIGHT_RULES[u].jump;
+  return failReps - READY_MARGIN - repMax >= 3 ? big : small;
 }
 
 /** Weight after a failure set that shows the weight was too light: the jump above, never less than the normal step
  *  (so 13 reps never gives less than 12; Leo, Nov 21 2026). */
-export function failureWeight(top: number, failReps: number, repMax: number, increment: number): number {
-  return Math.max(top + failureJump(failReps, repMax), nextWeight(top, increment));
+export function failureWeight(top: number, failReps: number, repMax: number, increment: number, u: WeightUnit = "lb"): number {
+  return Math.max(top + failureJump(failReps, repMax, u), nextWeight(top, increment, u));
 }
 
 export function progressionHint(lastSets: LoggedSet[] | undefined, repMin: number, repMax: number, increment: number,
-  opts: { fail?: LoggedSet; prev?: PastSets; time?: boolean; testing?: boolean } = {}): Hint {
+  opts: { fail?: LoggedSet; prev?: PastSets; time?: boolean; testing?: boolean; unit?: WeightUnit } = {}): Hint {
   // Holds (seconds; *judgment*, coaching): every set held to the top of the range → add a little weight, back to the
   // bottom of the range; otherwise add 5 s to the first set that fell short.
   if (opts.time) {
     const held = (lastSets ?? []).filter((x) => x.done && (x.type === "working" || x.type === "failure") && x.reps != null);
     if (!held.length) return { kind: "none" };
     const top = Math.max(...held.map((x) => x.weight ?? 0));
-    if (held.every((x) => x.reps! >= repMax)) return { kind: "addWeight", weight: nextWeight(top, increment), reps: repMin, from: top };
+    if (held.every((x) => x.reps! >= repMax)) return { kind: "addWeight", weight: nextWeight(top, increment, opts.unit), reps: repMin, from: top };
     const lastReps = held.map((x) => x.reps!), targetReps = [...lastReps];
     const i = targetReps.findIndex((r) => r < repMax);
     if (i >= 0) targetReps[i] = Math.min(repMax, targetReps[i] + 5);
@@ -79,8 +84,8 @@ export function progressionHint(lastSets: LoggedSet[] | undefined, repMin: numbe
   const twice = !opts.testing && !last.fail && topNow && atTop(opts.prev, repMax) && Math.max(...(opts.prev?.sets ?? []).filter(isWork).map(load)) >= top;
   // The failure set says too light (3+ past the top; Leo, Nov 25 2026: 14 on a 12 plan is on target):
   // add by how far past (5 or 10 lb), never less than the normal step
-  if (f != null && f - READY_MARGIN > repMax) return { kind: "addWeight", weight: failureWeight(top, f, repMax, increment), reps: repMin, from: top };
-  if (topNow && twice) return { kind: "addWeight", weight: nextWeight(top, increment), reps: repMin, from: top };
+  if (f != null && f - READY_MARGIN > repMax) return { kind: "addWeight", weight: failureWeight(top, f, repMax, increment, opts.unit), reps: repMin, from: top };
+  if (topNow && twice) return { kind: "addWeight", weight: nextWeight(top, increment, opts.unit), reps: repMin, from: top };
   if (topNow) return { kind: "hold", weight: top, reps: repMax };
   const lastReps = work.map((x) => x.reps!);
   const targetReps = [...lastReps];

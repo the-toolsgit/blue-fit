@@ -17,7 +17,12 @@ export const parseLocalDate = (s: string): Date => { const [y, m, d] = s.split("
 export const weekStart = (s: string, startDay = 1): string => { const d = parseLocalDate(s); d.setDate(d.getDate() - ((d.getDay() - startDay + 7) % 7)); return localDate(d); };
 /** Weekdays in week order starting at startDay, e.g. 6 → [6, 0, 1, 2, 3, 4, 5] */
 export const weekOrder = (startDay = 1): number[] => Array.from({ length: 7 }, (_, i) => (startDay + i) % 7);
-export const fmtNum = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ""));
+/** Whole, else one decimal; quarters keep two (1.25 kg plates, 21.25 kg) */
+export const fmtNum = (n: number) => {
+  if (Number.isInteger(n)) return String(n);
+  const q = Math.round(n * 4) / 4;
+  return Math.abs(n - q) < 0.005 && !Number.isInteger(q * 2) ? String(q) : n.toFixed(1).replace(/\.0$/, "");
+};
 /** Add days to a local YYYY-MM-DD date */
 export const addDays = (s: string, n: number): string => { const d = parseLocalDate(s); d.setDate(d.getDate() + n); return localDate(d); };
 /** Whole days from a to b (b − a), local calendar dates */

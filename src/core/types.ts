@@ -251,7 +251,8 @@ export interface StreakFreeze { start: string; end: string | null }
 export interface PlateStock { weight: number; pairs: number }
 
 export interface Settings {
-  units: "lb";
+  /** Weight unit shown and typed (Dec 10 2026); saved weights are always lb (core/units.ts) */
+  units: "lb" | "kg";
   restDefaultSec: number;
   autoStartRest: boolean;
   sound: boolean;

@@ -72,6 +72,10 @@ export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void; o
       <h2 className="section-title">Workout</h2>
       <div className="glass" style={{ padding: "4px 14px" }}>
         <div className="setting" style={{ display: "block", paddingTop: 12 }}>
+          <span className="eyebrow" style={{ display: "block", margin: "0 2px 8px" }}>Weights in</span>
+          <Seg label="Weight unit" value={settings.units} onChange={(v) => set("units", v)} options={[{ v: "lb", label: "lb" }, { v: "kg", label: "kg" }]} />
+        </div>
+        <div className="setting" style={{ display: "block", paddingTop: 12 }}>
           <Stepper label="Default rest" suffix={fmtRest(settings.restDefaultSec)} value={settings.restDefaultSec} step={15} decimals={false} min={0}
             onChange={(v) => set("restDefaultSec", v ?? 120)} />
           <p className="muted" style={{ fontSize: 12, margin: "6px 0 0" }}>Each exercise can still have its own rest: edit it in the plan.</p>

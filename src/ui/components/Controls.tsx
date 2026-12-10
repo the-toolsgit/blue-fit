@@ -10,8 +10,10 @@ export function Stepper({ label, value, step, onChange, decimals = true, suffix,
   /** Value the first tap jumps to when empty */
   empty?: number;
 }) {
-  const [text, setText] = useState(value == null ? "" : String(value));
-  useEffect(() => setText(value == null ? "" : String(value)), [value]);
+  // Shown to 0.01 (a weight typed in kg and shown in lb is 225.9738…)
+  const show = (v: number | null) => (v == null ? "" : String(Math.round(v * 100) / 100));
+  const [text, setText] = useState(show(value));
+  useEffect(() => setText(show(value)), [value]);
   const bump = (d: number) => onChange(value == null && empty != null ? empty : Math.max(min, Math.round(((value ?? 0) + d) * 100) / 100));
   // Swipe: starts once the finger moves 8 px more sideways than up/down; vertical moves still scroll the page
   const drag = useRef<{ x: number; y: number; base: number; on: boolean; last: number } | null>(null);
@@ -45,7 +47,7 @@ export function Stepper({ label, value, step, onChange, decimals = true, suffix,
         <input aria-label={label} aria-invalid={invalid || undefined} inputMode={decimals ? "decimal" : "numeric"} value={text} placeholder="—"
           onFocus={(e) => { if (drag.current?.on) e.currentTarget.blur(); else e.currentTarget.select(); }}
           onChange={(e) => setText(e.target.value.replace(/[^0-9.]/g, ""))}
-          onBlur={() => { const n = parseFloat(text); onChange(Number.isFinite(n) ? Math.max(min, decimals ? n : Math.round(n)) : null); }}
+          onBlur={() => { if (text === show(value)) return; const n = parseFloat(text); onChange(Number.isFinite(n) ? Math.max(min, decimals ? n : Math.round(n)) : null); }}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
         <button type="button" aria-label={`Increase ${label}`} onClick={() => bump(step)}><Icon name="plus" size={24} stroke={2.4} /></button>
       </div>

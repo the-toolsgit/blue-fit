@@ -104,7 +104,7 @@ export function ProgressScreen() {
         <Seg label="Range" value={range} onChange={setRange} options={(Object.keys(RANGE_LABEL) as Range[]).map((r) => ({ v: r, label: RANGE_LABEL[r] }))} />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginTop: 10 }}>
-        {[[String(workouts), "workouts"], [fmtNum(Math.round((workouts / Math.max(1, weeks.length)) * 10) / 10), "per week"], [fmtVolume(totalTon), "volume lb"]].map(([v, l]) => (
+        {[[String(workouts), "workouts"], [fmtNum(Math.round((workouts / Math.max(1, weeks.length)) * 10) / 10), "per week"], [fmtVolume(totalTon), `volume ${settings.units}`]].map(([v, l]) => (
           <div key={l} className="glass edge" style={{ padding: "12px 10px", borderRadius: 16, textAlign: "center" }}>
             <div className="mono neon" style={{ fontSize: 24, lineHeight: 1.1 }}>{v}</div><div className="eyebrow" style={{ fontSize: 9, marginTop: 4 }}>{l}</div>
           </div>
@@ -151,7 +151,7 @@ export function ProgressScreen() {
 
       <h2 className="section-title">Weekly volume</h2>
       <section className="glass" style={{ padding: 14 }}>
-        <BarChart key={"t" + range} points={weeks.map((w) => ({ label: weekLabel(w.weekStart), value: w.tonnage, sub: `${w.workouts} workouts` }))} unit="lb" highlightLast />
+        <BarChart key={"t" + range} points={weeks.map((w) => ({ label: weekLabel(w.weekStart), value: w.tonnage, sub: `${w.workouts} workouts` }))} unit={settings.units} highlightLast />
       </section>
 
       <h2 className="section-title" ref={exSection} style={{ scrollMarginTop: 16 }}>Exercise progress</h2>
@@ -183,7 +183,7 @@ export function ProgressScreen() {
             : (ud === "up" ? ups : downs).map((c) => {
               const e = exMap.get(c.exerciseId)!;
               const lb = c.unit === "lb";
-              const u = lb ? `lb${loadSuffix(e)}` : c.unit;
+              const u = lb ? `${settings.units}${loadSuffix(e)}` : c.unit;
               const val = (w: number, r?: number) => lb ? `${fmtNum(w)}×${r ?? "?"}` : fmtNum(w);
               // weighted: change of the estimated max in %; holds and reps: the difference
               const g = gain(c);

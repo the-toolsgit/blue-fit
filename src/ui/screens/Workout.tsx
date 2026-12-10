@@ -11,6 +11,7 @@ import { orderSlotsLike } from "../../core/routineEdit";
 import { useRestRunning, WorkoutRestPanel, WorkoutRestPill } from "../components/RestTimer";
 import { CURL } from "../../core/figure/poses";
 import { groupPlates, platesFor } from "../../core/plates";
+import { loadUnit, WEIGHT_RULES } from "../../core/units";
 import { progressionHint } from "../../core/progression";
 import { alignHint, effortGap, effortLine, failureSet, tooLight } from "../../core/effort";
 import { addSetToRecords, cloneRecords, computeRecords, entryVolume, PR_LABEL, prsForSet, type PrKind } from "../../core/records";
@@ -30,7 +31,7 @@ import { Confirm, Sheet } from "../components/Sheet";
 import { keepAwake, reducedMotion, vibrate } from "../device";
 import { fmtClock, fmtRest, fmtW, loadSuffix, repRange, setsLine } from "../format";
 import { go } from "../router";
-import { useStore } from "../store";
+import { useStore, useUnit } from "../store";
 import { DELOAD } from "../../core/deload";
 import { ExerciseSheet } from "./ExerciseScreen";
 
@@ -402,7 +403,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   // Deload: no progression push; a fixed reminder instead.
   const prev = useMemo(() => prevEntryFor(finished, ex.id, s.id), [finished, ex.id, s.id]);
   const hint0 = s.deload || !settings.progressionHints || ex.assisted ? ({ kind: "none" } as const)
-    : progressionHint(last?.entry.sets, repMin, repMax, ex.incrementLb, { time: ex.measure === "time", testing: !!e.toFailure && !!e.failWhy?.includes(TEST_WHY), fail: last ? failureSet(last.entry) : undefined, prev: prev ? { sets: prev.entry.sets, fail: failureSet(prev.entry) } : undefined });
+    : progressionHint(last?.entry.sets, repMin, repMax, ex.incrementLb, { unit: settings.units, time: ex.measure === "time", testing: !!e.toFailure && !!e.failWhy?.includes(TEST_WHY), fail: last ? failureSet(last.entry) : undefined, prev: prev ? { sets: prev.entry.sets, fail: failureSet(prev.entry) } : undefined });
   const allDone = e.sets.length > 0 && e.sets.every((x) => x.done);
   // Effort check: the failure set shows earlier sets at the same weight left too many reps (today, and last time)
   // A moot test for more weight (already heavier than last time) isn't a failure set today
@@ -417,7 +418,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   // A new, higher rep range (new routine): the same effort at today's reps (180×10 → 12 reps → 170), shown even
   // without other tips; a bad day (3+ reps short in the same range) as before
   const heavy = !last || !settings.progressionHints || s.deload || ex.assisted ? null
-    : (ex.measure === "time" ? null : newRangeWeight(last.entry, e.repMin, ex)) ?? (hint0.kind === "none" ? null : tooHeavy({ ...last.entry, repMin }, ex));
+    : (ex.measure === "time" ? null : newRangeWeight(last.entry, e.repMin, ex, false, settings.units)) ?? (hint0.kind === "none" ? null : tooHeavy({ ...last.entry, repMin }, ex, false, settings.units));
   const newRange = !!heavy && last?.entry.repMin != null && e.repMin != null && last.entry.repMin < e.repMin;
   // Today already proves it: a done set at that weight or heavier reached the plan's reps → no "go down"
   // (new rep range: doing the suggested weight for today's reps is enough)
@@ -519,7 +520,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
             </div>
           )}
           {lastLight && hint.kind === "none" && !allDone && !nowLight && !tipOff && (
-            <div className="effort-note"><Icon name="flame" size={18} /><span className="grow"><b>Last time:</b> {effortLine(lastGap!, last?.entry.repMax ?? repMax, ex.incrementLb).replace(/^F/, "f")}</span>
+            <div className="effort-note"><Icon name="flame" size={18} /><span className="grow"><b>Last time:</b> {effortLine(lastGap!, last?.entry.repMax ?? repMax, ex.incrementLb, settings.units).replace(/^F/, "f")}</span>
               <button type="button" className="tip-x" aria-label="Hide this tip" onClick={(ev) => { ev.stopPropagation(); hideTip(); }}><Icon name="close" size={16} /></button></div>
           )}
         </div>
@@ -560,7 +561,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
               {isSel && (
                 <div style={{ padding: "4px 10px 12px", display: "grid", gap: 10, animation: "pageIn .3s var(--ease) both" }} onClick={(ev) => ev.stopPropagation()}>
                   <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 8, alignItems: "end" }}>
-                    <Stepper invalid={missing?.id === x.id && ex.equipment !== "bodyweight" && !(x.weight != null && x.weight > 0)} label="Weight" suffix={ex.loadMode === "perSide" ? "lb/side" : ex.loadMode === "perHand" ? "lb/hand" : "lb"} value={x.weight} step={ex.incrementLb || 5} onChange={(v) => commit(editSet(s, e.id, x.id, { weight: v }))} />
+                    <Stepper invalid={missing?.id === x.id && ex.equipment !== "bodyweight" && !(x.weight != null && x.weight > 0)} label="Weight" suffix={loadUnit(ex, settings.units)} value={x.weight} step={ex.incrementLb || WEIGHT_RULES[settings.units].step} onChange={(v) => commit(editSet(s, e.id, x.id, { weight: v }))} />
                     <Stepper invalid={missing?.id === x.id && !(x.reps != null && x.reps > 0)} label={ex.measure === "time" ? "Seconds" : "Reps"} value={x.reps} step={ex.measure === "time" ? 5 : 1} decimals={false} empty={repMin} onChange={(v) => commit(editSet(s, e.id, x.id, { reps: v }))} />
                   </div>
                   {ex.measure === "time" && <HoldTimer onStop={(sec) => commit(updateSet(s, e.id, x.id, { reps: sec }))} />}
@@ -577,7 +578,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
           );
         })}
       </div>
-      {nowLight && <div className="effort-note" style={{ marginTop: 8 }}><Icon name="flame" size={18} /><span>{effortLine(gap!, repMax, ex.incrementLb)}</span></div>}
+      {nowLight && <div className="effort-note" style={{ marginTop: 8 }}><Icon name="flame" size={18} /><span>{effortLine(gap!, repMax, ex.incrementLb, settings.units)}</span></div>}
       <button className="btn btn-quiet btn-block hit" style={{ marginTop: 4, minHeight: 40, fontSize: 14 }} onClick={(ev) => { ev.stopPropagation(); commit(addSet(s, e.id)); onFocus(); }}>
         <Icon name="plus" size={18} /> Add set
       </button>
@@ -598,7 +599,8 @@ const plateSides = (ex: Exercise): "one" | "both" | null =>
 
 /** Plates to load, as small pills: "(45) × 3  (35) × 1". Standard gym plates, unlimited. */
 function Plates({ weight, single }: { weight: number; single?: boolean }) {
-  const r = platesFor(weight);
+  const u = useUnit();
+  const r = platesFor(weight, u);
   const label = single ? "Plates" : "Plates per side";
   const groups = groupPlates(r.plates);
   return (
@@ -606,7 +608,7 @@ function Plates({ weight, single }: { weight: number; single?: boolean }) {
       <div className="plates-chips"><span className="eyebrow" style={{ fontSize: 10 }}>{label}</span>
         {groups.map((g) => <span key={g.weight} className="plate-chip mono" aria-hidden="true"><span className="plate-dot">{fmtNum(g.weight)}</span>× {g.count}</span>)}
       </div>
-      {r.remainder > 0 && <span className="plates-warn" style={{ color: "var(--warn)", fontSize: 13 }}>+{fmtNum(r.remainder)} lb can't be loaded with standard plates</span>}
+      {r.remainder > 0 && <span className="plates-warn" style={{ color: "var(--warn)", fontSize: 13 }}>+{fmtNum(r.remainder)} {u} can't be loaded with standard plates</span>}
     </div>
   );
 }

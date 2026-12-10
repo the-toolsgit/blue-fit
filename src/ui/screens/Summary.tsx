@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { PR_LABEL } from "../../core/records";
 import { workoutNotes, type NoteTone } from "../../core/notes";
 import { liftedFor } from "../../core/lifted";
+import { fromUnit, toUnit } from "../../core/units";
 import { Lifted } from "../components/Lifted";
 import { skippedVolume, summarize } from "../../core/session";
 import { MUSCLE_GROUPS } from "../../core/types";
@@ -31,7 +32,7 @@ export function SummaryScreen({ id }: { id?: string }) {
   const anySkipped = groups.some((m) => sk(m.id) > 0);
   // Notes: what changed against past workouts and what to do; the volume as an object of about that weight
   const notes = workoutNotes(s, finished, exMap, routines.find((r) => r.id === s.routineId) ?? routines.find((r) => r.isCurrent), settings);
-  const lifted = liftedFor(sum.tonnage);
+  const lifted = liftedFor(fromUnit(sum.tonnage, settings.units));
 
   return (
     <div className="page">
@@ -48,7 +49,7 @@ export function SummaryScreen({ id }: { id?: string }) {
         {[
           { l: "minutes", v: sum.durationMin, f: (n: number) => String(Math.round(n)) },
           { l: "sets", v: sum.setsDone, f: (n: number) => String(Math.round(n)) },
-          { l: "volume lb", v: sum.tonnage, f: fmtVolume },
+          { l: `volume ${settings.units}`, v: sum.tonnage, f: fmtVolume },
         ].map((t) => (
           <div key={t.l} className="glass edge" style={{ padding: "14px 10px", textAlign: "center", borderRadius: 18 }}>
             <div className="mono neon" style={{ fontSize: 28, lineHeight: 1 }}><CountUp value={t.v} format={t.f} /></div>
@@ -64,7 +65,7 @@ export function SummaryScreen({ id }: { id?: string }) {
             <div className="eyebrow" style={{ fontSize: 10 }}>You lifted</div>
             <div style={{ font: "800 24px/1.05 var(--display)", textTransform: "uppercase", color: "var(--neon-ink)" }}>{lifted.label}</div>
             <div style={{ fontSize: 13, marginTop: 4, fontStyle: "italic" }}>{lifted.thing.quip}</div>
-            <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{fmtVolume(sum.tonnage)} lb · {lifted.count === 1 ? "about" : "each about"} {lifted.thing.lb.toLocaleString("en-US")} lb</div>
+            <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{fmtVolume(sum.tonnage)} {settings.units} · {lifted.count === 1 ? "about" : "each about"} {Math.round(toUnit(lifted.thing.lb, settings.units)).toLocaleString("en-US")} {settings.units}</div>
           </div>
         </section>
       )}

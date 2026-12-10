@@ -5,6 +5,7 @@ import { andList, effortGap, effortLine, failureSet } from "./effort";
 import { epley } from "./oneRm";
 import type { Exercise, LoggedSet, Routine, Session, SessionEntry, Settings } from "./types";
 import { fmtNum } from "./util";
+import { WEIGHT_RULES, type WeightUnit } from "./units";
 import { tonnage } from "./volume";
 
 export type NoteKind = "deload" | "below" | "drop" | "stuck" | "above" | "effort" | "suggest" | "skipped" | "volume";
@@ -21,18 +22,19 @@ const AIM_LEFT = 2;
 const ORDER: NoteKind[] = ["deload", "below", "drop", "stuck", "above", "effort", "suggest", "skipped", "volume"];
 const isWork = (x: LoggedSet) => x.done && (x.type === "working" || x.type === "failure") && x.weight != null && x.reps != null && x.reps > 0;
 const topWeight = (sets: LoggedSet[]) => Math.max(0, ...sets.filter(isWork).map((x) => x.weight!));
-const step = (ex: Exercise) => (ex.incrementLb > 0 ? ex.incrementLb : 5);
+const step = (ex: Exercise, u: WeightUnit = "lb") => (ex.incrementLb > 0 ? ex.incrementLb : WEIGHT_RULES[u].step);
 const pct = (n: number) => `${n > 0 ? "+" : ""}${Math.round(n * 100)}%`;
 
-/** Suggested weights are round: multiples of 10 from 40 up (Leo: easier to load and remember), else the exercise's step. */
-export const ROUND_FROM = 40;
-const unit = (w: number, ex: Exercise) => (w >= ROUND_FROM ? 10 : step(ex));
-export const roundDown = (w: number, ex: Exercise) => Math.floor(w / unit(w, ex)) * unit(w, ex);
-export const roundUp = (w: number, ex: Exercise) => Math.ceil(w / unit(w, ex)) * unit(w, ex);
+/** Suggested weights are round: multiples of 10 from 40 lb up, 5 from 20 kg (Leo: easier to load and remember), else
+ *  the exercise's step. `u`: the unit the weights are in (core/units.ts). */
+export const ROUND_FROM = WEIGHT_RULES.lb.roundFrom;
+const unit = (w: number, ex: Exercise, u: WeightUnit) => (w >= WEIGHT_RULES[u].roundFrom ? WEIGHT_RULES[u].roundTo : step(ex, u));
+export const roundDown = (w: number, ex: Exercise, u: WeightUnit = "lb") => Math.floor(w / unit(w, ex, u) + 1e-9) * unit(w, ex, u);
+export const roundUp = (w: number, ex: Exercise, u: WeightUnit = "lb") => Math.ceil(w / unit(w, ex, u) - 1e-9) * unit(w, ex, u);
 
 /** Weight that leaves AIM_LEFT reps at `reps`, from an est. 1RM, rounded down (round number). */
-export function weightFor(e1rm: number, reps: number, ex: Exercise): number {
-  return roundDown(e1rm / (1 + (reps + AIM_LEFT) / 30), ex);
+export function weightFor(e1rm: number, reps: number, ex: Exercise, u: WeightUnit = "lb"): number {
+  return roundDown(e1rm / (1 + (reps + AIM_LEFT) / 30), ex, u);
 }
 
 /** The last finished, non-deload workout before `s` that did this exercise. */
@@ -65,11 +67,11 @@ function shortSets(sets: LoggedSet[], repMin: number): { reps: string; where: st
 /** Reps under the bottom of the range before the app says to go lighter (*judgment*) */
 export const TOO_HEAVY_SHORT = 3;
 
-export function tooHeavy(e: SessionEntry, ex: Exercise, deload = false): { weight: number; from: number; reps: number } | null {
+export function tooHeavy(e: SessionEntry, ex: Exercise, deload = false, u: WeightUnit = "lb"): { weight: number; from: number; reps: number } | null {
   const f = failureSet(e, deload);
   const first = e.sets.find((x) => isWork(x) && x.type === "working" && x !== f);
   if (e.repMin == null || !first || first.reps! > e.repMin - TOO_HEAVY_SHORT) return null;
-  const w = weightFor(epley(first.weight!, first.reps!), e.repMin, ex);
+  const w = weightFor(epley(first.weight!, first.reps!), e.repMin, ex, u);
   return w > 0 && w < first.weight! ? { weight: w, from: first.weight!, reps: first.reps! } : null;
 }
 
@@ -78,12 +80,12 @@ export function tooHeavy(e: SessionEntry, ex: Exercise, deload = false): { weigh
  * time's first regular set is under today's bottom → start at the weight that gives the same effort for today's reps
  * (same estimated max, Epley, rounded down): 180×10 → 12–15 reps → 170. Any shortfall counts (not 3 reps like a bad day).
  */
-export function newRangeWeight(last: SessionEntry, repMin: number | undefined, ex: Exercise, deload = false): { weight: number; from: number; reps: number } | null {
+export function newRangeWeight(last: SessionEntry, repMin: number | undefined, ex: Exercise, deload = false, u: WeightUnit = "lb"): { weight: number; from: number; reps: number } | null {
   if (repMin == null || last.repMin == null || last.repMin >= repMin) return null;
   const f = failureSet(last, deload);
   const first = last.sets.find((x) => isWork(x) && x.type === "working" && x !== f);
   if (!first || !first.weight || first.reps! >= repMin) return null;
-  const w = roundDown(epley(first.weight, first.reps!) / (1 + repMin / 30), ex);
+  const w = roundDown(epley(first.weight, first.reps!) / (1 + repMin / 30), ex, u);
   return w > 0 && w < first.weight ? { weight: w, from: first.weight, reps: first.reps! } : null;
 }
 
@@ -93,6 +95,7 @@ export function workoutNotes(s: Session, history: Session[], exMap: Map<string, 
   const notes: WorkoutNote[] = [];
   const all = history.some((h) => h.id === s.id) ? history : [...history, s];
   const name = (id: string) => exMap.get(id)?.name ?? "Exercise";
+  const u: WeightUnit = settings?.units ?? "lb";
 
   // Stuck: the deload stall rule (est. 1RM and reps at the same weight, last 4 weeks vs before), for this workout's exercises
   const ids = new Set(s.entries.map((e) => e.exerciseId));
@@ -117,13 +120,13 @@ export function workoutNotes(s: Session, history: Session[], exMap: Map<string, 
       const now = topWeight(e.sets), before = lastTime ? topWeight(lastTime.sets) : 0;
       // (not when today's rep range starts higher and today is at least the weight for it: a lighter weight for more
       // reps is the plan, newRangeWeight)
-      const planned = lastTime ? newRangeWeight(lastTime, e.repMin, ex) : null;
+      const planned = lastTime ? newRangeWeight(lastTime, e.repMin, ex, false, u) : null;
       if (now > 0 && before > 0 && now < before && !(planned && now >= planned.weight))
         notes.push({ kind: "drop", tone: "warn", exerciseId: e.exerciseId, title: `${ex.name}: lighter`, text: `${fmtNum(now)}, last time ${fmtNum(before)}. Go back to ${fmtNum(before)} next time, unless it was on purpose.` });
 
       // Below the range: the first regular set fell short of the bottom → too heavy
       const first = regular[0];
-      const heavy = tooHeavy(e, ex, s.deload);
+      const heavy = tooHeavy(e, ex, s.deload, u);
       if (repMin != null && first && heavy) {
         const w = heavy.weight;
           notes.push({ kind: "below", tone: "warn", exerciseId: e.exerciseId, title: `${ex.name}: too heavy`, text: (({ reps, where }) => `You got ${reps} at ${fmtNum(first.weight!)} ${where}, but the plan says ${range}. Try ${fmtNum(w)} next time.`)(shortSets(regular.filter((x) => x.weight === first.weight), repMin)) });
@@ -133,7 +136,7 @@ export function workoutNotes(s: Session, history: Session[], exMap: Map<string, 
       if (repMax != null && repMin != null && regular.length && regular.every((x) => x.reps! > repMax)) {
         const best = Math.max(...regular.map((x) => epley(x.weight!, x.reps!)));
         const top = Math.max(...regular.map((x) => x.weight!));
-        const w = roundUp(Math.max(top + step(ex), weightFor(best, repMin, ex)), ex);
+        const w = roundUp(Math.max(top + step(ex, u), weightFor(best, repMin, ex, u)), ex, u);
         notes.push({ kind: "above", tone: "up", exerciseId: e.exerciseId, title: `${ex.name}: go heavier`, text: `You went past the plan's ${range} reps on every set. Try ${fmtNum(w)} next time.` });
       }
 
@@ -147,7 +150,7 @@ export function workoutNotes(s: Session, history: Session[], exMap: Map<string, 
     if (e.suggestFailure && !failureSet(e, s.deload)) notes.push({ kind: "suggest", tone: "info", exerciseId: e.exerciseId, title: `${ex.name}: last set to failure`, text: "The app would have taken the last set to failure." });
 
     const g = effortGap(e, s.deload);
-    if (g) notes.push({ kind: "effort", tone: "warn", exerciseId: e.exerciseId, title: `${ex.name}: too easy`, text: effortLine(g, e.repMax ?? e.repMin, ex.incrementLb) });
+    if (g) notes.push({ kind: "effort", tone: "warn", exerciseId: e.exerciseId, title: `${ex.name}: too easy`, text: effortLine(g, e.repMax ?? e.repMin, ex.incrementLb || undefined, u) });
   }
 
   const skipped = (s.skipped ?? []).filter((k) => k.sets > 0);

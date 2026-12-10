@@ -118,7 +118,7 @@ export function ExerciseInfo({ ex, whyOverride, tipsOverride, failWhy }: { ex: E
 }
 
 function ExerciseHistory({ ex }: { ex: Exercise }) {
-  const { finished } = useStore();
+  const { finished, settings: { units } } = useStore();
   const rows = finished.flatMap((s) => s.entries.filter((e) => e.exerciseId === ex.id && e.sets.some((x) => x.done)).map((e) => ({ s, e })));
   return (
     <div>
@@ -132,7 +132,7 @@ function ExerciseHistory({ ex }: { ex: Exercise }) {
               <span style={{ display: "block", fontSize: 13 }} className="muted">{fmtDate(s.date, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}</span>
               <span className="mono" style={{ fontSize: 15 }}>{setsLine(e.sets)}<span className="muted" style={{ fontSize: 12 }}>{loadSuffix(ex)}</span></span>
             </span>
-            <span className="mono muted" style={{ fontSize: 12 }}>{ex.measure === "time" ? `${e.sets.filter((x) => x.done && x.type !== "warmup").length} sets` : `${fmtVolume(entryVolume(e.sets) * loadFactor(ex))} lb`}</span>
+            <span className="mono muted" style={{ fontSize: 12 }}>{ex.measure === "time" ? `${e.sets.filter((x) => x.done && x.type !== "warmup").length} sets` : `${fmtVolume(entryVolume(e.sets) * loadFactor(ex))} ${units}`}</span>
           </button>
         ))}
       </div>

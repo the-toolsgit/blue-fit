@@ -16,7 +16,7 @@ Leo's personal training app (replaces Jefit). Mobile-first PWA on GitHub Pages: 
 - The **plan and exercise library are data** (`src/core/seed/*.json`), never hard-coded in components.
 - The **figure engine** is a pure function: spec + progress (0–1) → shapes (`core/figure/engine.ts`). SVG output is a thin layer (`core/figure/svg.ts`, `ui/components/Figure.tsx`).
 - Screens use only the **`StorageAdapter`** interface (`core/storage/StorageAdapter.ts`). IndexedDB lives only in `src/storage/idbAdapter.ts` (raw IndexedDB, no library). `dexieAdapter.ts` is kept only to test that data written by older versions still opens.
-- Weights are stored **exactly as typed**: plate lifts per side without the bar, dumbbells per hand, fixed bars and machines as shown. No bar-weight math.
+- Weights are stored **in lb, exactly as typed** (kg option: shown and typed in kg, saved as lb, `core/units.ts`): plate lifts per side without the bar, dumbbells per hand, fixed bars and machines as shown. No bar-weight math.
 - Volume counting: direct set = 1, indirect = 0.5. Warm-ups don't count toward weekly sets; a drop set counts ½ (Leo, Nov 24 2026). Drop sets count toward tonnage and PRs.
 
 ## Living spec (required)
