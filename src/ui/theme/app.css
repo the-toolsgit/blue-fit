@@ -32,7 +32,8 @@ ul { margin: 0; padding-left: 18px; }
 
 /* ---------- Layout ---------- */
 .app { min-height: 100%; }
-.page { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(64px + env(safe-area-inset-bottom) + 112px); animation: pageIn 0.42s var(--ease) both; }
+/* Every page is taller than the screen, so a short one (rest day) scrolls like the others: iPhone placed the tab bar higher on a page that didn't scroll (Dec 11 2026) */
+.page { min-height: calc(100lvh + 1px); max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(64px + env(safe-area-inset-bottom) + 112px); animation: pageIn 0.42s var(--ease) both; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: none; } }
 /* Switching tabs with a swipe: the new tab slides in from the side you swiped toward (no fade) */
 :root[data-swipe="next"] .page { animation-name: pageInNext; }

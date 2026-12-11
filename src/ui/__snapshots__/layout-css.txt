@@ -5,7 +5,7 @@ body { background: transparent; color: var(--ink); font: 15px/1.5 var(--body); o
 .bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 45% at 10% 0%, var(--bg-fx-1), transparent 70%), radial-gradient(55% 40% at 100% 100%, var(--bg-fx-2), transparent 70%), linear-gradient(var(--bg), var(--bg-2)); }
 .splash .bg-fx::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(to bottom, black, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%); }
 .app { min-height: 100%; }
-.page { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(64px + env(safe-area-inset-bottom) + 112px); animation: pageIn 0.42s var(--ease) both; }
+.page { min-height: calc(100lvh + 1px); max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(64px + env(safe-area-inset-bottom) + 112px); animation: pageIn 0.42s var(--ease) both; }
 :root[data-swipe="next"] .page { animation-name: pageInNext; }
 :root[data-swipe="prev"] .page { animation-name: pageInPrev; }
 :root[data-swipe="done"] .page { animation: none; }
