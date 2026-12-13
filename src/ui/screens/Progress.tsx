@@ -41,7 +41,7 @@ export function ProgressScreen() {
   // "This week" by default; the last choice is remembered on this phone
   const from = rangeStart(range, today, sd);
   const weeks = useMemo(() => weeklyTotals(finished, exMap, from, today, sd), [finished, exMap, from, today, sd]);
-  const rec = useMemo(() => recoveryStatus(finished, exMap, today, settings.profile), [finished, exMap, today, settings.profile]);
+  const rec = useMemo(() => recoveryStatus(finished, exMap, today, settings.profile, routine?.spotlight?.groups), [finished, exMap, today, settings.profile, routine]);
   const tmap = new Map(targets.map((t) => [t.group, t]));
   const workouts = inRange(finished, from).length;
   const totalTon = weeks.reduce((a, w) => a + w.tonnage, 0);

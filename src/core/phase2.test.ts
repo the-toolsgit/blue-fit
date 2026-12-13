@@ -142,6 +142,12 @@ describe("recovery", () => {
     expect(r.calves.status).toBe("fresh");
     expect(recoveryStatus(s, exMap, "2026-11-17").quads.status).toBe("fresh");
   });
+  it("a Spotlight muscle's 3 daily sets count as a hard day", () => {
+    const s = [sess("2026-11-15", "barbell-shrug", four().slice(0, 3))];
+    expect(recoveryStatus(s, exMap, "2026-11-16").traps.status).toBe("fresh");
+    expect(recoveryStatus(s, exMap, "2026-11-16", null, ["traps"]).traps).toMatchObject({ status: "recovering", sets: 3, daysAgo: 1 });
+    expect(recoveryStatus(s, exMap, "2026-11-17", null, ["traps"]).traps.status).toBe("fresh");
+  });
   it("age 40+, short sleep or a ★ key lift to failure keep it partly recovered one more day", () => {
     const s = [sess("2026-11-14", "barbell-shrug", four())];
     expect(recoveryStatus(s, exMap, "2026-11-15").traps.status).toBe("recovering");
