@@ -326,6 +326,7 @@ export function WorkoutScreen() {
         open={noteFor != null}
         title={noteFor === "workout" ? "Workout notes" : `Note · ${exMap.get(s.entries.find((x) => x.id === noteFor)?.exerciseId ?? "")?.name ?? ""}`}
         value={noteFor === "workout" ? s.notes ?? "" : s.entries.find((x) => x.id === noteFor)?.notes ?? ""}
+        placeholder={noteFor === "workout" ? undefined : "Seat height, grip… Shows every workout until you delete it."}
         onSave={(v) => {
           if (noteFor === "workout") commit({ ...s, notes: v || undefined });
           else if (noteFor) commit(setEntry(s, noteFor, { notes: v || undefined }));
@@ -355,7 +356,7 @@ export function WorkoutScreen() {
   );
 }
 
-export function NoteSheet({ open, title, value, onSave, onClose }: { open: boolean; title: string; value: string; onSave: (v: string) => void; onClose: () => void }) {
+export function NoteSheet({ open, title, value, placeholder = "How it felt…", onSave, onClose }: { open: boolean; title: string; value: string; placeholder?: string; onSave: (v: string) => void; onClose: () => void }) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value, open]);
   const close = () => { if (v !== value) onSave(v.trim()); onClose(); };
@@ -363,7 +364,7 @@ export function NoteSheet({ open, title, value, onSave, onClose }: { open: boole
     <Sheet open={open} onClose={close} label={title} floating>
       <div className="stack">
         <h3 className="title-md">{title}</h3>
-        <textarea className="input" autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder="Seat height, grip, how it felt…" />
+        <textarea className="input" autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />
         <button className="btn btn-primary btn-block" onClick={close}>Save</button>
       </div>
     </Sheet>
@@ -394,6 +395,8 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   const [sel, setSel] = useState<string | null>(null);
   // Spotlight week 1: every set stops 2–3 reps short (Dec 7 2026), on the Spotlight exercises
   const spotR = routines.find((r) => r.id === s.routineId);
+  // The note from the plan (Plan → exercise → Note), unless the exercise was swapped
+  const planNote = spotR?.days.flatMap((d) => d.slots).find((x) => x.id === e.slotId && x.exerciseId === e.exerciseId)?.notes;
   const easySpot = !!e.slotId && isSpotlightSlot({ id: e.slotId }) && !!spotR?.spotlight && spotlightWeek(spotR, s.date, finished) === 1 && !s.deload;
   // Missing weight/reps on a refused "done": which set, and a counter to restart the shake
   const [missing, setMissing] = useState<{ id: string; n: number; from: "check" | "done" } | null>(null);
@@ -479,7 +482,8 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
         </button>
       </div>
 
-      {e.notes && <div className="row" style={{ gap: 8, alignItems: "center", fontSize: 13, marginTop: 8, padding: "8px 10px", borderRadius: 10, background: "var(--surface-2)" }}><span style={{ display: "inline-flex", flex: "none" }}><Icon name="note" size={15} /></span><span>{e.notes}</span></div>}
+      {/* The plan's note, then the exercise's own (stays until removed) */}
+      {[planNote, e.notes].map((n, i) => n && (i === 0 || n !== planNote) && <div key={i} className="row" style={{ gap: 8, alignItems: "center", fontSize: 13, marginTop: 8, padding: "8px 10px", borderRadius: 10, background: "var(--surface-2)" }}><span style={{ display: "inline-flex", flex: "none" }}><Icon name="note" size={15} /></span><span>{n}</span></div>)}
 
       {(last || hint.kind !== "none" || s.deload || (lastLight && !allDone) || sugExtra || sugFail || easySpot) && (
         <div style={{ marginTop: 10, display: "grid", gap: 6 }}>

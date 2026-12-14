@@ -27,6 +27,11 @@ export function lastEntryFor(history: Session[], exerciseId: string, excludeSess
   return null;
 }
 
+/** An exercise's note stays until it's removed (Leo, Dec 14 2026): the note on the last workout that has the exercise
+ *  (deload weeks count too; no note there = removed). */
+export const stickyNote = (history: Session[], exerciseId: string): string | undefined =>
+  history.filter((s) => s.status === "finished").sort(byNewest).flatMap((s) => s.entries).find((e) => e.exerciseId === exerciseId)?.notes || undefined;
+
 const newSet = (weight: number | null, reps: number | null, type: LoggedSet["type"] = "working"): LoggedSet => ({ id: uid(), type, weight, reps, done: false, completedAt: null });
 
 /**
@@ -54,9 +59,11 @@ export function buildEntry(ex: Exercise, history: Session[], opts: { sets?: numb
     const dw = lastDrop?.weight != null && base != null && lastDrop.weight < base ? lastDrop.weight : dropWeight(base, ex.incrementLb);
     sets.push(newSet(dw, lastDrop?.reps ?? null, "drop"));
   }
+  const notes = stickyNote(history, ex.id);
   return {
     id: uid(),
     exerciseId: ex.id,
+    ...(notes ? { notes } : {}),
     slotId: opts.slot?.id,
     supersetGroup: opts.slot?.supersetGroup,
     restSec: opts.slot?.restSec ?? opts.restSec ?? ex.defaultRestSec,
@@ -211,7 +218,7 @@ export function swapEntry(s: Session, entryId: string, ex: Exercise, history: Se
     // exercise (its last workout), so it doesn't carry over
     const why = e.failWhy?.filter((w) => w !== TEST_WHY);
     const keep = e.toFailure && failureEligible(ex) && (!e.failWhy?.length || !!why?.length);
-    return { ...e, ...(time ? { repMin: 20, repMax: 60 } : {}), exerciseId: ex.id, swappedFromId: e.swappedFromId ?? e.exerciseId, sets: fresh.sets, toFailure: keep || undefined, failWhy: keep ? why : undefined };
+    return { ...e, ...(time ? { repMin: 20, repMax: 60 } : {}), exerciseId: ex.id, swappedFromId: e.swappedFromId ?? e.exerciseId, notes: fresh.notes, sets: fresh.sets, toFailure: keep || undefined, failWhy: keep ? why : undefined };
   });
 }
 
