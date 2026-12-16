@@ -92,19 +92,16 @@ export function restDayOf(ws: string, routine: Routine | undefined): string {
 }
 
 /**
- * Skipped days: past planned training days whose routine day wasn't done that week (by dayId, so a workout
- * moved to another day of the same week isn't "skipped"). Only from the first logged workout on, never today.
+ * Skipped days: past planned training days with no workout that date, also when that workout was made up on another
+ * day (Leo, Dec 16 2026: it's about the day missed, not the workout). From the first logged workout on, never today.
  */
-export function skippedDays(sessions: Session[], routine: Routine | undefined, today: string, startDay = 1): Set<string> {
+export function skippedDays(sessions: Session[], routine: Routine | undefined, today: string): Set<string> {
   const out = new Set<string>();
   const finished = sessions.filter((s) => s.status === "finished");
   if (!finished.length || !routine) return out;
   const first = finished.reduce((a, s) => (s.date < a ? s.date : a), finished[0].date);
   for (let d = first; d < today; d = addDays(d, 1)) {
-    const day = routine.days.find((x) => x.weekday === parseLocalDate(d).getDay() && x.slots.length);
-    if (!day) continue;
-    const ws = weekStart(d, startDay);
-    if (!finished.some((s) => s.dayId === day.id && weekStart(s.date, startDay) === ws) && !finished.some((s) => s.date === d)) out.add(d);
+    if (routine.days.some((x) => x.weekday === parseLocalDate(d).getDay() && x.slots.length) && !finished.some((s) => s.date === d)) out.add(d);
   }
   return out;
 }

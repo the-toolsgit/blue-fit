@@ -73,7 +73,7 @@ function Calendar({ onPickDay }: { onPickDay: (date: string, ids: string[]) => v
     const f = settings.streakFreezes;
     return streakMarks(weeklyStreak(finished, routine, today, settings.weekStartDay, f), routine, f);
   }, [finished, routine, today, settings.weekStartDay, settings.streakFreezes]);
-  const skipped = useMemo(() => skippedDays(finished, routine, today, settings.weekStartDay), [finished, routine, today, settings.weekStartDay]);
+  const skipped = useMemo(() => skippedDays(finished, routine, today), [finished, routine, today]);
   const [month, setMonth] = useKeptState("history-month", today.slice(0, 7) + "-01");
   // Tapping a skipped day shows a "Skipped" tooltip for 3 s
   const [tip, setTip] = useState<string | null>(null);
