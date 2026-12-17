@@ -441,7 +441,10 @@ html { touch-action: manipulation; } /* no double-tap zoom */
   35% { border-color: var(--neon); box-shadow: 0 0 0 2px var(--neon), 0 0 28px -2px var(--neon); }
 }
 .card-flash { animation: cardFlash .6s ease-out; }
-@media (prefers-reduced-motion: reduce) { .card-flash { animation-duration: .01s; } }
+/* Target button when every exercise is done: the icon pulses in the done green */
+@keyframes targetDone { 35% { color: var(--good); transform: scale(1.18); filter: drop-shadow(0 0 8px var(--good)); } }
+.target-done { animation: targetDone .6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .card-flash, .target-done { animation-duration: .01s; } }
 
 /* Workout: press and hold an exercise's name to drag the card */
 .entry-handle { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

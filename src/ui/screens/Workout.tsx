@@ -154,7 +154,16 @@ export function WorkoutScreen() {
   const spotWeek = spotRoutine?.spotlight ? spotlightWeek(spotRoutine, s.date, store.finished) : null;
 
   /** Target button: scroll to the current card, or flash its border when it's already in view. */
-  const goToCurrent = () => {
+  const goToCurrent = (ev: React.MouseEvent<HTMLButtonElement>) => {
+    // Every exercise done: nothing left to go to, the icon pulses green instead (Leo, Dec 17 2026)
+    if (!current && s.entries.length && s.entries.every((e) => e.sets.every((x) => x.done))) {
+      const b = ev.currentTarget;
+      b.classList.remove("target-done");
+      void b.offsetWidth; // restart the animation on repeat taps
+      b.classList.add("target-done");
+      b.addEventListener("animationend", () => b.classList.remove("target-done"), { once: true });
+      return;
+    }
     const el = current ? refs.current.get(current) : undefined;
     if (!el) return;
     const header = (document.querySelector(".page > header") as HTMLElement | null)?.getBoundingClientRect().bottom ?? 0;
