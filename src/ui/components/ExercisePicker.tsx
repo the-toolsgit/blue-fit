@@ -33,7 +33,8 @@ export function ExercisePicker({ open, title, onClose, onPick, onPickMany, exclu
   useEffect(() => { if (open) { setPicked([]); setQ(""); setGroups(main ? [main] : []); setEqs([]); setMore(false); setSame(!!main); } }, [open]);
   const isOn = (e: Exercise) => picked.some((x) => x.id === e.id);
   const tap = (e: Exercise) => {
-    if (onPickMany) return setPicked(isOn(e) ? picked.filter((x) => x.id !== e.id) : [...picked, e]);
+    // The iPhone keyboard covers the pinned Add N button: ticking a row closes the keyboard (Leo, Dec 22 2026)
+    if (onPickMany) { (document.activeElement as HTMLElement | null)?.blur?.(); return setPicked(isOn(e) ? picked.filter((x) => x.id !== e.id) : [...picked, e]); }
     ensureSaved(e); onPick?.(e); onClose();
   };
   const addPicked = () => { picked.forEach(ensureSaved); onPickMany?.(picked); onClose(); };
@@ -89,7 +90,7 @@ export function ExercisePicker({ open, title, onClose, onPick, onPickMany, exclu
       </div>
       <div style={{ position: "relative" }}>
         <span style={{ position: "absolute", left: 12, top: 11, color: "var(--muted)" }}><Icon name="search" size={20} /></span>
-        <input className="input" style={{ paddingLeft: 40 }} type="search" placeholder="Search name, alias or muscle" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search exercises" />
+        <input className="input" style={{ paddingLeft: 40 }} type="search" enterKeyHint="search" onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} placeholder="Search name, alias or muscle" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search exercises" />
       </div>
       <div className="row" style={{ gap: 6, marginTop: 8, flexWrap: "wrap" }}>
         <button className="filter-btn" aria-pressed={groups.length > 0} onClick={() => setTab("muscle")}>Muscle <Icon name="chevron" size={14} /></button>
