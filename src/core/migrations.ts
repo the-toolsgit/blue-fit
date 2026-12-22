@@ -965,6 +965,12 @@ export const MIGRATIONS: Migration[] = [
       return { ...d, exercises: d.exercises.map((e) => (ids.has(e.id) && !e.isCustom && !e.unsafeFailure ? { ...e, unsafeFailure: true } : e)) };
     },
   },
+  {
+    // Dec 22 2026 (Leo: machines aren't built with a pulley on a floor beam): the bent-over low-pulley raise draws its
+    // tower at the pulley, behind the body. Phone copies still on the old figure get the new one.
+    id: "2026-12-22-bent-over-pulley-tower",
+    run: (d) => replaceAppFigures(d, { "bent-over-low-pulley-side-lateral": { was: ["f4msj"], figure: withPlates(buildFigure("reverse-fly-bent", { equipmentProp: "cable" }), "cable") as Exercise["figure"] } }),
+  },
 ];
 
 /** Built-in exercise fields as [fingerprint of an earlier app value, new value] (seed/builtin-updates.json,
