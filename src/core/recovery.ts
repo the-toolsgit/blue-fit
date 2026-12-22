@@ -1,7 +1,8 @@
 // Recovery status per muscle group, for the muscle map. Display only. Counted in whole days (workout dates),
 // because people train at about the same time each day.
 // A "hard day" for a muscle = ≥ 4 fractional working/failure sets that day (indirect sets count ½).
-//   A Spotlight muscle's line is 3: its daily dose in weeks 1–3 (§5.28), so daily work never reads as fresh (Dec 13 2026).
+//   A Spotlight muscle's line is 3: its daily dose in weeks 1–3 (§5.28), so daily work never reads as fresh (Dec 13 2026);
+//   only while weeks 1–3 run (spotlightRecoveryGroups), otherwise the usual line.
 //   Full rest days per muscle come from the muscle database (2 for back, quads, hamstrings, glutes; 1 for the rest):
 //   recovering on the hard day and its rest days, then fresh. A slower-recovery reason: partly recovered one day more.
 //   Slower recovery (age 40+, sleep under 6 h, or a ★ key lift set to failure for that muscle that day):
@@ -26,7 +27,7 @@ export interface MuscleRecovery {
   status: Recovery;
   /** Sets on the hard day behind the status (0 when fresh with no hard day) */
   sets: number;
-  /** Days ago of that hard day (null = none in the last 3 days) */
+  /** Days ago of that hard day: the most recent one when fresh (null = none in the last 4 days) */
   daysAgo: number | null;
   /** Why it stays partly recovered one more day */
   slower: string[];
@@ -44,7 +45,7 @@ export function slowRecovery(p: ProfileDraft | null | undefined): string[] {
 }
 
 export function recoveryStatus(sessions: Session[], exMap: Map<string, Exercise>, today: string, profile?: ProfileDraft | null, spotlight: MuscleGroup[] = []): Record<MuscleGroup, MuscleRecovery> {
-  // sets[k][group], keyFail[k] = groups hit directly by a ★ key lift failure set, k = days ago (0–3)
+  // sets[k][group], keyFail[k] = groups hit directly by a ★ key lift failure set, k = days ago (0–4)
   const sets = Array.from({ length: WINDOW + 1 }, () => new Map<MuscleGroup, number>());
   const keyFail = Array.from({ length: WINDOW + 1 }, () => new Set<MuscleGroup>());
   for (const s of sessions) {
@@ -77,7 +78,8 @@ export function recoveryStatus(sessions: Session[], exMap: Map<string, Exercise>
       if (n < hard) continue;
       const slower = [...base, ...(keyFail[k].has(id) ? ["★ key lift to failure"] : [])];
       const status: Recovery = k <= R ? "recovering" : k === R + 1 && slower.length ? "partial" : "fresh";
-      if (rank[status] > rank[best.status]) best = { status, sets: n, daysAgo: k, slower: status === "partial" ? slower : [] };
+      // (fresh keeps the most recent hard day in the window, so the map never says "no hard day lately" after one)
+      if (rank[status] > rank[best.status] || (best.daysAgo == null && status === best.status)) best = { status, sets: n, daysAgo: k, slower: status === "partial" ? slower : [] };
     }
     return [id, best];
   })) as Record<MuscleGroup, MuscleRecovery>;

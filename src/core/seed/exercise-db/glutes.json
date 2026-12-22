@@ -52,7 +52,8 @@
   "tips": [],
   "avoid": [
    "Rounding your back.",
-   "Hips shooting up first."
+   "Hips shooting up first.",
+   "Leaning back at the top."
   ],
   "rangeOfMotion": "Bar on the floor → standing tall",
   "tempo": "Up 1 s · Down 3 s",
@@ -130,7 +131,8 @@
   "tips": [],
   "avoid": [
    "Rounding your back at the bottom.",
-   "Too high a platform."
+   "Too high a platform.",
+   "Leaning back at the top."
   ],
   "rangeOfMotion": "Bar on the floor → standing tall",
   "tempo": "Up 1 s · Down 3 s",
@@ -250,12 +252,13 @@
   "jobs": {
    "glutes": "glute max",
    "hamstrings": "hip hinge",
-   "back": "lower back"
+   "back": "lower back",
+   "adductors": "adduction"
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Wide-stance deadlift: more hips and inner thighs.",
+  "why": "Wide-stance deadlift: more quads, more upright back.",
   "setup": [
    "Feet wide, toes out, bar over mid-foot.",
    "Hands inside your knees, back flat."
@@ -267,7 +270,8 @@
   "tips": [],
   "avoid": [
    "Knees caving in.",
-   "Rounding your back."
+   "Rounding your back.",
+   "Leaning back at the top."
   ],
   "rangeOfMotion": "Bar on the floor → standing tall",
   "tempo": "Up 1 s · Down 3 s",
@@ -335,7 +339,8 @@
   "tips": [],
   "avoid": [
    "Rounding your back.",
-   "Hips shooting up first."
+   "Hips shooting up first.",
+   "Leaning back at the top."
   ],
   "rangeOfMotion": "Bar on the floor → standing tall",
   "tempo": "Up 1 s · Down 3 s",
@@ -513,7 +518,9 @@
    "Drive your hips up until your body is level, squeeze.",
    "Lower under control."
   ],
-  "tips": [],
+  "tips": [
+   "Chin tucked, ribs down."
+  ],
   "avoid": [
    "Arching your lower back at the top.",
    "Pushing through your toes."
@@ -572,14 +579,16 @@
   "heavyWhy": "multi-joint, big muscles, stable",
   "why": "Hip thrust on a fixed bar path.",
   "setup": [
-   "Bench behind you, bar over your hips with a pad.",
+   "Upper back on a bench, bar over your hips with a pad.",
    "Feet flat, shins upright at the top."
   ],
   "form": [
    "Drive your hips up until your body is level, squeeze.",
    "Lower under control."
   ],
-  "tips": [],
+  "tips": [
+   "Chin tucked, ribs down."
+  ],
   "avoid": [
    "Arching your lower back at the top.",
    "Feet too close or too far."
@@ -629,7 +638,9 @@
    "Drive your hip up until your body is level, squeeze.",
    "Lower until your hip nearly touches the floor."
   ],
-  "tips": [],
+  "tips": [
+   "Chin tucked, ribs down."
+  ],
   "avoid": [
    "Hips tilting to one side.",
    "Arching your lower back."
@@ -788,14 +799,15 @@
   ],
   "tips": [],
   "avoid": [
-   "Hips tilting to one side."
+   "Hips tilting to one side.",
+   "Arching your lower back at the top."
   ],
   "rangeOfMotion": "Hips on the floor → hips up",
   "tempo": "Up 1 s · Hold 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "lower",
-  "figureTemplate": "glute-bridge",
+  "figureTemplate": "glute-bridge-single",
   "source": {
    "db": "free-exercise-db",
    "id": "Single_Leg_Glute_Bridge"
@@ -833,7 +845,7 @@
    "back": "lower back"
   },
   "isHeavy": false,
-  "heavyWhy": "single-joint",
+  "heavyWhy": "bodyweight, light load",
   "why": "Glutes worked through the hips, no bar.",
   "setup": [
    "45° bench, pad just below your hip bones.",
@@ -841,7 +853,7 @@
    "Start with your body straight."
   ],
   "form": [
-   "Bend down at the hips.",
+   "Bend down at the hips as far as your lower back stays flat.",
    "Rise until your body is straight, glutes tight."
   ],
   "tips": [
@@ -852,7 +864,7 @@
    "Leaning back past straight.",
    "Swinging up fast."
   ],
-  "rangeOfMotion": "Body straight → bent down",
+  "rangeOfMotion": "Body straight → as low as your lower back stays flat",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -913,7 +925,7 @@
    "back": "lower back"
   },
   "isHeavy": false,
-  "heavyWhy": "single-joint",
+  "heavyWhy": "bodyweight only",
   "why": "Back extension when there is no back extension bench.",
   "setup": [
    "Lie face down on a flat bench, hips at the end.",
@@ -921,7 +933,7 @@
    "Start with your body straight."
   ],
   "form": [
-   "Bend down at the hips.",
+   "Bend down at the hips as far as your lower back stays flat.",
    "Rise until your body is straight."
   ],
   "tips": [],
@@ -929,7 +941,7 @@
    "Leaning back past straight.",
    "Swinging up fast."
   ],
-  "rangeOfMotion": "Body straight → bent down",
+  "rangeOfMotion": "Body straight → as low as your lower back stays flat",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -970,13 +982,13 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Legs swing up behind you: glutes, no weight on your back.",
+  "why": "Legs lift up behind you: glutes and lower back, no bar on your spine.",
   "setup": [
    "Lie face down on the top pad, hips at the edge.",
    "Feet under the roller, hands on the handles."
   ],
   "form": [
-   "Swing your legs up until they line up with your body.",
+   "Lift your legs until they line up with your body.",
    "Lower under control."
   ],
   "tips": [],
@@ -1020,7 +1032,7 @@
    "hamstrings": "hip hinge"
   },
   "isHeavy": false,
-  "heavyWhy": "single-joint",
+  "heavyWhy": "Leo's call: not ★",
   "why": "Hip hinge with a cable: easy on the back.",
   "setup": [
    "Low pulley, rope between your legs, face away.",
@@ -1033,7 +1045,8 @@
   "tips": [],
   "avoid": [
    "Pulling with your arms.",
-   "Leaning back at the top."
+   "Leaning back at the top.",
+   "Rounding your back."
   ],
   "rangeOfMotion": "Standing tall → hips back, rope behind you",
   "tempo": "Down 3 s · Up 1 s",
@@ -1344,10 +1357,10 @@
    "Lower until your hips nearly touch the floor."
   ],
   "tips": [
-   "The front foot only steadies you."
+   "Front foot helps a little; the working leg does most."
   ],
   "avoid": [
-   "Pushing with the front foot.",
+   "Pushing mainly with the front foot.",
    "Arching your lower back at the top."
   ],
   "rangeOfMotion": "Hips low → body level",

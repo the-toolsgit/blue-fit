@@ -2,6 +2,7 @@
 import { Component, type ReactNode } from "react";
 import { REST } from "../../core/figure/poses";
 import { IdbAdapter } from "../../storage/idbAdapter";
+import type { StorageAdapter } from "../../core/storage/StorageAdapter";
 import { downloadBackup } from "../backup";
 import { Figure } from "./Figure";
 import { Icon } from "./Icon";
@@ -15,9 +16,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey: st
   private backup = async () => {
     try {
       // Read straight from storage, so it works even if the app's state is what broke.
-      const db = new IdbAdapter();
+      const db: StorageAdapter = new IdbAdapter();
       await db.init(() => { throw new Error("No data to back up yet."); });
-      await downloadBackup(await db.exportAll());
+      await downloadBackup(await db.exportAll(), await db.getMeta<string[]>("migrations"));
+      await db.setMeta("lastBackupAt", new Date().toISOString()).catch(() => undefined); // the reminder counts it
       this.setState({ saved: "Backup downloaded." });
     } catch (e) {
       this.setState({ saved: "Couldn't create the backup: " + (e as Error).message });

@@ -88,16 +88,34 @@ describe("records and PRs", () => {
   const r = computeRecords(hist, "barbell-shrug");
   it("ignores warm-ups", () => expect(r.heaviest).toEqual({ weight: 110, reps: 8, date: "2026-11-05" }));
   it("best e1RM and session volume", () => {
-    expect(r.bestE1rm!.value).toBeCloseTo(140, 5);
+    // est. 1RM only from sets of 10 reps or fewer: 110×8, not 100×12
+    expect(r.bestE1rm!.value).toBeCloseTo(110 * (1 + 8 / 30), 5);
     expect(r.bestSessionVolume!.value).toBe(2200);
     expect(r.repsAtWeight.get(100)).toBe(12);
   });
   it("detects PR kinds", () => {
     expect(prsForSet(r, set(115, 5))).toEqual(["weight"]);
-    expect(prsForSet(r, set(100, 13))).toEqual(["e1rm", "reps"]);
+    expect(prsForSet(r, set(100, 13))).toEqual(["reps"]);
     expect(prsForSet(r, set(90, 5))).toEqual([]);
-    expect(prsForSet(r, set(100, 30))).toEqual(["e1rm", "reps"]);
+    expect(prsForSet(r, set(100, 30))).toEqual(["reps"]);
+    expect(prsForSet(r, set(125, 6))).toEqual(["weight", "e1rm"]);
+    // equal weight or equal reps is no PR
+    expect(prsForSet(r, set(110, 8))).toEqual([]);
+    expect(prsForSet(r, set(100, 12))).toEqual([]);
     expect(prsForSet(r, set(200, 1, "warmup"))).toEqual([]);
+  });
+  it("a single is its own 1RM (Epley only past 1 rep)", () => {
+    expect(epley(300, 1)).toBe(300);
+    expect(epley(225, 5)).toBeCloseTo(262.5, 5);
+  });
+  it("assisted: no est. 1RM and no heaviest-weight PR (more weight is more help)", () => {
+    const a = computeRecords(hist, "barbell-shrug", undefined, false, true);
+    expect(a.bestE1rm).toBeNull();
+    expect(prsForSet(a, set(150, 5))).toEqual([]);
+  });
+  it("the session being summarized is left out of its own baseline", () => {
+    const h = [...hist, sess("new", "2026-11-14", "barbell-shrug", [set(120, 8)])];
+    expect(prsForEntry(h, "new", "barbell-shrug", [set(120, 8)], "2026-11-14")).toContain("weight");
   });
   it("no PRs without history", () => expect(prsForEntry([], "x", "barbell-shrug", [set(500, 5)], "2026-11-14")).toEqual([]));
   it("entry PRs include volume", () => expect(prsForEntry(hist, "new", "barbell-shrug", [set(100, 12), set(100, 12)], "2026-11-14")).toContain("volume"));
@@ -396,7 +414,7 @@ describe("backup export / import", () => {
     for (const k of ["heightCm", "sex", "lengthUnit"]) expect(r.ok && k in r.backup.data.settings).toBe(false);
     const v1 = { ...old, schemaVersion: 1 };
     expect(parseBackup(JSON.stringify(v1)).ok).toBe(true);
-    expect(parseBackup(JSON.stringify({ ...old, schemaVersion: 3 }))).toMatchObject({ ok: false });
+    expect(parseBackup(JSON.stringify({ ...old, schemaVersion: 4 }))).toMatchObject({ ok: false });
   });
   it("refuses bad files with a clear message", () => {
     expect(parseBackup("nope")).toEqual({ ok: false, error: "This file isn't valid JSON." });

@@ -12,7 +12,7 @@ import { useRestRunning, WorkoutRestPanel, WorkoutRestPill } from "../components
 import { CURL } from "../../core/figure/poses";
 import { groupPlates, platesFor } from "../../core/plates";
 import { loadUnit, WEIGHT_RULES } from "../../core/units";
-import { progressionHint } from "../../core/progression";
+import { progressionHint, READY_MARGIN } from "../../core/progression";
 import { alignHint, effortGap, effortLine, failureSet, tooLight } from "../../core/effort";
 import { addSetToRecords, cloneRecords, computeRecords, entryVolume, PR_LABEL, prsForSet, type PrKind } from "../../core/records";
 import {
@@ -63,8 +63,8 @@ export function WorkoutScreen() {
   const store = useStore();
   const { active, exMap, finished, settings, saveSession, saveRoutine, setRestTimer, toast, routine } = store;
   // The exercise you're on survives switching tabs (and a reload): remembered per workout.
-  const [focus, setFocusState] = useState<string | null>(() => { try { return sessionStorage.getItem("bf-focus-" + active?.id); } catch { return null; } });
-  const setFocus = (id: string | null) => { setFocusState(id); try { if (active && id) sessionStorage.setItem("bf-focus-" + active.id, id); } catch { /* ignore */ } };
+  const [focus, setFocusState] = useState<string | null>(() => { try { return localStorage.getItem("bf-focus-" + active?.id); } catch { return null; } });
+  const setFocus = (id: string | null) => { setFocusState(id); try { if (active && id) localStorage.setItem("bf-focus-" + active.id, id); } catch { /* ignore */ } };
   const [detail, setDetail] = useState<string | null>(null);
   // The card swiped open to show its actions (one at a time), and the one-time hint that cards can be swiped
   const [swiped, setSwiped] = useState<string | null>(null);
@@ -131,6 +131,7 @@ export function WorkoutScreen() {
   useEffect(() => {
     if (!current) return;
     try { if (localStorage.getItem("bf-swipe-hint")) return; localStorage.setItem("bf-swipe-hint", "1"); } catch { return; }
+    if (reducedMotion()) return; // spec: no peek with reduced motion
     setPeekId(current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current != null]);
@@ -210,10 +211,10 @@ export function WorkoutScreen() {
     const running = cloneRecords(prev);
     const ne = next.entries.find((y) => y.id === e.id)!;
     for (const y of ne.sets) if (y.id !== x.id && y.done) addSetToRecords(running, y, s.date, time);
-    const kinds: PrKind[] = prsForSet(running, { ...x, done: true });
+    const kinds: PrKind[] = prev.heaviest ? prsForSet(running, { ...x, done: true }) : [];
     const before = entryVolume(e.sets, time), after = entryVolume(ne.sets, time);
     if (prev.bestSessionVolume && after > prev.bestSessionVolume.value && before <= prev.bestSessionVolume.value) kinds.push("volume");
-    if (kinds.length && !ex.assisted) toast({ kind: "pr", title: "New PR!", body: `${ex.name}: ${kinds.map((k) => PR_LABEL[k]).join(" · ")} (${fmtW(x.weight)}${loadSuffix(ex)} × ${x.reps})` });
+    if (kinds.length && !ex.assisted) toast({ kind: "pr", title: "New PR!", body: `${ex.name}: ${kinds.map((k) => PR_LABEL[k]).join(" · ")} (${x.weight == null ? "bodyweight" : fmtW(x.weight) + loadSuffix(ex)} × ${x.reps}${time ? " s" : ""})` });
     const r = afterSetDone(next, e.id);
     if (r.rest && settings.autoStartRest && e.restSec > 0) setRestTimer({ endsAt: Date.now() + e.restSec * 1000, durationSec: e.restSec, sessionId: s.id, entryId: e.id });
     if (r.nextEntryId !== e.id) { setFocus(r.nextEntryId); scrollTo(r.nextEntryId); }
@@ -225,6 +226,7 @@ export function WorkoutScreen() {
     if (!f.entries.length) { setFinishOpen(false); setConfirmDiscard(true); return; }
     commit(f);
     setRestTimer(null);
+    forgetWorkoutKeys(f.id);
     go(`summary/${f.id}`);
   };
 
@@ -290,7 +292,7 @@ export function WorkoutScreen() {
               <SwipeActions open={swiped === e.id} onOpen={() => setSwiped(e.id)} onClose={() => setSwiped((v) => (v === e.id ? null : v))}
                 label={ex.name} peek={peekId === e.id} actions={entryActions(e, i)}>
                 <EntryCard
-                  s={s} e={e} ex={ex} index={i} focused={current === e.id}
+                  s={s} e={e} ex={ex} index={i} focused={(focus && s.entries.some((y) => y.id === focus) ? focus : current) === e.id}
                   onFocus={() => setFocus(e.id)} onToggle={(x) => onToggle(e, x)} commit={commit}
                   onDetail={() => setDetail(e.id)} drag={drag}
                 />
@@ -326,7 +328,7 @@ export function WorkoutScreen() {
         onPick={picker?.mode === "swap" ? (ex) => commit(swapEntry(s, picker.entryId, ex, finished)) : undefined}
         onPickMany={picker?.mode === "swap" ? undefined : (exs) => {
           let n = s, first: string | null = null;
-          for (const ex of exs) { const ne = buildEntry(ex, finished, { restSec: ex.defaultRestSec || settings.restDefaultSec }); n = addEntry(n, ne); first ??= ne.id; }
+          for (const ex of exs) { const ne = buildEntry(ex, finished, { restSec: settings.restDefaultSec > 0 ? settings.restDefaultSec : ex.defaultRestSec || 120 }); n = addEntry(n, ne); first ??= ne.id; }
           commit(n); scrollTo(first);
         }}
       />
@@ -358,7 +360,7 @@ export function WorkoutScreen() {
         </div>
       </Sheet>
       <Confirm open={confirmDiscard} title="Discard this workout?" body="Everything logged in it is deleted. This can't be undone." confirm="Discard" danger
-        onClose={() => setConfirmDiscard(false)} onConfirm={() => { store.deleteSession(s.id); setRestTimer(null); go("today"); }} />
+        onClose={() => setConfirmDiscard(false)} onConfirm={() => { store.deleteSession(s.id); setRestTimer(null); forgetWorkoutKeys(s.id); go("today"); }} />
       <Confirm open={!!confirmRemove} title="Remove this exercise?" body="Its sets in this workout are removed." confirm="Remove" danger
         onClose={() => setConfirmRemove(null)} onConfirm={() => confirmRemove && commit(removeEntry(s, confirmRemove))} />
     </div>
@@ -373,7 +375,7 @@ export function NoteSheet({ open, title, value, placeholder = "How it felt…", 
     <Sheet open={open} onClose={close} label={title} floating>
       <div className="stack">
         <h3 className="title-md">{title}</h3>
-        <textarea className="input" autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />
+        <textarea aria-label={title} className="input" autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />
         <button className="btn btn-primary btn-block" onClick={close}>Save</button>
       </div>
     </Sheet>
@@ -400,8 +402,19 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   s: Session; e: SessionEntry; ex: Exercise; index: number; focused: boolean;
   onFocus: () => void; onToggle: (x: LoggedSet) => void; commit: (n: Session) => void; onDetail: () => void; drag?: DragProps;
 }) {
-  const { finished, exMap, settings, routines } = useStore();
+  const { finished, exMap, settings, routines, toast } = useStore();
   const [sel, setSel] = useState<string | null>(null);
+  // Remove this set sits right under Done: it removes at once with an Undo on the toast (put back in the same place)
+  const latest = useRef(s);
+  latest.current = s;
+  const removeWithUndo = (x: LoggedSet) => {
+    const at = e.sets.indexOf(x);
+    commit(removeSet(s, e.id, x.id));
+    toast({ kind: "info", title: "Set removed", action: { label: "Undo", run: () => {
+      const cur = latest.current;
+      commit({ ...cur, entries: cur.entries.map((y) => (y.id === e.id && !y.sets.some((z) => z.id === x.id) ? { ...y, sets: [...y.sets.slice(0, at), x, ...y.sets.slice(at)] } : y)) });
+    } } });
+  };
   // Spotlight week 1: every set stops 2–3 reps short (Dec 7 2026), on the Spotlight exercises
   const spotR = routines.find((r) => r.id === s.routineId);
   // The note from the plan (Plan → exercise → Note), unless the exercise was swapped
@@ -414,7 +427,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   const repMin = e.repMin ?? 8, repMax = e.repMax ?? repMin;
   // Deload: no progression push; a fixed reminder instead.
   const prev = useMemo(() => prevEntryFor(finished, ex.id, s.id), [finished, ex.id, s.id]);
-  const hint0 = s.deload || !settings.progressionHints || ex.assisted ? ({ kind: "none" } as const)
+  const hint0 = s.deload || !settings.progressionHints || ex.assisted || e.repMin == null ? ({ kind: "none" } as const)
     : progressionHint(last?.entry.sets, repMin, repMax, ex.incrementLb, { unit: settings.units, time: ex.measure === "time", testing: !!e.toFailure && !!e.failWhy?.includes(TEST_WHY), fail: last ? failureSet(last.entry) : undefined, prev: prev ? { sets: prev.entry.sets, fail: failureSet(prev.entry) } : undefined });
   const allDone = e.sets.length > 0 && e.sets.every((x) => x.done);
   // Effort check: the failure set shows earlier sets at the same weight left too many reps (today, and last time)
@@ -429,14 +442,17 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   // "Go down" when last time's first regular set fell short of today's rep range (same rule as the workout note)
   // A new, higher rep range (new routine): the same effort at today's reps (180×10 → 12 reps → 170), shown even
   // without other tips; a bad day (3+ reps short in the same range) as before
-  const heavy = !last || !settings.progressionHints || s.deload || ex.assisted ? null
-    : (ex.measure === "time" ? null : newRangeWeight(last.entry, e.repMin, ex, false, settings.units)) ?? (hint0.kind === "none" ? null : tooHeavy({ ...last.entry, repMin }, ex, false, settings.units));
+  const heavy = !last || !settings.progressionHints || s.deload || ex.assisted || ex.measure === "time" || e.repMin == null ? null
+    : newRangeWeight(last.entry, e.repMin, ex, false, settings.units) ?? (hint0.kind === "none" ? null : tooHeavy({ ...last.entry, repMin }, ex, false, settings.units));
   const newRange = !!heavy && last?.entry.repMin != null && e.repMin != null && last.entry.repMin < e.repMin;
   // Today already proves it: a done set at that weight or heavier reached the plan's reps → no "go down"
   // (new rep range: doing the suggested weight for today's reps is enough)
   const heavyNow = heavy && e.sets.some((x) => x.done && x.type === "working" && (x.weight ?? 0) >= (newRange ? heavy.weight : heavy.from) && (x.reps ?? 0) >= repMin);
   // Already doing it: a done set at the suggested weight or heavier hides "go up", Use tapped or not (Leo, Dec 4 2026)
   const upNow = hint1.kind === "addWeight" && e.sets.some((x) => x.done && x.type === "working" && (x.weight ?? 0) >= hint1.weight);
+  // "Go up" proved by last time's failure set (reps past the top), not by every set
+  const lastFail = last ? failureSet(last.entry) : undefined;
+  const failReps = hint1.kind === "addWeight" && lastFail?.reps != null && lastFail.reps - READY_MARGIN > repMax && (lastFail.weight ?? 0) === hint1.from ? lastFail.reps : null;
   const hint = hint1.kind === "addWeight" ? (upNow ? ({ kind: "none" } as const) : hint1)
     : heavy && !heavyNow ? ({ kind: "lowerWeight", weight: heavy.weight, reps: repMin, got: heavy.reps, from: heavy.from } as const)
     : ({ kind: "none" } as const);
@@ -449,12 +465,12 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
   const sugFail = tipsOn && !allDone && !s.deload && !e.toFailure ? e.suggestFailure : undefined;
   // The "last time" effort tip can be hidden for this exercise in this workout (remembered while the workout runs)
   const tipKey = `bf-tipx-${s.id}-${e.id}`;
-  const [tipOff, setTipOff] = useState(() => { try { return sessionStorage.getItem(tipKey) === "1"; } catch { return false; } });
-  const hideTip = () => { setTipOff(true); try { sessionStorage.setItem(tipKey, "1"); } catch { /* fine */ } };
+  const [tipOff, setTipOff] = useState(() => { try { return localStorage.getItem(tipKey) === "1"; } catch { return false; } });
+  const hideTip = () => { setTipOff(true); try { localStorage.setItem(tipKey, "1"); } catch { /* fine */ } };
   // Tapping Use on the blue hint applies it and hides it for the rest of this workout; next workout works it out again
   const useKey = `bf-hintused-${s.id}-${e.id}`;
-  const [hintUsed, setHintUsed] = useState(() => { try { return sessionStorage.getItem(useKey) === "1"; } catch { return false; } });
-  const markUsed = () => { setHintUsed(true); try { sessionStorage.setItem(useKey, "1"); } catch { /* fine */ } };
+  const [hintUsed, setHintUsed] = useState(() => { try { return localStorage.getItem(useKey) === "1"; } catch { return false; } });
+  const markUsed = () => { setHintUsed(true); try { localStorage.setItem(useKey, "1"); } catch { /* fine */ } };
   // The set you tapped is the open one (any set, Leo Nov 23 2026); otherwise the first set that isn't done
   const firstOpen = e.sets.find((x) => !x.done) ?? null;
   const picked = e.sets.find((x) => x.id === sel);
@@ -474,13 +490,13 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
         opacity: allDone && !focused ? 0.9 : 1 }}>
       <div className="row" data-swipe-cover style={{ alignItems: "flex-start", gap: 10, paddingRight: 14 }}>
         {/* Number, name and figure: one tap target that opens how to do it */}
-        <button className="row grow entry-handle" style={{ textAlign: "left", alignItems: "flex-start", gap: 10, minWidth: 0 }} onClick={(ev) => { ev.stopPropagation(); onDetail(); }} {...drag?.attributes} {...drag?.listeners} aria-label={`${ex.name}: how to do it`} aria-roledescription="Exercise. Press and hold to move it.">
+        <button className="row grow entry-handle" style={{ textAlign: "left", alignItems: "flex-start", gap: 10, minWidth: 0 }} onClick={(ev) => { ev.stopPropagation(); onDetail(); }} {...drag?.attributes} {...drag?.listeners} aria-label={`${ex.name}${allDone ? ", done" : ""}: ${e.sets.filter((x) => x.type !== "warmup" && x.type !== "drop").length} sets of ${repRange(e.repMin, e.repMax) || "—"}${ex.measure === "time" ? " seconds" : ""}, rest ${fmtRest(e.restSec)}${swappedFrom ? `, swapped from ${swappedFrom}` : ""}${e.extraSet ? ", one extra set" : ""}. How to do it`}>
           <span className="mono" style={{ width: 26, height: 26, flex: "none", display: "grid", placeItems: "center", borderRadius: 8, fontSize: 13, marginTop: 2,
             background: allDone ? "var(--good)" : focused ? "var(--neon)" : "var(--surface-2)", color: allDone || focused ? "var(--on-neon)" : "var(--muted)", boxShadow: allDone ? "0 0 12px var(--good)" : focused ? "0 0 12px var(--glow)" : "none", transition: "all .3s" }}>
             {allDone ? <Icon name="check" size={16} stroke={3} /> : index + 1}
           </span>
           <span className="grow" style={{ display: "block" }}>
-          <div style={{ font: "700 21px/1.1 var(--display)", letterSpacing: ".01em" }}>{ex.name} {ex.isHeavy && <span className="star">★</span>}</div>
+          <div style={{ font: "700 21px/1.1 var(--display)", letterSpacing: ".01em" }}>{ex.name} {ex.isHeavy && <span className="star" role="img" aria-label="key lift">★</span>}</div>
           <div className="muted" style={{ fontSize: 13, marginTop: 3 }}>
             {e.sets.filter((x) => x.type !== "warmup" && x.type !== "drop").length} × {repRange(e.repMin, e.repMax) || "—"}{ex.measure === "time" && e.repMin != null ? " s" : ""}{e.sets.some((x) => x.type === "drop") ? " + drop" : ""} · rest {fmtRest(e.restSec)}
             {swappedFrom && <> · <span style={{ color: "var(--neon-2)" }}>swapped from {swappedFrom}</span></>}
@@ -512,33 +528,36 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
                   ? newRange ? <>New rep range: last time {fmtNum(hint.from)} × {hint.got}. Start at <b className="mono">{fmtNum(hint.weight)}{loadSuffix(ex)}</b> × {hint.reps}.</>
                   : <>You got {hint.got} reps at {fmtNum(hint.from)} last time, the plan says {repRange(repMin, repMax)}. Go down to <b className="mono">{fmtNum(hint.weight)}{loadSuffix(ex)}</b> × {hint.reps}.</>
                   : ex.measure === "time" ? <>You held {repMax} s on every set last time. Add a little weight: <b className="mono">{fmtNum(hint.weight)}{loadSuffix(ex)}</b> × {hint.reps} s.</>
+                  : failReps != null ? <>Your failure set reached {failReps} reps last time. Go up to <b className="mono">{fmtNum(hint.weight)}{loadSuffix(ex)}</b> × {hint.reps}.</>
                   : <>You reached {repMax} reps on every set last time. Go up to <b className="mono">{fmtNum(hint.weight)}{loadSuffix(ex)}</b> × {hint.reps}.</>}
               </span>
               <button className="btn btn-ghost hit" style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }}
-                onClick={(ev) => { ev.stopPropagation(); commit(applyHint(s, e.id, hint.weight, hint.reps)); markUsed(); }}>Use</button>
+                aria-label={`Use ${fmtNum(hint.weight)} × ${hint.reps} for ${ex.name}`} onClick={(ev) => { ev.stopPropagation(); commit(applyHint(s, e.id, hint.weight, hint.reps)); markUsed(); }}>Use</button>
             </div>
           )}
           {sugExtra && (
             <div className="row" style={{ padding: "8px 10px", borderRadius: 12, background: "var(--glow-soft)", border: "1px solid color-mix(in srgb,var(--neon) 30%,transparent)" }}>
               <span style={{ color: "var(--neon-ink)" }}><Icon name="plus" size={18} /></span>
               <span className="grow" style={{ fontSize: 14 }}>{sugExtra.join(" · ")}. Add a set to catch up.</span>
-              <button className="btn btn-ghost hit" style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }} onClick={(ev) => { ev.stopPropagation(); commit(takeExtra(s, e.id)); }}>Add</button>
+              <button className="btn btn-ghost hit" style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }} aria-label={`Add a set to ${ex.name}`} onClick={(ev) => { ev.stopPropagation(); commit(takeExtra(s, e.id)); }}>Add</button>
             </div>
           )}
           {sugFail && (
             <div className="row" style={{ padding: "8px 10px", borderRadius: 12, background: "var(--glow-soft)", border: "1px solid color-mix(in srgb,var(--neon) 30%,transparent)" }}>
               <span style={{ color: "var(--warn)" }}><Icon name="flame" size={18} /></span>
               <span className="grow" style={{ fontSize: 14 }}>Take the last set to failure.</span>
-              <button className="btn btn-ghost hit" style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }} onClick={(ev) => { ev.stopPropagation(); commit(takeFailure(s, e.id)); }}>Use</button>
+              <button className="btn btn-ghost hit" style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }} aria-label={`Take the last set of ${ex.name} to failure`} onClick={(ev) => { ev.stopPropagation(); commit(takeFailure(s, e.id)); }}>Use</button>
             </div>
           )}
           {lastLight && hint.kind === "none" && !allDone && !nowLight && !tipOff && (
-            <div className="effort-note"><Icon name="flame" size={18} /><span className="grow"><b>Last time:</b> {effortLine(lastGap!, last?.entry.repMax ?? repMax, ex.incrementLb, settings.units).replace(/^F/, "f")}</span>
+            <div className="effort-note"><Icon name="flame" size={18} /><span className="grow"><b>Last time:</b> {effortLine(lastGap!, last?.entry.repMax ?? repMax, ex.incrementLb, settings.units, !!ex.assisted).replace(/^F/, "f")}</span>
               <button type="button" className="tip-x" aria-label="Hide this tip" onClick={(ev) => { ev.stopPropagation(); hideTip(); }}><Icon name="close" size={16} /></button></div>
           )}
         </div>
       )}
 
+      {/* VoiceOver: why the set can't be done yet (the button only shakes) */}
+      {missing && <span key={missing.n} className="sr-only" role="alert">{(() => { const x = e.sets.find((y) => y.id === missing.id); return x && !x.done ? needsValues(x, ex) : null; })()}</span>}
       <div style={{ marginTop: 18, display: "grid", gap: 6 }}>
         {e.sets.map((x) => {
           const isSel = selected?.id === x.id && focused;
@@ -546,17 +565,18 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
           return (
             <div key={x.id} className={x.id === failSetId && isSel && !x.done ? "fail-set" : undefined} style={{ borderRadius: 14, background: isSel ? "var(--surface-2)" : "transparent", border: `1px solid ${isSel ? "var(--line-strong)" : "transparent"}`, transition: "all .25s var(--ease)" }}>
               <div className="row" style={{ minHeight: 48, padding: "0 4px 0 6px" }}>
-                <button className="hit" aria-label={`Set type: ${t.long}. Tap to change`} title={t.long}
+                <button className="hit" aria-label={`Set ${e.sets.indexOf(x) + 1} type: ${t.long}. Tap to change`} title={t.long}
                   onClick={(ev) => { ev.stopPropagation(); commit(updateSet(s, e.id, x.id, { type: TYPES[(TYPES.indexOf(x.type) + 1) % TYPES.length] })); }}
                   style={{ width: 40, height: 36, borderRadius: 10, font: "700 15px var(--mono)", color: t.color, border: `1px solid color-mix(in srgb, ${t.color} 45%, transparent)` }}>
                   {t.short || workIdx(x)}
                 </button>
                 <button className="grow mono" style={{ textAlign: "left", fontSize: 18, padding: "8px 6px", color: x.done ? "var(--ink)" : "var(--muted)" }}
-                  onClick={(ev) => { ev.stopPropagation(); onFocus(); setSel(x.id); }} aria-label="Edit set">
+                  onClick={(ev) => { ev.stopPropagation(); onFocus(); setSel(x.id); }}
+                  aria-label={`Set ${e.sets.indexOf(x) + 1}: ${x.weight == null ? "no weight" : fmtW(x.weight) + " " + loadUnit(ex, settings.units)} × ${x.reps ?? "no"} ${ex.measure === "time" ? "seconds" : "reps"}${x.id === failSetId ? ", to failure" : ""}. Edit`}>
                   {fmtW(x.weight)}<span style={{ fontSize: 12 }}>{x.weight != null ? loadSuffix(ex) : ""}</span> <span style={{ opacity: 0.6 }}>×</span> {x.reps ?? "—"}{ex.measure === "time" && x.reps != null ? " s" : ""}
                   {x.id === failSetId && <span className="fail-tag" title="Last set: go to failure"><Icon name="flame" size={14} /> failure</span>}
                 </button>
-                <button key={missing?.id === x.id ? "m" + missing.n : "c"} className={"hit" + (missing?.id === x.id && missing.from === "check" && !x.done ? " shake" : "")} aria-label={x.done ? "Mark not done" : "Mark done"} aria-pressed={x.done}
+                <button key={missing?.id === x.id ? "m" + missing.n : "c"} className={"hit" + (missing?.id === x.id && missing.from === "check" && !x.done ? " shake" : "")} aria-label={`Set ${e.sets.indexOf(x) + 1}: ${x.done ? "mark not done" : "mark done"}`} aria-pressed={x.done}
                   onClick={(ev) => {
                     ev.stopPropagation();
                     // Can't be done without weight and reps: shake, open the set (if it's the next one) and mark what's missing
@@ -565,7 +585,7 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
                   }}
                   style={{ width: 48, height: 40, borderRadius: 12, display: "grid", placeItems: "center", transition: "all .25s var(--ease)",
                     background: x.done ? "var(--good)" : "transparent", color: x.done ? "var(--on-neon)" : "var(--muted)",
-                    border: `1.5px solid ${x.done ? "var(--good)" : "var(--line-strong)"}`, boxShadow: x.done ? "0 0 16px -2px var(--good)" : "none",
+                    border: `1.5px solid ${x.done ? "var(--good)" : "var(--line-strong)"}`, boxShadow: x.done && settings.glow !== false ? "0 0 16px -2px var(--good)" : "none",
                     transform: x.done ? "scale(1)" : "scale(.96)" }}>
                   <Icon name="check" size={22} stroke={2.6} />
                 </button>
@@ -574,8 +594,8 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
               {isSel && (
                 <div style={{ padding: "4px 10px 12px", display: "grid", gap: 10, animation: "pageIn .3s var(--ease) both" }} onClick={(ev) => ev.stopPropagation()}>
                   <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 8, alignItems: "end" }}>
-                    <Stepper invalid={missing?.id === x.id && ex.equipment !== "bodyweight" && !(x.weight != null && x.weight > 0)} label="Weight" suffix={loadUnit(ex, settings.units)} value={x.weight} step={ex.incrementLb || WEIGHT_RULES[settings.units].step} onChange={(v) => commit(editSet(s, e.id, x.id, { weight: v }))} />
-                    <Stepper invalid={missing?.id === x.id && !(x.reps != null && x.reps > 0)} label={ex.measure === "time" ? "Seconds" : "Reps"} value={x.reps} step={ex.measure === "time" ? 5 : 1} decimals={false} empty={repMin} onChange={(v) => commit(editSet(s, e.id, x.id, { reps: v }))} />
+                    <Stepper invalid={missing?.id === x.id && ex.equipment !== "bodyweight" && !(x.weight != null && x.weight > 0)} label="Weight" suffix={loadUnit(ex, settings.units)} max={settings.units === "kg" ? 2267 : 5000} value={x.weight} step={ex.incrementLb || WEIGHT_RULES[settings.units].step} onChange={(v) => commit(editSet(s, e.id, x.id, { weight: v }))} />
+                    <Stepper invalid={missing?.id === x.id && !(x.reps != null && x.reps > 0)} label={ex.measure === "time" ? "Seconds" : "Reps"} value={x.reps} step={ex.measure === "time" ? 5 : 1} decimals={false} max={1000} empty={repMin} onChange={(v) => commit(editSet(s, e.id, x.id, { reps: v }))} />
                   </div>
                   {ex.measure === "time" && <HoldTimer onStop={(sec) => commit(updateSet(s, e.id, x.id, { reps: sec }))} />}
                   {x.type === "drop" && <div className="fail-cue drop-cue"><Icon name="down" size={18} /><span><b>Drop set: lower the weight, no rest.</b> Go until you can't do another clean rep.</span></div>}
@@ -584,19 +604,24 @@ function EntryCard({ s, e, ex, index, focused, onFocus, onToggle, commit, onDeta
                   <button key={missing?.id === x.id ? missing.n : 0} className={"btn btn-primary btn-xl" + (missing?.id === x.id && missing.from === "done" ? " shake" : "")} style={{ minHeight: 56 }} onClick={() => { if (needsValues(x, ex)) return refuse(x, "done"); setSel(null); if (!x.done) onToggle(x); }}>
                     <Icon name="check" size={22} stroke={2.6} /> {x.done ? "Save" : <>Done{e.sets.indexOf(x) === e.sets.length - 1 ? "" : ` · set ${e.sets.indexOf(x) + 1}`}</>}
                   </button>
-                  <button className="btn btn-quiet hit" style={{ minHeight: 36, fontSize: 13 }} onClick={() => commit(removeSet(s, e.id, x.id))}><Icon name="trash" size={16} /> Remove this set</button>
+                  <button className="btn btn-quiet hit" style={{ minHeight: 36, fontSize: 13 }} onClick={() => removeWithUndo(x)}><Icon name="trash" size={16} /> Remove this set</button>
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      {nowLight && <div className="effort-note" style={{ marginTop: 8 }}><Icon name="flame" size={18} /><span>{effortLine(gap!, repMax, ex.incrementLb, settings.units)}</span></div>}
+      {nowLight && <div className="effort-note" style={{ marginTop: 8 }}><Icon name="flame" size={18} /><span>{effortLine(gap!, repMax, ex.incrementLb, settings.units, !!ex.assisted)}</span></div>}
       <button className="btn btn-quiet btn-block hit" style={{ marginTop: 4, minHeight: 40, fontSize: 14 }} onClick={(ev) => { ev.stopPropagation(); commit(addSet(s, e.id)); onFocus(); }}>
         <Icon name="plus" size={18} /> Add set
       </button>
     </article>
   );
+}
+
+/** Forget a workout's remembered flags (focus, hidden tip, used hint) once it is finished or discarded. */
+function forgetWorkoutKeys(id: string) {
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith("bf-") && k.includes(id)) localStorage.removeItem(k); } catch { /* storage blocked */ }
 }
 
 /** Why a set can't be marked done yet, or null when it can: reps always, weight unless it's a bodyweight exercise. */
@@ -617,8 +642,8 @@ function Plates({ weight, single }: { weight: number; single?: boolean }) {
   const label = single ? "Plates" : "Plates per side";
   const groups = groupPlates(r.plates);
   return (
-    <div className="plates" aria-label={`${label}: ${groups.map((g) => `${g.count} × ${fmtNum(g.weight)}`).join(", ")}`}>
-      <div className="plates-chips"><span className="eyebrow" style={{ fontSize: 10 }}>{label}</span>
+    <div className="plates">
+      <div className="plates-chips" role="img" aria-label={`${label}: ${groups.map((g) => `${g.count} × ${fmtNum(g.weight)}`).join(", ")}`}><span className="eyebrow" style={{ fontSize: 10 }} aria-hidden="true">{label}</span>
         {groups.map((g) => <span key={g.weight} className="plate-chip mono" aria-hidden="true"><span className="plate-dot">{fmtNum(g.weight)}</span>× {g.count}</span>)}
       </div>
       {r.remainder > 0 && <span className="plates-warn" style={{ color: "var(--warn)", fontSize: 13 }}>+{fmtNum(r.remainder)} {u} can't be loaded with standard plates</span>}

@@ -40,13 +40,19 @@ export function sidePose(p: P): Joints {
     J.an = add(J.kn, V(p.sh, 23));
     J.toe = p.nofoot ? J.an : add(J.an, V(p.sh + 90, 8));
   }
-  J.sh = add(add(J.hip, V(180 - p.t, 34)), [p.sb || 0, 0]);
+  // ub: the upper back rounds forward on the lower back (degrees, + = flexion, e.g. a crunch curling up while the
+  // lower back stays down); the trunk is then two halves, hip → mid-back → shoulder
+  const ub = p.ub || 0;
+  J.mid = add(J.hip, V(180 - p.t, 17));
+  J.sh = add(ub ? add(J.mid, V(180 - p.t - ub, 17)) : add(J.hip, V(180 - p.t, 34)), [p.sb || 0, 0]);
+  // chest: the front of the upper trunk (for hands crossed on the chest or a plate held there)
+  J.chest = add(add(J.mid, [(J.sh[0] - J.mid[0]) * 0.55, (J.sh[1] - J.mid[1]) * 0.55]), V(90 - p.t - ub, 3));
   // hn: head tilt on the neck (degrees, + = chin forward/down), for neck work where only the head moves
-  J.head = add(J.sh, V(180 - p.t - (p.hn || 0), 11));
+  J.head = add(J.sh, V(180 - p.t - ub - (p.hn || 0), 11));
   J.el = add(J.sh, V(p.ua, 20 * (p.al ?? 1)));
   J.ha = add(J.el, V(p.fa, 18 * (p.fl ?? 1)));
   if (p.pa != null) J.tip = add(J.ha, V(p.pa, p.pl ?? 9));
-  J.lines = [[J.hip, J.kn, J.an, J.toe], [J.hip, J.sh], [J.sh, J.el, J.ha]];
+  J.lines = [[J.hip, J.kn, J.an, J.toe], ub ? [J.hip, J.mid, J.sh] : [J.hip, J.sh], [J.sh, J.el, J.ha]];
   return J;
 }
 
@@ -58,11 +64,13 @@ export function frontPose(p: P): Joints {
   const hup = p.hn ? V(180 - tl - p.hn, 1) : up;
   J.head = add(shc, hup, 12);
   ([["R", 1], ["L", -1]] as const).forEach(([s, m]) => {
-    const hp = add(hc, perp, (p.hw ?? 6) * m), sp = add(add(shc, perp, 11 * m), [0, -(p.shr || 0)]);
+    // wb: a bend at the waist, the hips and legs stay level (e.g. a side bend)
+    const hp = add(hc, p.wb ? [1, 0] : perp, (p.hw ?? 6) * m), sp = add(add(shc, perp, 11 * m), [0, -(p.shr || 0)]);
     const arm = s === "L" && p.L ? Object.assign({ al: 1, fl: 1 }, p.L) : p;
+    // sl: shin length (a shin pointing away from the viewer looks short, e.g. kneeling or knees bent in a hang)
     // laL / saL / lfL: the left leg on its own (e.g. a side lunge); the right leg uses la / sa / lf
     const [la1, sa1, lf1] = s === "L" ? [p.laL ?? la, p.saL ?? sa, p.lfL ?? lf] : [la, sa, lf];
-    const kn = add(hp, V(la1 * m, 24 * lf1)), an = add(kn, V(sa1 * m, 23)), toe = add(an, [5 * m, 0]);
+    const kn = add(hp, V(la1 * m, 24 * lf1)), an = add(kn, V(sa1 * m, 23 * (p.sl ?? 1))), toe = add(an, [5 * m, 0]);
     const el = add(sp, V(arm.ua * m, 20 * (arm.al ?? 1))), ha = add(el, V(arm.fa * m, 18 * (arm.fl ?? 1)));
     Object.assign(J, { ["kn" + s]: kn, ["an" + s]: an, ["sh" + s]: sp, ["el" + s]: el, ["ha" + s]: ha, ["hip" + s]: hp });
     J.lines = (J.lines || []).concat([[hp, kn, an, toe], [sp, el, ha]]);
@@ -155,6 +163,14 @@ export function poseJoints(f: FigureSpec, k: number): { p: P; J: Joints } {
       // Move the leg's points in place: they are shared with J.lines[0]
       for (const [q, v] of [[J.kn, kn], [J.an, an], [J.toe, toe]] as [Pt, Pt][]) if (q !== J.an || v === an) { q[0] = v[0]; q[1] = v[1]; }
     }
+    // hand2: side view, the other (free) arm from the shoulder to a point or a joint (e.g. "kn": the hand on the knee,
+    // a bench point for a one-arm row), `kd` its elbow's direction
+    if (o.hand2 && f.v !== "f") {
+      const t: Pt = typeof o.hand2 === "string" ? J[o.hand2] : o.hand2;
+      const [el, ha] = reach2(J.sh, t, 20, 18, o.kd ?? 0);
+      J.lines.push([J.sh, el, ha]);
+      J.el2 = el; J.ha2 = ha;
+    }
     if (o.leg2 && f.v !== "f") {
       const [kn, an] = reach2(J.hip, o.leg2, 24, 23, o.kd ?? 90);
       J.lines.unshift([J.hip, kn, an, add(an, V(o.toe ?? 90, 8))]);
@@ -179,8 +195,14 @@ export function poseFrame(f: FigureSpec, k: number): FigureFrame {
     }
     if (o.db) {
       const h = J[o.db];
-      light.push({ kind: "line", x1: (h[0] - 4).toFixed(1), y1: h[1].toFixed(1), x2: (h[0] + 4).toFixed(1), y2: h[1].toFixed(1), width: 4 });
+      // turn: the handle across the forearm (side view, neutral grip: palms in); end: seen end-on (front view, palms in)
+      const e: Pt | undefined = o.turn ? J[o.db.replace("ha", "el")] : undefined;
+      const fl = e ? Math.hypot(h[0] - e[0], h[1] - e[1]) || 1 : 1;
+      const d: Pt = e ? [-(h[1] - e[1]) / fl * 4, (h[0] - e[0]) / fl * 4] : [o.end ? 1.2 : 4, 0];
+      light.push({ kind: "line", x1: (h[0] - d[0]).toFixed(1), y1: (h[1] - d[1]).toFixed(1), x2: (h[0] + d[0]).toFixed(1), y2: (h[1] + d[1]).toFixed(1), width: o.end ? 5 : 4 });
     }
+    // A kettlebell hanging from the hand: the bell under the handle
+    if (o.kb) { const h = J[o.kb]; light.push({ kind: "circle", cx: h[0], cy: h[1] + 4.5, r: 3.4 }); }
     // Front view: a trap (hex) bar in both hands: the front rail from handle to handle, the sleeves out to the sides
     // and a plate on each
     if (o.hex && J.haL && J.haR) {
@@ -222,7 +244,8 @@ export function poseFrame(f: FigureSpec, k: number): FigureFrame {
     // A weight hanging straight down from a joint: a solid bar (dumbbell held by one end), or with `plate`, a chain
     // and a plate (e.g. a neck harness)
     if (o.hang) {
-      const h = J[o.hang], y2 = h[1] + o.len;
+      // len: a length, or [at A, at B] for a rope that winds up (wrist roller)
+      const h = J[o.hang], y2 = h[1] + (Array.isArray(o.len) ? o.len[0] + (o.len[1] - o.len[0]) * k : o.len);
       if (o.plate) {
         light.push({ kind: "line", x1: h[0].toFixed(1), y1: h[1].toFixed(1), x2: h[0].toFixed(1), y2: y2.toFixed(1) });
         light.push({ kind: "line", x1: (h[0] - o.plate / 2).toFixed(1), y1: y2.toFixed(1), x2: (h[0] + o.plate / 2).toFixed(1), y2: y2.toFixed(1), width: 3 });

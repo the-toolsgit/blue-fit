@@ -10,7 +10,7 @@ export function newCustomExercise(name: string): Exercise {
   return {
     id: "custom-" + uid().slice(0, 8), name, aliases: [], muscles: [], secondaryMuscles: [], volume: [],
     equipment: "machine", loadMode: "total", isHeavy: false, bodyRegion: "upper",
-    why: "", setup: [], form: [], tips: [], avoid: [], rangeOfMotion: "", tempo: "1–2 s up, 2–3 s down",
+    why: "", setup: [], form: [], tips: [], avoid: [], rangeOfMotion: "", tempo: "Up 1–2 s · Down 2–3 s",
     defaultRestSec: 120, incrementLb: 5, figure: null, isCustom: true, archived: false,
   };
 }

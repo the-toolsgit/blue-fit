@@ -137,7 +137,7 @@
   "rangeOfMotion": "Shoulders down → shoulders up",
   "tempo": "Up 1 s · Hold 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "shrug-smith",
   "source": {
@@ -164,9 +164,10 @@
   },
   "isHeavy": true,
   "heavyWhy": "shrug: very heavy loads in a short range (Leo's call: ★)",
-  "why": "Smith bar behind you.",
+  "why": "Heavy shrug without balancing; bar behind pulls the shoulders slightly back.",
   "setup": [
-   "Bar behind your legs at mid-thigh, hands shoulder width."
+   "Bar behind your legs at mid-thigh, hands shoulder width.",
+   "Set the stops just above your knees."
   ],
   "form": [
    "Shrug straight up to your ears, hold.",
@@ -181,7 +182,7 @@
   "rangeOfMotion": "Shoulders down → shoulders up",
   "tempo": "Up 1 s · Hold 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "shrug-smith",
   "source": {
@@ -227,7 +228,7 @@
   "rangeOfMotion": "Shoulders down → shoulders up",
   "tempo": "Up 1 s · Hold 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "shrug-trap-bar",
   "figureAdjust": {
@@ -290,6 +291,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "shrug-db",
+  "figureAdjust": {
+   "grip": "neutral"
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "Dumbbell_Shrug"
@@ -315,7 +319,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "shrug: very heavy loads in a short range (Leo's call: ★)",
-  "why": "Shrug with tension at the bottom.",
+  "why": "Smooth, steady pull; easy to change weight.",
   "setup": [
    "Bar on a low pulley, stand close, arms straight."
   ],
@@ -466,7 +470,8 @@
    }
   ],
   "jobs": {
-   "traps": "shrug"
+   "traps": "shrug",
+   "sideDelts": "raise"
   },
   "isHeavy": true,
   "heavyWhy": "shrug: very heavy loads in a short range (Leo's call: ★)",
@@ -475,7 +480,7 @@
    "Heavy dumbbells at your sides. Straps if your grip fails first."
   ],
   "form": [
-   "Raise your arms out a little while shrugging up to your ears.",
+   "Raise your arms out to about 30–45° while shrugging up to your ears.",
    "Hold at the top."
   ],
   "tips": [
@@ -485,12 +490,15 @@
    "Turning it into a light side raise.",
    "Dropping the weight fast."
   ],
-  "rangeOfMotion": "Arms at your sides → small raise with a full shrug",
+  "rangeOfMotion": "Arms at your sides → about 45° with a full shrug",
   "tempo": "Up 1 s · Hold 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "shrug-db",
+  "figureTemplate": "shrug-db-lateral",
+  "figureAdjust": {
+   "grip": "neutral"
+  },
   "source": {
    "plan": "Leo's plan"
   }
@@ -572,7 +580,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "light squeeze, not a heavy shrug",
-  "why": "Kelso shrug with dumbbells on an incline bench.",
+  "why": "Middle traps, with dumbbells, chest on a bench.",
   "setup": [
    "Lie face down on an incline bench.",
    "Arms hanging straight, palms facing each other."
@@ -648,7 +656,7 @@
    "goals": [
     "growth"
    ],
-   "why": "Arm overhead in a Y works the lower traps hardest.",
+   "why": "Arm overhead in a Y trains the lower traps, which shrugs miss.",
    "source": {
     "url": "https://barbend.com/best-trap-exercises/"
    }

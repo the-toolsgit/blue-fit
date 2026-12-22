@@ -31,14 +31,15 @@ export function planVolume(routine: Routine, exercises: Map<string, Exercise>): 
   return MUSCLE_GROUPS.map((m) => ({ group: m.id, sets: sets[m.id], directDays: days[m.id]?.size ?? 0 }));
 }
 
-/** Fractional sets per group for logged sessions (done working/failure sets 1, drop sets ½). */
+/** Fractional sets per group for logged sessions (done working/failure sets 1, drop sets ½). A set counts once it is
+ *  recorded: done with reps (spec §5.2 "Recorded set = done with reps > 0"). */
 export function sessionsVolume(sessions: Session[], exercises: Map<string, Exercise>): GroupTotals {
   const t = zero();
   for (const s of sessions)
     for (const e of s.entries) {
       const ex = exercises.get(e.exerciseId);
       if (!ex) continue;
-      const n = e.sets.reduce((a, x) => a + (x.done ? volumeShare(x.type) : 0), 0);
+      const n = e.sets.reduce((a, x) => a + (x.done && (x.reps ?? 0) > 0 ? volumeShare(x.type) : 0), 0);
       for (const v of ex.volume) t[v.group] += n * v.weight;
     }
   return t;

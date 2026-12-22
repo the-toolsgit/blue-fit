@@ -34,6 +34,8 @@ export const STRETCH_MUSCLES = STRETCH_CHECKED;
 /** Most sets for one muscle in one workout (indirect count ½) before extra sets add little: growth levels off at
  *  ~11 fractional sets per session (Remmert 2025 meta-regression, preprint). From the muscle database rules. */
 export const MAX_SESSION_SETS = RULES.maxSetsPerWorkout.value;
+/** Weekly sets above which a muscle needs 2+ days (muscle database rules.twoDaysAbove) */
+export const TWO_DAYS_ABOVE = RULES.twoDaysAbove.value;
 /** Up to this many sets over MAX_SESSION_SETS is only a warning (yellow), not a red miss; it still doesn't pass
  *  (Leo, Nov 20 2026: "not a huge deal"). */
 export const SESSION_SETS_WARN = RULES.maxSetsPerWorkout.warnUpTo - RULES.maxSetsPerWorkout.value;
@@ -199,12 +201,13 @@ export function weekInsight(routine: Routine, exMap: Map<string, Exercise>, targ
   // With the same weekly sets, once or twice a week grow a muscle about the same (Schoenfeld 2019; Pelland 2024); a
   // second day matters when the week's sets would be too many for one workout. So only muscles over MAX_SESSION_SETS a
   // week need 2+ days.
-  const needsTwo = (g: MuscleGroup) => (week.get(g) ?? 0) > MAX_SESSION_SETS;
+  // (the line is the muscle database's own rule, rules.twoDaysAbove: 11, the per-workout limit)
+  const needsTwo = (g: MuscleGroup) => (week.get(g) ?? 0) > TWO_DAYS_ABOVE;
   const frequency = check("frequency", "Twice a week", main.filter((g) => needsTwo(g) && daysFor(g).length < 2).map((g) => `${L(g)}: ${fmtNum(week.get(g) ?? 0)} sets in one day`),
     "Muscles with many sets train on at least 2 days a week");
 
   const over = main.flatMap((g) => days.filter((d) => daySets(d, g) > MAX_SESSION_SETS).map((d) => ({ g, d, n: daySets(d, g) })));
-  const dose0 = check("dose", "No overtraining", uniq(over.map((o) => `${L(o.g)}: ${fmtNum(o.n)} sets on ${o.d.title}`)),
+  const dose0 = check("dose", "Sets per workout", uniq(over.map((o) => `${L(o.g)}: ${fmtNum(o.n)} sets on ${o.d.title}`)),
     `${MAX_SESSION_SETS} or fewer sets per muscle per workout`);
   const dose: Check = over.length && over.every((o) => o.n <= MAX_SESSION_SETS + SESSION_SETS_WARN) ? { ...dose0, warn: true } : dose0;
 
@@ -294,7 +297,7 @@ export function weekInsight(routine: Routine, exMap: Map<string, Exercise>, targ
     { id: "failure", label: "Failure", max: W.failure, points: !failure || !failure.applies ? W.failure : W.failure * share(failEligible.filter((g) => failure.muscles.has(g)).length, failEligible.length),
       note: !failure || !failure.applies ? "Not used for your goal" : `${failEligible.filter((g) => failure.muscles.has(g)).length} of ${failEligible.length} muscles get a failure set` },
     { id: "twice", label: "Twice a week", max: W.twice, points: W.twice * share(twoNeeded.filter((g) => daysFor(g).length >= 2).length, twoNeeded.length), note: twoNeeded.length ? `${twoNeeded.filter((g) => daysFor(g).length >= 2).length} of ${twoNeeded.length} big muscles on 2+ days` : "No muscle needs it" },
-    { id: "dose", label: "No overtraining", max: 0, points: -DOSE_PENALTY * over.length, note: over.length ? `${over.length} over ${MAX_SESSION_SETS} in one workout` : `None over ${MAX_SESSION_SETS}` },
+    { id: "dose", label: "Sets per workout", max: 0, points: -DOSE_PENALTY * over.length, note: over.length ? `${over.length} over ${MAX_SESSION_SETS} in one workout` : `None over ${MAX_SESSION_SETS}` },
   ];
   // An empty plan earns nothing beyond the base
   const earned = main.length ? parts.reduce((a, p) => a + p.points, 0) : 0;

@@ -40,14 +40,24 @@ export function spotlightWeek(routine: Pick<Routine, "id" | "spotlight"> | null 
   if (d < 0) return null;
   const idx = Math.floor(d / 7);
   // Each deload of this plan up to this day pauses the block one week: deload workouts within 7 days of the first are
-  // one deload (a deload week that crosses a block week counts once)
+  // one deload (a deload week that crosses a block week counts once). Only while the block runs: a deload after
+  // week 6 doesn't bring the finished block back.
   const dates = sessions.filter((x) => x.deload && x.routineId === routine!.id && x.date >= sp.start && x.date <= date).map((x) => x.date).sort();
   let episodes = 0, first: string | null = null;
-  for (const x of dates) if (first == null || daysBetween(first, x) >= 7) { episodes++; first = x; }
+  for (const x of dates) if (first == null || daysBetween(first, x) >= 7) {
+    first = x;
+    if (Math.floor(daysBetween(sp.start, x) / 7) + 1 - episodes <= SPOTLIGHT_WEEKS) episodes++;
+  }
   return idx + 1 - episodes;
 }
 /** True while the block runs (weeks 1–6) */
 export const spotlightActive = (week: number | null): week is number => week != null && week >= 1 && week <= SPOTLIGHT_WEEKS;
+/** Muscles that get the Spotlight recovery line (recovery.ts): the plan's Spotlight muscles, only in weeks 1–3, when
+ *  their daily dose is 3 sets; before and after that, the usual line */
+export function spotlightRecoveryGroups(routine: Pick<Routine, "id" | "spotlight"> | null | undefined, date: string, sessions: Pick<Session, "date" | "routineId" | "deload">[] = []): MuscleGroup[] {
+  const w = spotlightWeek(routine, date, sessions);
+  return spotlightActive(w) && w <= 3 ? routine!.spotlight!.groups : [];
+}
 
 /** Sets a slot has on a day: a Spotlight exercise stores its weeks 4–6 count (4, so the time is planned for it) and has
  *  3 in weeks 1–3 (Leo, Dec 7 2026). Everything else: as stored. */
@@ -189,7 +199,8 @@ export function buildSpotlight(input: SpotlightInput, deps: SpotlightDeps, limit
   // Half sets the Spotlight exercises already give other muscles (hammer curls → forearms): the rest of the build needs that much less
   const exById = new Map(input.exercises.map((e) => [e.id, e]));
   const given = new Map<MuscleGroup, number>();
-  for (const s of [...spotDays.values()].flat()) for (const v of exById.get(s.exerciseId)?.volume ?? []) if (!spot.includes(v.group)) given.set(v.group, (given.get(v.group) ?? 0) + v.weight * SPOTLIGHT_SETS.late);
+  for (const s of [...spotDays.values()].flat()) for (const v of exById.get(s.exerciseId)?.volume ?? []) if (!spot.includes(v.group)) given.set(v.group, (given.get(v.group) ?? 0) + v.weight * SPOTLIGHT_SETS.early);
+  // (weeks 1–3 count, 3 sets: the rest of the body must reach its minimum in every week of the block)
   // The rest of the body never repeats a Spotlight exercise, and never adds direct work for a Spotlight muscle (no
   // second hammer curl on an Arms day: same movement twice)
   const spotIds = new Set([...spotDays.values()].flat().map((x) => x.exerciseId));

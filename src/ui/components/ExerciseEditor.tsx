@@ -12,7 +12,7 @@ import { Confirm, Sheet } from "./Sheet";
 type Draft = Exercise & { _setup: string; _form: string; _tips: string; _avoid: string; _aliases: string };
 const toDraft = (e: Exercise): Draft => ({ ...e, _setup: listToLines(e.setup), _form: listToLines(e.form), _tips: listToLines(e.tips), _avoid: listToLines(e.avoid), _aliases: e.aliases.join(", ") });
 
-export function ExerciseEditor({ open, exercise, onClose, onSaved }: { open: boolean; exercise?: Exercise | null; onClose: () => void; onSaved?: (e: Exercise) => void }) {
+export function ExerciseEditor({ open, exercise, onClose, onSaved, onDeleted }: { open: boolean; exercise?: Exercise | null; onClose: () => void; onSaved?: (e: Exercise) => void; onDeleted?: () => void }) {
   const { phoneExercises: exercises, sessions, routines, saveExercise, deleteExercise, toast } = useStore();
   const [d, setD] = useState<Draft>(() => toDraft(exercise ?? newCustomExercise("")));
   const [confirmDel, setConfirmDel] = useState(false);
@@ -55,7 +55,7 @@ export function ExerciseEditor({ open, exercise, onClose, onSaved }: { open: boo
       <div className="spread" style={{ marginBottom: 10 }}>
         <button className="btn btn-quiet" onClick={onClose} style={{ paddingLeft: 0 }}>Cancel</button>
         <h3 className="title-md" style={{ textTransform: "uppercase" }}>{isNew ? "New exercise" : "Edit exercise"}</h3>
-        <button className="btn btn-primary" style={{ minHeight: 40 }} onClick={save}>Save</button>
+        <button className="btn btn-primary" onClick={save}>Save</button>
       </div>
       <div className="stack" style={{ gap: 14 }}>
         <div className="fig-stage" style={{ minHeight: 120 }}>{d.figure ? <Figure key={JSON.stringify(d.figure).length} spec={d.figure} size={120} /> : <span className="muted" style={{ fontSize: 13 }}>No figure</span>}</div>
@@ -76,7 +76,7 @@ export function ExerciseEditor({ open, exercise, onClose, onSaved }: { open: boo
         </div>
 
         <div className="field"><span className="label">Tap once for main muscle - tap twice for indirectly worked muscles</span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 6px" }}>
             {MUSCLE_GROUPS.map((m) => {
               const w = weightOf(m.id);
               return (
@@ -95,7 +95,7 @@ export function ExerciseEditor({ open, exercise, onClose, onSaved }: { open: boo
             <select id="eeeq" className="input" value={d.equipment} onChange={(e) => { const eq = e.target.value as Equipment; setD((x) => ({ ...x, equipment: eq, loadMode: defaultLoadMode(eq) })); }}>
               {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((k) => <option key={k} value={k}>{SHORT_EQ[k] ?? EQUIPMENT_LABEL[k]}</option>)}
             </select></div>
-          <Stepper label="Rest" suffix={fmtRest(d.defaultRestSec)} value={d.defaultRestSec} step={15} decimals={false} onChange={(v) => set("defaultRestSec", v ?? 120)} />
+          <Stepper label="Rest" suffix={fmtRest(d.defaultRestSec)} value={d.defaultRestSec} step={15} decimals={false} max={1800} onChange={(v) => set("defaultRestSec", v ?? 120)} />
           <div className="field ee-key"><span className="label">Key lift ★</span><div className="ee-key-box"><Switch label="Key lift" checked={d.isHeavy} onChange={(v) => set("isHeavy", v)} /></div></div>
         </div>
         <div className="field"><span className="label">Log weight</span>
@@ -120,7 +120,7 @@ export function ExerciseEditor({ open, exercise, onClose, onSaved }: { open: boo
         title={inUse ? "Hide this exercise?" : "Delete this exercise?"}
         body={inUse ? "It's in your history or a plan, so it stays there but no longer shows in the exercise picker." : "It's not used anywhere. This can't be undone."}
         onClose={() => setConfirmDel(false)}
-        onConfirm={() => { if (inUse) saveExercise({ ...exercise!, archived: true }); else deleteExercise(d.id); onClose(); }} />
+        onConfirm={() => { if (inUse) saveExercise({ ...exercise!, archived: true }); else { deleteExercise(d.id); onDeleted?.(); } onClose(); }} />
     </Sheet>
   );
 }

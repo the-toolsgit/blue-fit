@@ -62,7 +62,8 @@ export function RestTimerDock() {
   const frac = restTimer ? Math.max(0, left) / restTimer.durationSec : 0;
   const showResume = active && name !== "workout";
   // On the workout screen the timer lives in the header (WorkoutRestPill / WorkoutRestPanel); this keeps the chime.
-  if (name === "workout") return null;
+  // The plan editor has its own bottom bar (Save): the two would sit on top of each other there
+  if (name === "workout" || name === "plan-edit") return null;
   if (!restTimer && !showResume) return null;
 
   return (
@@ -71,7 +72,7 @@ export function RestTimerDock() {
         {restTimer && (
           <div className="glass edge row" style={{ padding: "8px 8px 8px 10px", borderRadius: 20, boxShadow: over ? "0 0 0 1px var(--good), 0 0 40px -6px var(--good)" : "0 12px 40px -14px var(--glow)" }}>
             {/* Rest over: the tap takes you back to the workout (Leo, Nov 23 2026), not the big timer */}
-            <button className="row grow" onClick={() => { if (over) { setRestTimer(null); if (active) go("workout"); } else setBig(true); }} aria-label={over ? "Back to workout" : "Open rest timer"}>
+            <button className="row grow" onClick={() => { if (over) { setRestTimer(null); if (active) go("workout"); } else setBig(true); }} aria-label={over ? "Rest over. Back to workout" : `Rest ${fmtClock(left)} left. Open rest timer`}>
               <div style={{ position: "relative", width: 46, height: 46 }}>
                 <Ring frac={over ? 1 : frac} size={46} stroke={4} done={over} />
                 <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: over ? "var(--good)" : "var(--neon-ink)" }}><Icon name="timer" size={18} /></span>
@@ -98,7 +99,7 @@ export function RestTimerDock() {
         )}
       </div>
       {big && restTimer && (
-        <div className="sheet-backdrop" style={{ display: "grid", placeItems: "center", background: "rgba(2,5,12,.82)" }} onClick={() => setBig(false)}>
+        <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Rest timer" style={{ display: "grid", placeItems: "center", background: "rgba(2,5,12,.82)" }} onClick={() => setBig(false)}>
           <div className="stack" style={{ justifyItems: "center", gap: 18 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ position: "relative", width: 260, height: 260 }}>
               <Ring frac={over ? 1 : frac} size={260} stroke={10} done={over} />
@@ -155,7 +156,7 @@ export function useRestRunning() {
 export function WorkoutRestPill({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { left, frac } = useRest();
   return (
-    <button onClick={onToggle} aria-expanded={open} aria-label="Rest timer"
+    <button onClick={onToggle} aria-expanded={open} aria-label={`Rest timer, ${fmtClock(left)} left`}
       style={{ position: "relative", width: 48, height: 48, padding: 0, border: 0, background: "none", color: "var(--ink)", cursor: "pointer", flex: "none" }}>
       <Ring frac={frac} size={48} stroke={3} />
       <span className="mono" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 13, letterSpacing: 0 }}>{fmtClock(left)}</span>

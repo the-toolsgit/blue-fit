@@ -115,7 +115,9 @@
    "Lower the bar to your lower chest.",
    "Press up until your arms are straight."
   ],
-  "tips": [],
+  "tips": [
+   "Use a spotter; failing traps the bar on your chest."
+  ],
   "avoid": [
    "Elbows flaring out."
   ],
@@ -284,7 +286,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Bench press with palms facing you.",
+  "why": "Palms facing you: more upper chest.",
   "setup": [
    "Lie flat, hands about shoulder-width, palms facing you."
   ],
@@ -369,10 +371,6 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Floor_Press"
-  },
-  "nippard": {
-   "tier": "C",
-   "src": "https://barbend.com/news/jeff-nippard-ranks-chest-exercises-for-hypertrophy/"
   }
  },
  {
@@ -407,7 +405,7 @@
   "isHeavy": false,
   "heavyWhy": "one arm, balance limits the load",
   "unsafeFailure": true,
-  "why": "Floor press with one hand on the bar's middle.",
+  "why": "Floor press one side at a time: shorter range, triceps do the top half.",
   "setup": [
    "Lie on the floor, knees bent.",
    "Have a partner hand you the bar, palm facing in."
@@ -423,7 +421,7 @@
   "rangeOfMotion": "Arm straight → elbow on the floor",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "press-floor",
   "source": {
@@ -460,7 +458,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Dumbbell press lying on the floor.",
+  "why": "The floor limits the depth: easier on the shoulders, triceps do the top half.",
   "setup": [
    "Lie on the floor, knees bent, dumbbells over your chest."
   ],
@@ -535,9 +533,9 @@
   "rangeOfMotion": "Arms straight → bar above your chin",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
-  "figureTemplate": "press-flat",
+  "figureTemplate": "press-jm",
   "figureAdjust": {
    "grip": "close"
   },
@@ -577,8 +575,8 @@
     "medial head"
    ]
   },
-  "isHeavy": false,
-  "heavyWhy": "mostly triceps, not a big-muscle lift",
+  "isHeavy": true,
+  "heavyWhy": "multi-joint, big muscles, stable",
   "why": "JM press on a fixed track: easy to focus on the triceps.",
   "setup": [
    "Bench so the bar is over your upper chest.",
@@ -597,7 +595,7 @@
   "rangeOfMotion": "Arms straight → bar above your chin",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "press-flat-smith",
   "figureAdjust": {
@@ -643,9 +641,7 @@
    ],
    "chest": "mid/lower"
   },
-  "stretch": [
-   "chest"
-  ],
+  "stretch": [],
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "why": "Heavy press for your triceps.",
@@ -664,7 +660,7 @@
   "rangeOfMotion": "Handles up → arms straight",
   "tempo": "Down 1 s · Up 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 10,
+  "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "dip-machine",
   "source": {
@@ -790,7 +786,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
-  "why": "Dip with your hands on a bench behind you.",
+  "why": "Triceps work with only a bench, no dip bars.",
   "setup": [
    "Hands on a bench behind you, fingers forward.",
    "Legs out straight, heels on the floor or another bench."
@@ -826,7 +822,6 @@
   "name": "Close-Grip Push-Up",
   "aliases": [
    "Push-Ups - Close Triceps Position",
-   "Diamond Push-Up",
    "Close-Grip Push-Up off of a Dumbbell"
   ],
   "equipment": "bodyweight",
@@ -917,7 +912,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
-  "why": "Easier close push-up with hands up on a bar.",
+  "why": "Easier close push-up with hands up on a bar or bench.",
   "setup": [
    "Hands close together on a Smith bar or bench.",
    "Feet back, body straight."
@@ -985,7 +980,7 @@
    "Elbows moving forward.",
    "Leaning over the bar."
   ],
-  "rangeOfMotion": "Forearms level → arms straight",
+  "rangeOfMotion": "Forearms just past level → arms straight",
   "tempo": "Down 1 s · Hold 1 s · Up 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1039,7 +1034,7 @@
    "Elbows moving forward.",
    "Leaning over the bar."
   ],
-  "rangeOfMotion": "Forearms level → arms straight",
+  "rangeOfMotion": "Forearms just past level → arms straight",
   "tempo": "Down 1 s · Up 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1102,7 +1097,7 @@
    "Elbows moving forward.",
    "Leaning over the rope."
   ],
-  "rangeOfMotion": "Forearms level → arms straight",
+  "rangeOfMotion": "Forearms just past level → arms straight",
   "tempo": "Down 1 s · Up 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1143,7 +1138,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Pushdown with palms up.",
+  "why": "Palms up: a lighter grip change for variety.",
   "setup": [
    "Pulley high, straight bar, palms facing up.",
    "Elbows at your sides."
@@ -1159,7 +1154,7 @@
    "Elbows moving forward.",
    "Wrists bending back."
   ],
-  "rangeOfMotion": "Forearms level → arms straight",
+  "rangeOfMotion": "Forearms just past level → arms straight",
   "tempo": "Down 1 s · Up 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1304,9 +1299,9 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Triceps (long head) stretched overhead.",
+  "why": "Arms overhead stretch the triceps more.",
   "setup": [
-   "Face away from the cable.",
+   "Pulley low or mid, face away.",
    "Rope behind your head, elbows in close to your ears."
   ],
   "form": [
@@ -1373,7 +1368,7 @@
   "heavyWhy": "single-joint",
   "why": "Overhead extension with a bar: easier to add weight than a rope.",
   "setup": [
-   "Face away from the cable, straight bar behind your head.",
+   "Pulley low or mid, face away, straight bar behind your head.",
    "Elbows forward by your ears."
   ],
   "form": [
@@ -1425,11 +1420,11 @@
   "heavyWhy": "single-joint",
   "why": "One-arm overhead extension across the body.",
   "setup": [
-   "Pulley low, face away, handle behind your head on the opposite side.",
+   "Pulley at or just above waist height, face away, handle behind your head on the opposite side.",
    "Elbow up by your head."
   ],
   "form": [
-   "Straighten your arm up and out to the side.",
+   "Straighten your arm up and out, ending about 30–40° in front of your side.",
    "Lower back across into a stretch."
   ],
   "tips": [],
@@ -1477,7 +1472,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Overhead extension one arm at a time.",
+  "why": "Arm overhead stretches the triceps more; one side at a time.",
   "setup": [
    "Pulley low, face away, handle behind your head.",
    "Elbow up by your ear."
@@ -1578,7 +1573,8 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "One dumbbell overhead in both hands: long head stretched.",
+  "unsafeFailure": true,
+  "why": "One dumbbell in both hands overhead: stretches the triceps more.",
   "setup": [
    "Sit with back support, one dumbbell held in both palms behind your head."
   ],
@@ -1629,7 +1625,8 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Standing overhead extension with one dumbbell.",
+  "unsafeFailure": true,
+  "why": "Arms overhead stretch the triceps more.",
   "setup": [
    "Stand, one dumbbell held in both palms behind your head."
   ],
@@ -1677,7 +1674,8 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Overhead extension one arm at a time.",
+  "unsafeFailure": true,
+  "why": "Arm overhead stretches the triceps more; one side at a time.",
   "setup": [
    "Sit or stand, dumbbell behind your head in one hand, elbow up."
   ],
@@ -1730,7 +1728,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Overhead extension with a bar.",
+  "why": "Arms overhead stretch the triceps more.",
   "setup": [
    "Stand, bar behind your head, hands a bit closer than shoulders.",
    "Elbows up by your ears."
@@ -1765,7 +1763,9 @@
   "aliases": [
    "Skullcrusher",
    "Lying Triceps Press",
-   "Lying Close-Grip Barbell Triceps Press To Chin"
+   "Lying Close-Grip Barbell Triceps Press To Chin",
+   "Skull Crusher",
+   "Lying Triceps Extension"
   ],
   "equipment": "fixedBar",
   "loadMode": "total",
@@ -1796,6 +1796,12 @@
   "tips": [
    "Tilt your arms back a little for a bigger stretch."
   ],
+  "evidence": {
+   "0": {
+    "evidence": "R",
+    "note": "Maeo 2023: extensions with the arms overhead (shoulder flexed) grew the triceps more."
+   }
+  },
   "avoid": [
    "Elbows flaring out.",
    "Upper arms swinging."
@@ -1854,7 +1860,8 @@
   "unsafeFailure": true,
   "why": "Lying extension with the bar going behind your head: big stretch.",
   "setup": [
-   "Lie flat, head near the bench end, close grip, arms straight up."
+   "Lie flat, head near the bench end, close grip, arms straight up.",
+   "Tilt your upper arms back toward your head; keep them still."
   ],
   "form": [
    "Bend your elbows and lower the bar behind your head.",
@@ -1869,7 +1876,7 @@
   "defaultRestSec": 120,
   "incrementLb": 2.5,
   "bodyRegion": "upper",
-  "figureTemplate": "skullcrusher",
+  "figureTemplate": "skullcrusher-behind",
   "source": {
    "db": "free-exercise-db",
    "id": "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head"
@@ -1897,7 +1904,7 @@
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "unsafeFailure": true,
-  "why": "Extension on an incline: long head stretched.",
+  "why": "Arms back overhead stretch the triceps more.",
   "setup": [
    "Incline bench at 45–75°, bar overhead, hands a bit closer than shoulders."
   ],
@@ -1946,7 +1953,7 @@
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "unsafeFailure": true,
-  "why": "Triceps (long head) stretched.",
+  "why": "Arms back overhead stretch the triceps more.",
   "setup": [
    "Bench at 30–45°.",
    "Arms straight up, tilted slightly back."
@@ -2222,7 +2229,8 @@
   "figureTemplate": "skullcrusher",
   "figureAdjust": {
    "equipmentProp": "db",
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": "el"
   },
   "source": {
    "db": "free-exercise-db",
@@ -2275,7 +2283,8 @@
   "figureAdjust": {
    "equipmentProp": "db",
    "oneArm": true,
-   "grip": "underhand"
+   "grip": "underhand",
+   "freeHand": "el"
   },
   "source": {
    "db": "free-exercise-db",
@@ -2306,6 +2315,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
+  "unsafeFailure": true,
   "why": "Lying extension with elbows out, dumbbells to your chest.",
   "setup": [
    "Lie flat, dumbbells straight up, palms toward your feet.",
@@ -2405,7 +2415,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Lying cable extension with a rope, forearms toward the pulley.",
+  "why": "Lying down keeps your upper arms still.",
   "setup": [
    "Lie on a row bench, head toward the pulley, rope in hands.",
    "Upper arms pointing up, elbows bent."
@@ -2449,10 +2459,10 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Cable extension lying on an incline, facing away from a high pulley.",
+  "why": "Upper arms up on an incline: the triceps work stretched.",
   "setup": [
    "Incline bench, back to a high pulley, straight bar, narrow grip.",
-   "Upper arms angled up, elbows in."
+   "Upper arms about 25° up from the floor, elbows in."
   ],
   "form": [
    "Straighten your arms and squeeze.",
@@ -2499,7 +2509,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Seated extension with the arms on a pad.",
+  "why": "Arms on a pad: only your elbows move, easy to push hard.",
   "setup": [
    "Seat so your elbows line up with the machine's pivot.",
    "Upper arms flat on the pad."
@@ -2604,9 +2614,9 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Kickback one arm at a time.",
+  "why": "Each side works on its own, free hand for support.",
   "setup": [
-   "Bend forward, free hand on a bench.",
+   "Bend forward, back flat, free hand on a bench.",
    "Upper arm at your side, level with your back."
   ],
   "form": [
@@ -2627,7 +2637,12 @@
   "bodyRegion": "upper",
   "figureTemplate": "kickback-bent",
   "figureAdjust": {
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": [
+    94,
+    72,
+    1
+   ]
   },
   "source": {
    "db": "free-exercise-db",
@@ -2657,7 +2672,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Kickback sitting, one arm at a time.",
+  "why": "Seated, one arm: your body stays still.",
   "setup": [
    "Sit at the end of a bench, lean forward, back flat.",
    "Upper arm at your side, level with your back."
@@ -2679,7 +2694,8 @@
   "figureTemplate": "kickback-bent",
   "figureAdjust": {
    "oneArm": true,
-   "seated": true
+   "seated": true,
+   "freeHand": "kn"
   },
   "source": {
    "db": "free-exercise-db",
@@ -2709,7 +2725,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Kickback sitting, both arms.",
+  "why": "Seated: both arms at once, body still.",
   "setup": [
    "Sit at the end of a bench, lean forward, back flat.",
    "Upper arms at your sides, level with your back."
@@ -2897,7 +2913,8 @@
   ],
   "avoid": [
    "Dropping fast into the bottom.",
-   "Leaning far forward."
+   "Leaning far forward.",
+   "Shoulders creeping up to your ears."
   ],
   "rangeOfMotion": "Arms straight → upper arms level",
   "tempo": "Down 3 s · Up 1 s",
@@ -2942,7 +2959,7 @@
   ],
   "form": [
    "Straighten your arms overhead.",
-   "Lower the bar behind your head."
+   "Lower the bar behind your head into a deep stretch."
   ],
   "tips": [
    "The bent bar is easier on the wrists."
@@ -2997,7 +3014,7 @@
   ],
   "form": [
    "Straighten your arms overhead.",
-   "Lower the bar behind your head."
+   "Lower the bar behind your head into a deep stretch."
   ],
   "tips": [],
   "avoid": [
@@ -3089,6 +3106,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
+  "unsafeFailure": true,
   "why": "Overhead extension with a kettlebell held by the handle.",
   "setup": [
    "Stand, kettlebell by the handle sides in both hands, behind your head.",
@@ -3096,7 +3114,7 @@
   ],
   "form": [
    "Straighten your arms overhead.",
-   "Lower the bell behind your head."
+   "Lower the bell behind your head as far as your shoulders allow."
   ],
   "tips": [],
   "avoid": [
@@ -3109,6 +3127,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "overhead-extension-standing",
+  "figureAdjust": {
+   "equipmentProp": "kb"
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "Kettlebell_Overhead_Triceps_Extension"

@@ -4,7 +4,9 @@
   "name": "Seated Leg Curl",
   "aliases": [
    "Machine Seated Leg Curl",
-   "Seated Hamstring Curl"
+   "Seated Hamstring Curl",
+   "Hamstring Curl",
+   "Ham Curl"
   ],
   "equipment": "machine",
   "loadMode": "total",
@@ -25,7 +27,8 @@
   "heavyWhy": "single-joint",
   "why": "Hamstrings with a big stretch.",
   "setup": [
-   "Lap pad tight, knees lined up with the pivot."
+   "Lap pad tight, knees lined up with the pivot.",
+   "Lower pad just above your heels."
   ],
   "form": [
    "Curl all the way, hold."
@@ -71,7 +74,9 @@
   "aliases": [
    "Lying Leg Curls",
    "Lying Leg Curl",
-   "Machine Lying Leg Curl"
+   "Machine Lying Leg Curl",
+   "Lying Hamstring Curl",
+   "Lying Ham Curl"
   ],
   "equipment": "machine",
   "loadMode": "total",
@@ -87,7 +92,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Hamstrings with knees fully bent.",
+  "why": "Leg curl when no seated machine is around; hips stay straight, so less stretch than seated.",
   "setup": [
    "Face down, knees just past the pad edge.",
    "Pad just above your heels."
@@ -139,8 +144,8 @@
   "heavyWhy": "single-joint",
   "why": "One leg at a time, hips slightly bent.",
   "setup": [
-   "Pad just above your heel, thigh against the front pad.",
-   "Hold the handles, lean forward a little."
+   "Pad just above your heel, knee lined up with the pivot.",
+   "Thigh against the front pad, hold the handles, lean forward a little."
   ],
   "form": [
    "Curl your heel up to your butt, hold.",
@@ -234,13 +239,13 @@
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
-  "why": "Hamstrings working hard while lowering.",
+  "why": "Hard lowering for the hamstrings; protects against hamstring strains.",
   "setup": [
    "Kneel on a pad, ankles locked under a bar or held by a partner.",
    "Body straight from knees to head."
   ],
   "form": [
-   "Lower your body forward as slowly as you can.",
+   "Lower your body forward, resisting all the way down.",
    "Catch yourself with your hands, push back up lightly."
   ],
   "tips": [
@@ -314,9 +319,7 @@
    "Stop when you feel a big stretch, about mid-shin.",
    "Drive your hips forward to stand up."
   ],
-  "tips": [
-   "Bar stays touching your legs."
-  ],
+  "tips": [],
   "avoid": [
    "Rounding your back.",
    "Bending the knees more as you go down."
@@ -334,8 +337,7 @@
    ],
    "why": "Heavy hip hinge that loads the hamstrings stretched; top-rated by coaches.",
    "source": {
-    "url": "https://www.strengthlog.com/hamstring-exercises/",
-    "url2": "https://pubmed.ncbi.nlm.nih.gov/19204579/"
+    "url": "https://www.strengthlog.com/hamstring-exercises/"
    }
   },
   "source": {
@@ -699,7 +701,7 @@
    "hamstrings"
   ],
   "isHeavy": false,
-  "heavyWhy": "single-joint",
+  "heavyWhy": "bodyweight, light load",
   "why": "Hip hinge for the hamstrings, no bar.",
   "setup": [
    "45° bench, pad just below your hip bones.",
@@ -707,7 +709,7 @@
    "Start with your body straight."
   ],
   "form": [
-   "Bend down at the hips, back flat.",
+   "Bend down at the hips as far as your back stays flat.",
    "Rise until your body is in a straight line."
   ],
   "tips": [
@@ -717,7 +719,7 @@
    "Rounding your back.",
    "Leaning back past straight."
   ],
-  "rangeOfMotion": "Body straight → bent down",
+  "rangeOfMotion": "Body straight → big stretch, back still flat",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -765,7 +767,7 @@
   "why": "Seated leg curl one leg at a time: evens out the sides.",
   "setup": [
    "Lap pad tight, knees lined up with the pivot.",
-   "Only the working leg on the lower pad."
+   "Only the working leg on the lower pad, just above the heel."
   ],
   "form": [
    "Curl all the way, hold."

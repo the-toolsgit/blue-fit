@@ -282,6 +282,9 @@ export interface Settings {
   deload?: { start: string; end: string } | null;
   /** Day the deload suggestion was answered "Not now" */
   deloadDismissedAt?: string | null;
+  /** What `deload` and `deloadDismissedAt` were before the current deload started (startDeload), so ending a deload
+   *  on its first day, before it ran, brings the previous one back (endDeload) */
+  deloadBefore?: { deload: { start: string; end: string } | null; dismissedAt: string | null } | null;
   /** Week streak freezes (inclusive local dates; end null = still frozen). A frozen week holds the streak. */
   streakFreezes?: StreakFreeze[];
 }

@@ -13,7 +13,7 @@ export const STAGE_STYLE: Record<VolumeStage, { color: string; fill: number; lab
   started: { color: "var(--map-started)", fill: 0.4, label: "Started" },
   half: { color: "var(--map-half)", fill: 0.6, label: "Halfway" },
   target: { color: "var(--good)", fill: 0.75, label: "In target" },
-  above: { color: "var(--pink-2)", fill: 0.75, label: "Above" },
+  above: { color: "var(--above)", fill: 0.75, label: "Above" },
   spotlight: { color: "var(--spotlight)", fill: 0.85, label: "Spotlight" },
 };
 

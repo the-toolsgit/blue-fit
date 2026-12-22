@@ -3,12 +3,22 @@ import { z } from "zod";
 import { ACCENTS, type AppData } from "../types";
 
 export const APP_ID = "blue-fit";
-/** 2 (Nov 24 2026): added body scans (removed Dec 9 2026; older backups that have them still import, without them). */
-export const SCHEMA_VERSION = 2;
+/** 2 (Nov 24 2026): added body scans (removed Dec 9 2026; older backups that have them still import, without them).
+ *  3 (Dec 22 2026): the done-migrations list (`migrations`) and `settings.deloadBefore`; formats 1–2 still import.
+ *  Bump it whenever a field is added, so an older app refuses a newer file instead of dropping the field silently. */
+export const SCHEMA_VERSION = 3;
 
 const group = z.enum(["back", "biceps", "triceps", "sideDelts", "rearDelts", "traps", "frontDelts", "chest", "quads", "hamstrings", "adductors", "calves", "glutes", "forearms", "abs", "neck"]);
 const str = z.string();
 const strs = z.array(z.string());
+/** A real calendar date (YYYY-MM-DD that exists) */
+const realDate = (s: string) => { const d = new Date(`${s}T00:00:00Z`); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s; };
+const dateStr = str.regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD").refine(realDate, "not a real date");
+/** A timestamp the app can read (ISO date-time) */
+const timeStr = str.refine((s) => !isNaN(Date.parse(s)), "not a valid date and time");
+/** A number the app's own settings can produce out of range is brought into range, not refused (one bad value must
+ *  never block a whole restore) */
+const clamped = (lo: number, hi: number) => z.number().transform((n) => Math.min(hi, Math.max(lo, n)));
 
 export const exerciseSchema = z.object({
   id: str.min(1), name: str.min(1), aliases: strs, muscles: strs, secondaryMuscles: strs,
@@ -21,7 +31,7 @@ export const exerciseSchema = z.object({
   figure: z.object({ v: z.literal("f").optional(), base: z.record(str, z.unknown()), A: z.record(str, z.number()), B: z.record(str, z.number()), props: z.array(z.record(str, z.unknown())).optional() }).nullable(),
   isCustom: z.boolean(), archived: z.boolean(),
   heavyWhy: str.optional(), unsafeFailure: z.boolean().optional(), formerIds: strs.optional(),
-  preferred: z.object({ goals: strs, why: str }).optional(), measure: z.enum(["reps", "time"]).optional(), assisted: z.boolean().optional(),
+  preferred: z.object({ goals: strs, why: str }).optional(), nippard: z.object({ tier: str, src: str }).optional(), measure: z.enum(["reps", "time"]).optional(), assisted: z.boolean().optional(),
 });
 
 const slotSchema = z.object({
@@ -50,7 +60,7 @@ const setSchema = z.object({
   done: z.boolean(), rir: z.number().min(0).max(10).nullable().optional(), completedAt: str.nullable().optional(),
 });
 export const sessionSchema = z.object({
-  id: str.min(1), date: str.regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD"), title: str,
+  id: str.min(1), date: dateStr, title: str,
   routineId: str.optional(), dayId: str.optional(), startedAt: str, finishedAt: str.nullable().optional(),
   status: z.enum(["active", "finished"]), notes: str.optional(), source: z.enum(["app", "jefit"]), importKey: str.optional(), deload: z.boolean().optional(),
   skipped: z.array(z.object({ exerciseId: str.min(1), sets: z.number().int().min(1) })).optional(),
@@ -62,12 +72,12 @@ export const sessionSchema = z.object({
   })),
 });
 const settingsSchema = z.object({
-  units: z.enum(["lb", "kg"]).catch("lb"), restDefaultSec: z.number().int().min(0).max(1800), autoStartRest: z.boolean(), sound: z.boolean(), keepAwake: z.boolean(), deloadSuggestions: z.boolean().default(true), progressionHints: z.boolean().default(true), autoAdjust: z.boolean().default(true), glow: z.boolean().optional().catch(undefined),
+  units: z.enum(["lb", "kg"]).catch("lb"), restDefaultSec: clamped(0, 1800).pipe(z.number().int()), autoStartRest: z.boolean(), sound: z.boolean(), keepAwake: z.boolean(), deloadSuggestions: z.boolean().default(true), progressionHints: z.boolean().default(true), autoAdjust: z.boolean().default(true), glow: z.boolean().optional().catch(undefined),
   theme: z.enum(["system", "light", "dark"]), accent: z.enum(ACCENTS).catch("blue"), look: z.enum(["neon", "gray"]).optional().catch(undefined),
   profile: z.object({ goal: z.enum(["growth", "strength", "endurance", "maintenance"]), phase: z.enum(["cutting", "maintaining", "bulking"]),
-    age: z.number().min(10).max(100).nullable(), yearsTraining: z.number().min(0).max(80).nullable(), sleepHours: z.number().min(0).max(16).nullable(),
+    age: clamped(10, 100).nullable(), yearsTraining: clamped(0, 80).nullable(), sleepHours: clamped(0, 16).nullable(),
     born: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(), liftingSince: z.string().regex(/^\d{4}-\d{2}$/).nullable().optional() }).nullable().optional(), weekStartDay: z.number().int().min(0).max(6).default(6),
-  deload: z.object({ start: str, end: str }).nullable().optional(), deloadDismissedAt: str.nullable().optional(), streakFreezes: z.array(z.object({ start: str, end: str.nullable() })).optional(),
+  deload: z.object({ start: str, end: str }).nullable().optional(), deloadDismissedAt: str.nullable().optional(), deloadBefore: z.object({ deload: z.object({ start: str, end: str }).nullable(), dismissedAt: str.nullable() }).nullable().optional(), streakFreezes: z.array(z.object({ start: str, end: str.nullable() })).optional(),
   plates: z.array(z.object({ weight: z.number().positive(), pairs: z.number().int().min(0).max(50) })),
 });
 
@@ -77,11 +87,13 @@ export const appDataSchema = z.object({
   jefitAliases: z.array(z.object({ jefitName: str.min(1), exerciseId: str.nullable() })),
 });
 
-export const backupSchema = z.object({ app: z.literal(APP_ID), schemaVersion: z.number().int(), exportedAt: str, data: appDataSchema });
+/** `migrations`: the ids already done on the phone that made it (format 3), so an import never re-runs them */
+export const backupSchema = z.object({ app: z.literal(APP_ID), schemaVersion: z.number().int(), exportedAt: timeStr, migrations: strs.optional(), data: appDataSchema });
 export type Backup = z.infer<typeof backupSchema>;
 
-export function buildBackup(data: AppData, now: Date): Backup {
-  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: now.toISOString(), data };
+/** `migrations`: the done-migrations list from meta (pass it, so importing this backup changes nothing) */
+export function buildBackup(data: AppData, now: Date, migrations?: string[]): Backup {
+  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: now.toISOString(), ...(migrations ? { migrations } : {}), data };
 }
 
 export type ParseResult = { ok: true; backup: Backup; counts: { sessions: number; exercises: number; routines: number } } | { ok: false; error: string };
@@ -92,7 +104,8 @@ export function parseBackup(text: string): ParseResult {
   try { raw = JSON.parse(text); } catch { return { ok: false, error: "This file isn't valid JSON." }; }
   if (typeof raw !== "object" || raw === null || (raw as { app?: unknown }).app !== APP_ID) return { ok: false, error: "This isn't a Blue Fit backup file." };
   const v = (raw as { schemaVersion?: unknown }).schemaVersion;
-  if (typeof v !== "number" || v > SCHEMA_VERSION) return { ok: false, error: `This backup is from a newer version of Blue Fit (format ${String(v)}). Update the app first.` };
+  if (typeof v !== "number" || !Number.isInteger(v)) return { ok: false, error: "This backup file is damaged: it has no format number." };
+  if (v > SCHEMA_VERSION) return { ok: false, error: `This backup is from a newer version of Blue Fit (format ${v}). Update the app first.` };
   const r = backupSchema.safeParse(migrate(raw as Record<string, unknown>));
   if (!r.success) {
     const i = r.error.issues[0];
@@ -103,6 +116,11 @@ export function parseBackup(text: string): ParseResult {
   for (const s of d.sessions) for (const e of s.entries) if (!ids.has(e.exerciseId)) return { ok: false, error: `Workout on ${s.date} uses an unknown exercise "${e.exerciseId}".` };
   for (const rt of d.routines) for (const day of rt.days) for (const sl of day.slots) if (!ids.has(sl.exerciseId)) return { ok: false, error: `Routine "${rt.name}" uses an unknown exercise "${sl.exerciseId}".` };
   if (d.routines.filter((x) => x.isCurrent).length > 1) return { ok: false, error: "More than one routine is marked current." };
+  // Ids are the storage keys: a repeated id would silently overwrite a record on import
+  for (const [what, list] of [["exercise", d.exercises], ["routine", d.routines], ["workout", d.sessions]] as const) {
+    const seen = new Set<string>();
+    for (const x of list) { if (seen.has(x.id)) return { ok: false, error: `Two ${what}s have the same id "${x.id}".` }; seen.add(x.id); }
+  }
   return { ok: true, backup: r.data, counts: { sessions: d.sessions.length, exercises: d.exercises.length, routines: d.routines.length } };
 }
 

@@ -22,11 +22,11 @@ export function tileColor(t: Tile | undefined, spot?: MuscleGroup[]): string {
   // Spotlight muscles: the Spotlight color (Dec 7 2026)
   if (t && spot?.includes(t.group) && t.status !== "off") return "var(--spotlight)";
   if (!t || t.status === "off" || !t.target || t.target.min == null) return "var(--faint)";
-  if (t.status === "above") return "var(--pink-2)";
+  if (t.status === "above") return "var(--above)";
   if (t.week >= t.target.min) return "var(--good)";
   return `hsl(${Math.round(50 * Math.max(0, Math.min(1, t.week / t.target.min)))} 100% 58%)`;
 }
-const stateText = (t: Tile | undefined) => !t || !t.week ? "Not trained in this plan" : t.status === "off" ? "Skipped"
+const stateText = (t: Tile | undefined) => t?.status === "off" ? "Skipped" : !t || !t.week ? "Not trained in this plan"
   : t.status === "above" ? "Above target" : t.target?.min != null && t.week >= t.target.min ? "In target" : `${fmtNum((t.target?.min ?? 0) - t.week)} sets short`;
 
 /** Target editing (Plan tab): the muscle card gets a Change target button. */
@@ -65,9 +65,10 @@ export function WeekMap({ tiles, routine, exMap, edit, spotlight }: { tiles: Til
   useEffect(() => {
     const el = mapRef.current;
     if (!el) return;
-    let x0: number | null = null;
-    const s = (e: TouchEvent) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; };
-    const end = (e: TouchEvent) => { if (x0 != null && Math.abs(e.changedTouches[0].clientX - x0) > 40) flip(); x0 = null; };
+    let x0: number | null = null, y0 = 0;
+    const s = (e: TouchEvent) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0]?.clientY ?? 0; };
+    // Sideways only: a page scroll that drifts 40 px sideways isn't a flip
+    const end = (e: TouchEvent) => { const dx = x0 == null ? 0 : e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (x0 != null && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) flip(); x0 = null; };
     el.addEventListener("touchstart", s, { passive: true });
     el.addEventListener("touchend", end, { passive: true });
     return () => { el.removeEventListener("touchstart", s); el.removeEventListener("touchend", end); };
@@ -140,7 +141,7 @@ export function WeekMap({ tiles, routine, exMap, edit, spotlight }: { tiles: Til
             const t = byGroup.get(g), open = sel === g;
             return (
               <div key={g}>
-                <ListRow g={g} open={open} color={tileColor(t, spotlight)} count={`${fmtNum(t?.week ?? 0)}/${t?.target?.min ?? "–"}`} onTap={() => pick(g)} edit={edit} />
+                <ListRow g={g} open={open} status={spotlight?.includes(g) && t?.status !== "off" ? "Spotlight" : stateText(t)} color={tileColor(t, spotlight)} count={`${fmtNum(t?.week ?? 0)}/${t?.target?.min ?? "–"}`} onTap={() => pick(g)} edit={spotlight?.includes(g) ? undefined : edit} />
               </div>
             );
           })}
@@ -151,7 +152,7 @@ export function WeekMap({ tiles, routine, exMap, edit, spotlight }: { tiles: Til
       {sel && <MuscleDetail key={sel} g={sel} t={byGroup.get(sel)} edit={spotlight?.includes(sel) ? undefined : edit} spotlight={spotlight} />}
       {sel && <MuscleExercises g={sel} routine={routine} exMap={exMap} t={byGroup.get(sel)} />}
       <div className="weekmap-legend">
-        {[...(spotlight?.length ? [["var(--spotlight)", "Spotlight"]] : []), ["var(--good)", "in target"], ["hsl(50 100% 58%)", "a bit short"], ["hsl(0 100% 58%)", "far short"], ["var(--pink-2)", "above"], ["var(--faint)", "skip"]].map(([c, l]) => <span key={l}><i style={{ background: c }} />{l}</span>)}
+        {[...(spotlight?.length ? [["var(--spotlight)", "Spotlight"]] : []), ["var(--good)", "in target"], ["hsl(50 100% 58%)", "a bit short"], ["hsl(0 100% 58%)", "far short"], ["var(--above)", "above"], ["var(--faint)", "skip"]].map(([c, l]) => <span key={l}><i style={{ background: c }} />{l}</span>)}
       </div>
     </div>
   );
@@ -159,11 +160,11 @@ export function WeekMap({ tiles, routine, exMap, edit, spotlight }: { tiles: Til
 
 /** A muscle in the list. With editing on, press and hold to Skip it (or bring a skipped one back as Normal; a delt head
  *  turns all three Shoulders heads). No toast: the row's color shows it (Leo, Nov 22 2026). */
-function ListRow({ g, open, color, count, onTap, edit }: { g: MuscleGroup; open: boolean; color: string; count: string; onTap: () => void; edit?: TargetEditing }) {
+function ListRow({ g, open, color, count, onTap, edit, status }: { g: MuscleGroup; open: boolean; color: string; count: string; onTap: () => void; edit?: TargetEditing; status: string }) {
   const { settings } = useStore();
   const long = useLongPress(edit ? () => edit.onEditAll(toggleSkip(edit.targets, g, completeProfile(settings.profile), settings.profile?.goal)) : undefined);
   return (
-    <button type="button" className={"weekmap-row" + (open ? " sel" : "")} onClick={onTap} aria-expanded={open} {...long}>
+    <button type="button" className={"weekmap-row" + (open ? " sel" : "")} onClick={onTap} aria-expanded={open} aria-label={`${muscleLabel(g)}: ${count} sets, ${status}`} {...long}>
       <i style={{ background: color }} /><span className="grow">{muscleLabel(g)}</span>
       <span className="mono muted">{count}</span>
     </button>

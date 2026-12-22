@@ -9,6 +9,10 @@ export const uid = (): string => {
   return r[0].toString(36).padStart(7, "0") + r[1].toString(36).padStart(7, "0") + Date.now().toString(36);
 };
 
+/** Deep copy of plain data (JSON-shaped: objects, arrays, strings, numbers, booleans, null). Pure, no host API, so
+ *  core stays portable (structuredClone is a browser/HTML-standard function). */
+export const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
+
 const pad = (n: number) => String(n).padStart(2, "0");
 /** Local calendar date YYYY-MM-DD */
 export const localDate = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

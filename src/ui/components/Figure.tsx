@@ -6,7 +6,7 @@ import { frameToSvg } from "../../core/figure/svg";
 import type { FigureSpec } from "../../core/types";
 import { reducedMotion } from "../device";
 
-type Reg = { spec: FigureSpec; visible: boolean; speed: number; timing?: Timing; t0: number; dx: number; svg?: string };
+type Reg = { spec: FigureSpec; visible: boolean; seen?: boolean; speed: number; timing?: Timing; t0: number; dx: number; svg?: string };
 const registry = new Map<SVGSVGElement, Reg>();
 let raf = 0, last = 0;
 // Speed (Nov 22 2026): the loop sleeps while no figure is on screen, and a frame that draws the same as the last one
@@ -34,7 +34,9 @@ function paint(el: SVGSVGElement, svg: string) {
 }
 const wake = () => { if (!raf && anyVisible()) raf = requestAnimationFrame(loop); };
 const io = typeof IntersectionObserver === "function"
-  ? new IntersectionObserver((es) => { es.forEach((e) => { const r = registry.get(e.target as SVGSVGElement); if (r) r.visible = e.isIntersecting; }); wake(); }, { rootMargin: "80px" })
+  ? new IntersectionObserver((es) => { es.forEach((e) => { const r = registry.get(e.target as SVGSVGElement); if (!r) return; r.visible = e.isIntersecting;
+    // The loop starts from the top when the figure first comes into view, not when it was made
+    if (e.isIntersecting && !r.seen) { r.seen = true; r.t0 = performance.now(); } }); wake(); }, { rootMargin: "80px" })
   : null;
 
 /** `timing`: per-exercise speed from its tempo (core/figure/tempo.ts); each figure starts its loop when it appears. */

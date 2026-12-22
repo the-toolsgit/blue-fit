@@ -3,9 +3,8 @@
 // Ready for more weight only when the top isn't a one-off (Leo, Nov 18 2026; thresholds are *judgment*):
 //  • every regular set reached the top two workouts in a row (workouts, not weeks), unless the last one had a failure
 //    set that didn't prove it or this workout tests it (Leo, Nov 24 2026: test first whenever the app can), or
-//  • the failure set beat the top by 3+ reps (2 over the top is right on the target effort, not proof; Leo, Nov 25
-//    2026), or
-//  • the failure set shows even the bottom-of-the-effort target is past the range (failure reps − 2 > top).
+//  • the failure set beat the top by 3+ reps, i.e. failure reps − 2 > top (2 over the top is right on the target
+//    effort, not proof; Leo, Nov 25 2026).
 // Top reached without that proof → "hold": stay at the same weight (the app tests it with a failure set when it
 // safely can, core/failure.ts). A failed test → one more workout at that weight, then test again.
 import type { LoggedSet } from "./types";
@@ -61,6 +60,8 @@ export function failureWeight(top: number, failReps: number, repMax: number, inc
 
 export function progressionHint(lastSets: LoggedSet[] | undefined, repMin: number, repMax: number, increment: number,
   opts: { fail?: LoggedSet; prev?: PastSets; time?: boolean; testing?: boolean; unit?: WeightUnit } = {}): Hint {
+  // An exercise with no step of its own (0, e.g. bodyweight rows) still goes up: the unit's normal step, like notes.ts
+  if (!(increment > 0)) increment = WEIGHT_RULES[opts.unit ?? "lb"].step;
   // Holds (seconds; *judgment*, coaching): every set held to the top of the range → add a little weight, back to the
   // bottom of the range; otherwise add 5 s to the first set that fell short.
   if (opts.time) {

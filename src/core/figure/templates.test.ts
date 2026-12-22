@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFigure, TEMPLATES } from "./templates";
+import { buildFigure, PLATE_R, TEMPLATES, withPlates } from "./templates";
 import { figureBox, poseJoints } from "./engine";
 
 // Joints at pose A or B, after the props that pin hands and feet (hold, leg2)
@@ -55,6 +55,54 @@ describe("movement templates", () => {
       expect(b.sh).toEqual(a.sh);
       expect(b.head).not.toEqual(a.head);
     }
+  });
+});
+
+describe("audit fixes (Dec 22 2026)", () => {
+  it("grip sets the hand width on a bar, and the hands don't slide along it", () => {
+    const w = (adj: any, pose: "A" | "B") => { const j = joints(buildFigure("pullup", adj), pose); return j.haR[0] - j.haL[0]; };
+    expect(w({}, "A")).toBeCloseTo(w({}, "B"), 5);
+    expect(w({ grip: "close" }, "A")).toBeLessThan(w({}, "A"));
+    expect(w({ grip: "neutral" }, "A")).toBeLessThan(w({ grip: "close" }, "A"));
+    expect(w({ grip: "wide" }, "A")).toBeGreaterThan(w({}, "A"));
+    const pd = joints(buildFigure("pulldown"), "B");
+    expect(pd.haR[1]).toBeGreaterThan(pd.shR[1]); // the bar ends at the upper chest, below the shoulders
+  });
+  it("hanging figures keep their feet off the floor", () => {
+    for (const id of ["pullup", "leg-raise-hanging", "knee-raise-hanging", "pullup-scapular"]) {
+      const j = joints(buildFigure(id), "A");
+      expect(Math.max(j.an?.[1] ?? 0, j.anR?.[1] ?? 0, j.anL?.[1] ?? 0)).toBeLessThan(100);
+    }
+  });
+  it("missing variants exist and are picked", () => {
+    expect(buildFigure("pulldown", { kneeling: true })).toEqual(buildFigure("pulldown-kneeling"));
+    expect(buildFigure("fly-lying", { bench: "incline" })).toEqual(buildFigure("fly-lying-incline"));
+    expect(buildFigure("skullcrusher", { bench: "decline" })).toEqual(buildFigure("skullcrusher-decline"));
+    expect(buildFigure("kickback-bent", { seated: true })).toEqual(buildFigure("kickback-bent-seated"));
+    expect(buildFigure("straight-arm-pulldown", { bench: "incline" })).toEqual(buildFigure("straight-arm-pulldown-incline"));
+  });
+  it("equipment: dumbbells in both hands (front view), kettlebells, a bar on the back or the hips", () => {
+    const db = buildFigure("lateral-raise", { equipmentProp: "db" })!.props as any[];
+    expect(db.filter((p) => p.db).map((p) => p.db).sort()).toEqual(["haL", "haR"]);
+    expect((buildFigure("row-bent-free", { equipmentProp: "kb" })!.props as any[]).some((p) => p.kb === "ha")).toBe(true);
+    expect((buildFigure("lunge", { equipmentProp: "bar" })!.props as any[]).some((p) => p.pad === "sh")).toBe(true);
+    expect((buildFigure("hip-thrust")!.props as any[]).some((p) => p.pad === "hip")).toBe(true);
+    expect((buildFigure("curl-hammer", { grip: "neutral" })!.props as any[]).some((p) => p.db && p.turn)).toBe(true);
+  });
+  it("one arm, side view: the free hand rests where the exercise puts it", () => {
+    const s = buildFigure("kickback-bent-seated", { oneArm: true, freeHand: "kn" })!, j = joints(s, "A");
+    expect(s.props!.some((p: any) => p.hand2 === "kn")).toBe(true);
+    expect(j.ha2[0]).toBeCloseTo(j.kn[0], 0);
+  });
+  it("a crunch curls the upper back while the hips stay down", () => {
+    const s = buildFigure("crunch")!, a = joints(s, "A"), b = joints(s, "B");
+    expect(b.hip).toEqual(a.hip);
+    expect(Math.abs(b.mid[1] - a.mid[1])).toBeLessThan(1.5);
+    expect(b.sh[1]).toBeLessThan(a.sh[1] - 8);
+  });
+  it("a decline bench leg roller gets no plate", () => {
+    const f = withPlates(buildFigure("press-decline"), "barbell")!;
+    expect((f.props as any[]).filter((p) => p.r === PLATE_R).length).toBe(1);
   });
 });
 

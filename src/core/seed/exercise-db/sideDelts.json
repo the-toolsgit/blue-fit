@@ -27,7 +27,7 @@
   "why": "Side delts, loaded the whole way.",
   "setup": [
    "Pulley low, cable in front of you.",
-   "Stand tall, free hand on the machine."
+   "Stand tall, free hand on the machine, elbow slightly bent."
   ],
   "form": [
    "Start with your hand across your body (stretch).",
@@ -97,7 +97,7 @@
   "why": "Leaning away gives a longer range of motion.",
   "setup": [
    "Pulley low. Hold the machine, lean away 15–30°.",
-   "Handle in the other hand."
+   "Handle in the other hand, elbow slightly bent."
   ],
   "form": [
    "Start with your hand across your body.",
@@ -139,12 +139,15 @@
   "jobs": {
    "sideDelts": "raise"
   },
+  "stretch": [
+   "sideDelts"
+  ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "why": "Leaning in makes the top of the raise hardest.",
   "setup": [
    "Pulley low. Hold the machine, lean in toward it 15–30°.",
-   "Handle in the other hand."
+   "Handle in the other hand, elbow slightly bent."
   ],
   "form": [
    "Start with your hand across your body.",
@@ -194,7 +197,7 @@
   "why": "Cable behind you: side delts work stretched.",
   "setup": [
    "Pulley low, ankle cuff on your wrist.",
-   "Stand side-on, cable running behind your back."
+   "Stand side-on, cable running behind your back, elbow slightly bent."
   ],
   "form": [
    "Raise your arm out to shoulder height, elbow leading.",
@@ -224,7 +227,8 @@
   "name": "DB Lateral Raise",
   "aliases": [
    "Side Lateral Raise",
-   "Standing Dumbbell Lateral Raise"
+   "Standing Dumbbell Lateral Raise",
+   "Side Raise"
   ],
   "equipment": "dumbbell",
   "loadMode": "perHand",
@@ -301,7 +305,7 @@
   "heavyWhy": "single-joint",
   "why": "Sitting stops you from swinging.",
   "setup": [
-   "Sit at the end of a bench, dumbbells at your sides."
+   "Sit at the end of a bench, dumbbells at your sides, elbows slightly bent."
   ],
   "form": [
    "Raise out to the sides to shoulder height."
@@ -347,10 +351,10 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "One arm, free hand holding on for balance.",
+  "why": "One arm at a time: steadier, each side works alone.",
   "setup": [
    "Hold a bench or rack with your free hand.",
-   "Dumbbell at your side."
+   "Dumbbell at your side, elbow slightly bent."
   ],
   "form": [
    "Raise out to the side to shoulder height."
@@ -367,7 +371,12 @@
   "bodyRegion": "upper",
   "figureTemplate": "lateral-raise",
   "figureAdjust": {
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": [
+    30,
+    62,
+    1
+   ]
   },
   "source": {
    "db": "free-exercise-db",
@@ -394,10 +403,10 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Lean away so the dumbbell is harder at the bottom.",
+  "why": "Lean away: the top of the raise gets harder.",
   "setup": [
    "Hold a post with one hand, lean away 15–30°.",
-   "Dumbbell in the free hand."
+   "Dumbbell in the free hand, elbow slightly bent."
   ],
   "form": [
    "Raise out to shoulder height."
@@ -444,10 +453,10 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Lean in toward a post: the top stays hard.",
+  "why": "Lean in toward a post: the start of the raise gets harder.",
   "setup": [
    "Hold a post, feet close to it, lean your body in.",
-   "Dumbbell in the outside hand."
+   "Dumbbell in the outside hand, elbow slightly bent."
   ],
   "form": [
    "Raise out to shoulder height."
@@ -498,7 +507,7 @@
   "why": "Lying on your side makes the start of the raise hard.",
   "setup": [
    "Lie on your side on a flat bench.",
-   "Top arm across your body, dumbbell near your belly."
+   "Top arm across your body, dumbbell near your belly, elbow slightly bent."
   ],
   "form": [
    "Raise the arm up until it points at the ceiling.",
@@ -556,13 +565,13 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Side-lying on an incline bench.",
+  "why": "Side-lying on an incline: hardest low and in the middle of the raise.",
   "setup": [
    "Lie on your side on an incline bench.",
-   "Top arm across your body, dumbbell near your belly."
+   "Top arm across your body, dumbbell near your belly, elbow slightly bent."
   ],
   "form": [
-   "Raise your arm out and up to about shoulder height.",
+   "Raise your arm up until it points at the ceiling.",
    "Lower back across your body."
   ],
   "tips": [],
@@ -570,7 +579,7 @@
    "Rolling your body.",
    "Swinging."
   ],
-  "rangeOfMotion": "Arm across your body → raised to the side",
+  "rangeOfMotion": "Arm across your body → pointing up",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -606,9 +615,9 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Side raise from the front of the hips to overhead.",
+  "why": "Side raise all the way overhead: a longer range of motion.",
   "setup": [
-   "Light dumbbells in front of your hips."
+   "Light dumbbells in front of your hips, elbows slightly bent."
   ],
   "form": [
    "Raise out to the sides and keep going until your hands meet overhead.",
@@ -617,14 +626,15 @@
   "tips": [],
   "avoid": [
    "Swinging.",
-   "Going too heavy to reach the top."
+   "Going too heavy to reach the top.",
+   "Raising into a pinch in your shoulder."
   ],
   "rangeOfMotion": "Hands in front of hips → overhead",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "lateral-raise-full",
+  "figureTemplate": "lateral-raise-overhead",
   "source": {
    "url": "https://generationiron.com/jeff-nippard-shoulder-exercises/"
   },
@@ -660,6 +670,7 @@
   "heavyWhy": "single-joint",
   "why": "Side delts to shoulder height, then traps above.",
   "setup": [
+   "Stand tall, dumbbells at your sides, elbows slightly bent.",
    "Lighter dumbbells than a normal side raise."
   ],
   "form": [
@@ -667,7 +678,8 @@
   ],
   "tips": [],
   "avoid": [
-   "Swinging the weight up."
+   "Swinging the weight up.",
+   "Raising into a pinch in your shoulder."
   ],
   "rangeOfMotion": "Arms at your sides → almost overhead",
   "tempo": "Up 1 s · Down 3 s",
@@ -812,7 +824,7 @@
   "heavyWhy": "single-joint",
   "why": "Raise between front and side; easy on the shoulders.",
   "setup": [
-   "Light dumbbells at your sides, thumbs up."
+   "Light dumbbells at your sides, thumbs up, elbows slightly bent."
   ],
   "form": [
    "Raise your arms about 30° in front of your sides to shoulder height."
@@ -859,7 +871,7 @@
   "heavyWhy": "single-joint",
   "why": "Side raise and front raise in one rep.",
   "setup": [
-   "Stand tall, dumbbells at your sides."
+   "Stand tall, dumbbells at your sides, elbows slightly bent."
   ],
   "form": [
    "Raise out to the sides to shoulder height, then sweep them to the front.",
@@ -870,7 +882,7 @@
    "Swinging.",
    "Going too heavy."
   ],
-  "rangeOfMotion": "Arms at your sides → shoulder height",
+  "rangeOfMotion": "Arms at your sides → shoulder height, sweep to the front",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -907,7 +919,7 @@
   "heavyWhy": "single-joint",
   "why": "One rep to the front, the next to the side.",
   "setup": [
-   "Stand tall, dumbbells at your sides."
+   "Stand tall, dumbbells at your sides, elbows slightly bent."
   ],
   "form": [
    "Raise to the front to shoulder height, lower.",
@@ -946,6 +958,10 @@
    },
    {
     "group": "traps",
+    "weight": 0.5
+   },
+   {
+    "group": "biceps",
     "weight": 0.5
    }
   ],
@@ -998,6 +1014,10 @@
    {
     "group": "traps",
     "weight": 0.5
+   },
+   {
+    "group": "biceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
@@ -1008,7 +1028,7 @@
   "heavyWhy": "small muscles drive it",
   "why": "Upright row with steady cable tension.",
   "setup": [
-   "Pulley low, bar or rope, stand close."
+   "Pulley low, bar or rope, stand close. With a bar, hands shoulder width or wider."
   ],
   "form": [
    "Pull up along your body, elbows leading, until your upper arms are level with your shoulders."
@@ -1018,7 +1038,8 @@
   ],
   "avoid": [
    "Pulling higher than your shoulders.",
-   "Swinging."
+   "Swinging.",
+   "Pulling through a pinch in your shoulder."
   ],
   "rangeOfMotion": "Hands at thighs → upper arms level with shoulders",
   "tempo": "Up 1 s · Down 3 s",
@@ -1055,6 +1076,10 @@
    {
     "group": "traps",
     "weight": 0.5
+   },
+   {
+    "group": "biceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
@@ -1073,7 +1098,8 @@
   "tips": [],
   "avoid": [
    "Pulling higher than your shoulders.",
-   "Swinging."
+   "Swinging.",
+   "Pulling through a pinch in your shoulder."
   ],
   "rangeOfMotion": "Dumbbells at thighs → upper arms level with shoulders",
   "tempo": "Up 1 s · Down 3 s",
@@ -1106,6 +1132,10 @@
    {
     "group": "traps",
     "weight": 0.5
+   },
+   {
+    "group": "biceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
@@ -1124,7 +1154,8 @@
   "tips": [],
   "avoid": [
    "Pulling higher than your shoulders.",
-   "Swinging."
+   "Swinging.",
+   "Pulling through a pinch in your shoulder."
   ],
   "rangeOfMotion": "Dumbbell at thigh → upper arm level with shoulder",
   "tempo": "Up 1 s · Down 3 s",
@@ -1134,7 +1165,8 @@
   "figureTemplate": "upright-row",
   "figureAdjust": {
    "equipmentProp": "db",
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": "hipL"
   },
   "source": {
    "db": "free-exercise-db",
@@ -1156,6 +1188,10 @@
    {
     "group": "traps",
     "weight": 0.5
+   },
+   {
+    "group": "biceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
@@ -1174,12 +1210,13 @@
   "tips": [],
   "avoid": [
    "Pulling higher than your shoulders.",
-   "Swinging."
+   "Swinging.",
+   "Pulling through a pinch in your shoulder."
   ],
   "rangeOfMotion": "Bar at thighs → upper arms level with shoulders",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "upright-row-smith",
   "source": {
@@ -1204,6 +1241,10 @@
    {
     "group": "traps",
     "weight": 0.5
+   },
+   {
+    "group": "biceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
@@ -1214,7 +1255,7 @@
   "heavyWhy": "small muscles drive it",
   "why": "One-arm upright row on the Smith bar.",
   "setup": [
-   "Stand side-on to the bar, one hand in the middle of it."
+   "Face the bar, one hand on it a bit wider than your shoulder, free hand off."
   ],
   "form": [
    "Pull up along your body, elbows leading, until your upper arms are level with your shoulders."
@@ -1222,12 +1263,13 @@
   "tips": [],
   "avoid": [
    "Pulling higher than your shoulders.",
-   "Swinging."
+   "Swinging.",
+   "Pulling through a pinch in your shoulder."
   ],
   "rangeOfMotion": "Hand at thigh → upper arm level with shoulder",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "upright-row-smith",
   "figureAdjust": {
@@ -1262,6 +1304,9 @@
    "sideDelts": "raise",
    "traps": "mid/lower"
   },
+  "stretch": [
+   "sideDelts"
+  ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "why": "Both arms up in a Y: side delts, with the lower traps helping.",
@@ -1316,6 +1361,9 @@
    "sideDelts": "raise",
    "traps": "mid/lower"
   },
+  "stretch": [
+   "sideDelts"
+  ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "why": "One arm up in a Y, cable across the body: side delts, with the lower traps helping.",

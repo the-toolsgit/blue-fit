@@ -81,4 +81,57 @@ describe("IdbAdapter", () => {
     await db.replaceAll(await db.exportAll(), { migrations: ["a", "b"] });
     expect(await db.getMeta("migrations")).toEqual(["a", "b"]);
   });
+  it("replaceAll is all or nothing: a bad row leaves the old data", async () => {
+    const db = new IdbAdapter("aon-" + Math.random());
+    await db.init(buildSeed);
+    await db.put("sessions", session("good"));
+    const d = await db.exportAll();
+    const bad = { ...d, sessions: [session("n1"), { ...session("x"), id: undefined as unknown as string }] };
+    await expect(db.replaceAll(bad)).rejects.toBeTruthy();
+    expect((await db.all("sessions")).map((x) => x.id)).toEqual(["good"]);
+  });
+  it("init never clears saved workouts when the exercises are missing", async () => {
+    const name = "noex-" + Math.random();
+    const db = new IdbAdapter(name);
+    await db.init(buildSeed);
+    await db.put("sessions", session("keep"));
+    for (const e of await db.all("exercises")) await db.remove("exercises", e.id);
+    const again = new IdbAdapter(name);
+    await again.init(buildSeed);
+    expect((await again.all("sessions")).map((x) => x.id)).toEqual(["keep"]);
+    expect(await again.all("exercises")).toHaveLength(35);
+  });
+  it("keeps the rest timer through launch migrations, clears it on import", async () => {
+    const db = new IdbAdapter("rt-" + Math.random());
+    await db.init(buildSeed);
+    await db.setMeta("restTimer", { endsAt: 1 });
+    await db.replaceAll(await db.exportAll(), { migrations: ["m"] }, { keepRestTimer: true });
+    expect(await db.getMeta("restTimer")).toEqual({ endsAt: 1 });
+    await db.replaceAll(await db.exportAll());
+    expect(await db.getMeta("restTimer")).toBeUndefined();
+  });
+  it("an accent that no longer exists loads as blue", async () => {
+    const db = new IdbAdapter("acc-" + Math.random());
+    await db.init(buildSeed);
+    await db.saveSettings({ ...(await db.getSettings()), accent: "green" as never });
+    expect((await db.getSettings()).accent).toBe("blue");
+  });
+  it("a write whose transaction is lost (iOS background) runs once more and is saved", async () => {
+    const db = new IdbAdapter("retry-" + Math.random());
+    await db.init(buildSeed);
+    const conn = await (db as unknown as { db(): Promise<IDBDatabase> }).db();
+    const real = conn.transaction.bind(conn);
+    let first = true;
+    conn.transaction = ((names: string | string[], mode?: IDBTransactionMode) => {
+      const tx = real(names, mode);
+      if (first) {
+        first = false;
+        const os = tx.objectStore.bind(tx);
+        tx.objectStore = ((n: string) => { const st = os(n); const put = st.put.bind(st); st.put = ((v: unknown) => { const r = put(v); tx.abort(); return r; }) as typeof st.put; return st; }) as typeof tx.objectStore;
+      }
+      return tx;
+    }) as typeof conn.transaction;
+    await db.put("sessions", session("retried"));
+    expect((await db.all("sessions")).map((x) => x.id)).toContain("retried");
+  });
 });

@@ -9,3 +9,6 @@ docs/source/
 # Dev preview images written by scripts/preview-*.ts
 /*.png
 
+# Audit reports: raw auditor and verifier files, and private findings, stay on this Mac
+docs/audits/work/
+docs/audits/private/

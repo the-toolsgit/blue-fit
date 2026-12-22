@@ -21,9 +21,9 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Rear delts.",
+  "why": "Rear delts in a fixed path.",
   "setup": [
-   "Chest on the pad, handles at shoulder height.",
+   "Chest on the pad, handles at shoulder height, palms facing in if the handles allow.",
    "Elbows slightly bent."
   ],
   "form": [
@@ -46,7 +46,7 @@
    "goals": [
     "growth"
    ],
-   "why": "Top-rated rear-delt exercise: stable and easy to push hard.",
+   "why": "Top-rated rear-delt exercise: steady tension all the way.",
    "source": {
     "url": "https://barbend.com/news/best-worst-shoulder-exercises-tier-list/",
     "url2": "https://generationiron.com/jeff-nippard-shoulder-exercises/"
@@ -91,11 +91,11 @@
   "heavyWhy": "single-joint",
   "why": "Rear delt, one arm, longer range.",
   "setup": [
-   "Sit sideways, the machine on your other side.",
+   "Sit sideways, the machine on your free-hand side.",
    "Reach across your chest to the handle, elbow slightly bent."
   ],
   "form": [
-   "Swing your arm out and back at shoulder height.",
+   "Sweep your arm out and back at shoulder height.",
    "Return across your chest to the stretch."
   ],
   "tips": [
@@ -145,7 +145,7 @@
    "Far hand on the handle, across your body."
   ],
   "form": [
-   "Swing out and back at shoulder height, elbow slightly bent.",
+   "Sweep out and back at shoulder height, elbow slightly bent.",
    "Return across."
   ],
   "tips": [
@@ -257,10 +257,11 @@
   ],
   "jobs": {
    "rearDelts": "reverse fly",
-   "traps": "mid/lower"
+   "traps": "mid/lower",
+   "back": "upper back"
   },
   "isHeavy": false,
-  "heavyWhy": "single-joint",
+  "heavyWhy": "small muscles drive it",
   "why": "Rear delts and upper back. Good for shoulder health.",
   "setup": [
    "Rope at face height."
@@ -328,11 +329,16 @@
    {
     "group": "back",
     "weight": 0.5
+   },
+   {
+    "group": "biceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
    "rearDelts": "reverse fly",
-   "traps": "mid/lower"
+   "traps": "mid/lower",
+   "back": "upper back"
   },
   "isHeavy": false,
   "heavyWhy": "small muscles drive it",
@@ -387,11 +393,16 @@
    {
     "group": "back",
     "weight": 0.5
+   },
+   {
+    "group": "biceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
    "rearDelts": "reverse fly",
-   "traps": "mid/lower"
+   "traps": "mid/lower",
+   "back": "upper back"
   },
   "isHeavy": false,
   "heavyWhy": "small muscles drive it",
@@ -415,7 +426,7 @@
   "rangeOfMotion": "Arms straight → bar at upper chest",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "row-bent-barbell",
   "figureAdjust": {
@@ -452,14 +463,13 @@
   "why": "Chest on the bench: no swinging.",
   "setup": [
    "Lie face down on an incline bench.",
-   "Arms hanging, palms facing each other."
+   "Arms hanging, palms facing each other, elbows slightly bent."
   ],
   "form": [
    "Raise your arms out to the sides until level with your body."
   ],
   "tips": [],
   "avoid": [
-   "Swinging your body.",
    "Squeezing your shoulder blades instead of moving your arms."
   ],
   "rangeOfMotion": "Arms hanging → level with your body",
@@ -475,8 +485,9 @@
  },
  {
   "id": "lying-rear-delt-raise",
-  "name": "Lying Rear Delt Raise",
+  "name": "Flat-bench Rear Delt Raise",
   "aliases": [
+   "Lying Rear Delt Raise",
    "Dumbbell Lying Rear Lateral Raise",
    "Prone Rear Delt Raise"
   ],
@@ -494,16 +505,15 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Lying face down on a flat or slightly raised bench.",
+  "why": "Chest on the bench: no swinging.",
   "setup": [
-   "Lie face down, arms hanging, palms facing each other."
+   "Lie face down on a flat bench, arms hanging, palms facing each other, elbows slightly bent."
   ],
   "form": [
    "Raise your arms out to the sides until your elbows reach shoulder height."
   ],
   "tips": [],
   "avoid": [
-   "Swinging your body.",
    "Squeezing your shoulder blades instead of moving your arms."
   ],
   "rangeOfMotion": "Arms hanging → elbows at shoulder height",
@@ -544,10 +554,11 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "One arm, face down; hold the bench with the other.",
+  "why": "One arm, chest on the bench: each side works alone.",
   "setup": [
    "Lie face down on a flat or slightly raised bench.",
-   "Free hand holds the bench leg."
+   "Free hand holds the bench leg.",
+   "Elbow slightly bent, fixed."
   ],
   "form": [
    "Raise your arm out to the side until your elbow reaches shoulder height."
@@ -596,15 +607,14 @@
   "heavyWhy": "single-joint",
   "why": "Forehead on a bench keeps your body still.",
   "setup": [
-   "Bend forward, forehead on an incline bench.",
-   "Arms hanging, palms facing each other."
+   "Bend forward until your chest is almost level with the floor, forehead on an incline bench.",
+   "Arms hanging, palms facing each other, elbows slightly bent."
   ],
   "form": [
    "Raise your arms out to the sides until level with your body."
   ],
   "tips": [],
   "avoid": [
-   "Swinging your body.",
    "Squeezing your shoulder blades instead of moving your arms."
   ],
   "rangeOfMotion": "Arms hanging → level with your body",
@@ -641,7 +651,7 @@
   "heavyWhy": "single-joint",
   "why": "The basic free-weight rear-delt move.",
   "setup": [
-   "Bend forward, back flat, knees soft.",
+   "Bend forward until your chest is almost level with the floor, back flat, knees soft.",
    "Arms hanging, elbows slightly bent."
   ],
   "form": [
@@ -684,10 +694,10 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Seated and bent forward, chest near your knees.",
+  "why": "Sitting keeps your legs out of it.",
   "setup": [
    "Sit at the end of a bench, lean forward, back flat.",
-   "Dumbbells behind your calves."
+   "Dumbbells behind your calves, elbows slightly bent."
   ],
   "form": [
    "Raise your arms out to the sides until level with your body."
@@ -737,7 +747,8 @@
   "why": "Bent-over rear-delt raise with crossed low cables.",
   "setup": [
    "Sit on a bench end, chest on your thighs.",
-   "Low pulleys, cables crossed under your knees."
+   "Low pulleys, cables crossed under your knees.",
+   "Elbows slightly bent, fixed."
   ],
   "form": [
    "Raise your arms out to the sides until level with your body."
@@ -787,8 +798,8 @@
   "heavyWhy": "single-joint",
   "why": "One arm, bent over, cable from low.",
   "setup": [
-   "Low pulley, handle in your far hand.",
-   "Bend forward, free hand on your thigh."
+   "Low pulley, handle in your far hand, elbow slightly bent.",
+   "Bend forward until your chest is almost level with the floor, free hand on your thigh."
   ],
   "form": [
    "Raise your arm out to the side until level with your body.",

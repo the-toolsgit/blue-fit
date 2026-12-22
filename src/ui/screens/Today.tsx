@@ -7,7 +7,7 @@ import { createSessionFromDay } from "../../core/session";
 import { MANUAL_WHY } from "../../core/failure";
 import { ExtraTag, FailFlame, useWeekExtraSets, useWeekFailure } from "../components/FailFlame";
 import { slotsMinutes } from "../../core/timeEstimate";
-import { addDays, localDate, weekOrder, weekStart, WEEKDAY_LONG } from "../../core/util";
+import { localDate, weekOrder, weekStart, WEEKDAY_LONG } from "../../core/util";
 import { reducedMotion } from "../device";
 import { Figure } from "../components/Figure";
 import { tempoTiming } from "../../core/figure/tempo";
@@ -29,9 +29,10 @@ import { SpotlightDone } from "../components/SpotlightDone";
 const LONG = WEEKDAY_LONG;
 
 export function TodayScreen() {
-  const { routine, exMap, finished, active, saveSession, saveRoutine, settings, backup, markBackup, snoozeBackup, exportAll, toast, targets } = useStore();
+  const { routine, exMap, finished, active, saveSession, saveRoutine, settings, backup, markBackup, snoozeBackup, backupParts, toast, targets, persisted } = useStore();
   const since = daysSince(backup.lastAt);
-  const remind = finished.length > 0 && (since == null || since >= REMIND_AFTER_DAYS) && !(backup.snoozedUntil && backup.snoozedUntil > new Date().toISOString());
+  // Storage the browser may clear (not persisted): remind after a week
+  const remind = finished.length > 0 && (since == null || since >= (persisted === false ? 7 : REMIND_AFTER_DAYS)) && !(backup.snoozedUntil && backup.snoozedUntil > new Date().toISOString());
   const sd = settings.weekStartDay;
   const now = new Date();
   const todayWd = now.getDay();
@@ -60,9 +61,10 @@ export function TodayScreen() {
   const suggestion = useMemo(() => {
     if (active || !settings.deloadSuggestions || spotlightActive(spotWeek) || deloading) return null;
     if (routine?.spotlight && spotWeek != null && spotWeek > SPOTLIGHT_WEEKS) {
-      const since = routine.spotlight.start;
-      const tookOne = finished.some((x) => x.deload && x.routineId === routine.id && x.date >= addDays(since, 35));
-      const dismissed = !!settings.deloadDismissedAt && settings.deloadDismissedAt >= addDays(since, 35);
+      // Week 6 moves one week later for each deload pause in the block: judge each date by its own block week
+      const inWeek6 = (date: string, before: typeof finished) => (spotlightWeek(routine, date, before) ?? 0) >= SPOTLIGHT_WEEKS;
+      const tookOne = finished.some((x) => x.deload && x.routineId === routine.id && inWeek6(x.date, finished.filter((y) => y.date < x.date)));
+      const dismissed = !!settings.deloadDismissedAt && inWeek6(settings.deloadDismissedAt, finished);
       if (!tookOne && !dismissed) return { reason: "spotlight" as const };
     }
     return deloadSuggestion(finished, routine, exMap, settings, today);
@@ -122,7 +124,7 @@ export function TodayScreen() {
         <div className="glass row" role="status" style={{ padding: "8px 8px 8px 14px", marginBottom: 12, borderRadius: 16, borderColor: "color-mix(in srgb, var(--warn) 45%, transparent)" }}>
           <span style={{ color: "var(--warn)" }}><Icon name="download" size={20} /></span>
           <span className="grow" style={{ fontSize: 13 }}>{since == null ? "You haven't backed up your workouts yet." : `Last backup ${since} days ago.`}</span>
-          <button className="btn btn-ghost hit" style={{ minHeight: 38, padding: "0 12px", fontSize: 14 }} onClick={async () => { try { await downloadBackup(await exportAll()); markBackup(); toast({ kind: "info", title: "Backup exported" }); } catch { toast({ kind: "error", title: "Couldn't export", body: "Try Copy in Settings." }); } }}>Back up</button>
+          <button className="btn btn-ghost hit" style={{ minHeight: 38, padding: "0 12px", fontSize: 14 }} onClick={async () => { try { await downloadBackup(...(await backupParts())); markBackup(); toast({ kind: "info", title: "Backup exported" }); } catch { toast({ kind: "error", title: "Couldn't export", body: "Try Copy in Settings." }); } }}>Back up</button>
           <button className="icon-btn" aria-label="Remind me in a week" onClick={() => snoozeBackup(7)}><Icon name="close" size={18} /></button>
         </div>
       )}
@@ -131,7 +133,7 @@ export function TodayScreen() {
         {weekOrder(1).map((d) => {
           const sel = d === wd, td = d === todayWd;
           return (
-            <button key={d} role="tab" aria-selected={sel} onClick={() => setWd(d)}
+            <button key={d} role="tab" aria-selected={sel} onClick={() => setWd(d)} aria-label={`${LONG[d]}${td ? ", today" : ""}${doneDays.get(d) ? ", done" : skipped(d) ? ", missed" : ""}`}
               style={{ minHeight: 50, borderRadius: 13, display: "grid", placeItems: "center", gap: 2, transition: "all .25s var(--ease)",
                 background: sel ? "linear-gradient(140deg,var(--neon),var(--neon-2))" : "transparent", color: sel ? "var(--on-neon)" : td ? "var(--neon-ink)" : "var(--muted)",
                 boxShadow: sel ? "0 0 20px -4px var(--glow)" : "none" }}>
@@ -148,7 +150,7 @@ export function TodayScreen() {
           <div className="fig-stage"><Figure spec={REST} size={170} speed={0.5} label="Resting figure" /></div>
           <h1 className="title-xl neon-grad">Rest day</h1>
           <p className="muted" style={{ maxWidth: 300 }}>Walk if you like, but keep it easy.</p>
-          <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>Training anyway? Pick a day above.</p>
+          <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>{routine?.days.some((d) => d.slots.length) ? "Training anyway? Pick a day above." : "No plan yet: make one on the Plan tab."}</p>
         </section>
       ) : (
         <>
@@ -167,9 +169,9 @@ export function TodayScreen() {
             </div>
             <div className="muted" style={{ fontSize: 12, textAlign: "right", minHeight: 18, transition: "opacity .3s" }} key={heroEx?.id}>{heroEx?.name}</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginTop: 10 }}>
-              {[[slots.length, "exercises"], [sets, "sets"], [`~${slotsMinutes(slots)}`, "min"]].map(([v, l]) => (
+              {[[slots.length, "exercises"], [sets, "sets"], [`~${slotsMinutes(slots.map((s) => ({ ...s, sets: slotSets(s.sets, s.id), dropSet: s.dropSet && !deloading })))}`, "min"]].map(([v, l]) => (
                 <div key={l} style={{ padding: "10px 12px", borderRadius: 14, background: "var(--surface-2)", border: "1px solid var(--line)" }}>
-                  <div className="mono" style={{ fontSize: 24, lineHeight: 1.1 }}>{v}</div>
+                  <div className="mono" style={{ fontSize: 24, lineHeight: 1.1, color: l === "sets" && deloading ? "var(--neon-2)" : undefined }}>{v}</div>
                   <div className="eyebrow" style={{ fontSize: 10, marginTop: 2 }}>{l}</div>
                 </div>
               ))}
@@ -178,13 +180,13 @@ export function TodayScreen() {
 
           <h2 className="section-title">Exercises</h2>
           <div className="glass" style={{ padding: 4 }}>
-              <SortableDayList slots={slots} exMap={exMap} onOpen={(s) => setOpen(s.exerciseId)}
+              <SortableDayList slots={slots} exMap={exMap} onOpen={(s) => setOpen(s.id)}
                 onMove={(from, to) => routine && day && saveRoutine(moveSlot(routine, day.id, from, to))}
                 row={(s, ex, i) => <>
                   <span className="mono muted" style={{ width: 18, fontSize: 13 }}>{i + 1}</span>
                   <Figure spec={ex.figure} size={40} still className="thin" />
                   <span className="grow">
-                    <span style={{ display: "block", fontWeight: 600 }}>{ex.name} {ex.isHeavy && <span className="star">★</span>}<FailFlame why={fail?.get(s.id)} /></span>
+                    <span style={{ display: "block", fontWeight: 600 }}>{ex.name} {ex.isHeavy && <span className="star" role="img" aria-label="key lift">★</span>}<FailFlame why={fail?.get(s.id)} /></span>
                     <span className="muted" style={{ fontSize: 13 }}>{s.supersetGroup && <span className="ss-ink">Superset {s.supersetGroup} · </span>}{s.notes ?? ex.muscles.join(", ")}</span>
                   </span>
                   <span className="mono" style={{ fontSize: 15, whiteSpace: "nowrap", color: deloading ? "var(--neon-2)" : undefined }}>{!deloading && <ExtraTag why={extra?.get(s.id)} />}{slotSets(s.sets, s.id)} × {repRange(s.repMin, s.repMax, ex.measure === "time")}{s.dropSet && !s.supersetGroup && !deloading && <span className="drop-tag">+drop</span>}</span>
@@ -201,8 +203,8 @@ export function TodayScreen() {
           </button>
         </Dock>
       )}
-      {(() => { const os = slots.find((s) => s.exerciseId === open);
-        return <ExerciseSheet id={open} onClose={() => setOpen(null)} failWhy={fail?.get(os?.id ?? "")} whyOverride={os?.whyOverride} tipsOverride={os?.tipsOverride} />; })()}
+      {(() => { const os = slots.find((s) => s.id === open);
+        return <ExerciseSheet id={os?.exerciseId ?? null} onClose={() => setOpen(null)} failWhy={fail?.get(os?.id ?? "")} whyOverride={os?.whyOverride} tipsOverride={os?.tipsOverride} />; })()}
     </div>
   );
 }

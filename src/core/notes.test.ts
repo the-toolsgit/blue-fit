@@ -19,7 +19,10 @@ describe("workout notes", () => {
     expect(note.text).toContain("45, last time 50");
   });
   it("above the range suggests a heavier weight; below suggests lighter", () => {
-    const up = workoutNotes(session("2026-11-08", [entry([set(40, 15), set(40, 15)])]), [], exMap).find((x) => x.kind === "above")!;
+    // Past the top once is a one-off: no "go heavier" (Leo, Nov 18 2026); two workouts in a row: go heavier
+    expect(kinds(session("2026-11-08", [entry([set(40, 15), set(40, 15)])]), [])).not.toContain("above");
+    const prev = session("2026-11-01", [entry([set(40, 12), set(40, 12)])]);
+    const up = workoutNotes(session("2026-11-08", [entry([set(40, 15), set(40, 15)])]), [prev], exMap).find((x) => x.kind === "above")!;
     expect(up.text).toMatch(/Try \d+ next time/);
     expect(workoutNotes(session("2026-11-08", [entry([set(60, 7), set(60, 7)])]), [], exMap).find((x) => x.kind === "below")!.text).toMatch(/^You got 7 reps at 60 on every set, but the plan says 10–12\. Try \d+ next time\.$/);
     expect(kinds(session("2026-11-08", [entry([set(50, 11), set(50, 10)])]), [])).toEqual([]);
@@ -35,6 +38,20 @@ describe("workout notes", () => {
     expect(weightFor(300, 12, ex)).toBe(200); // 204.5 → round number below: 200, not 200 + 5
     expect(weightFor(40, 10, ex)).toBe(25); // under 40 lb: the exercise's 5 lb step
 
+  });
+  it("assisted: the effort note never says add weight", () => {
+    const a = { ...ex, id: "a", assisted: true } as Exercise;
+    const m = new Map([[a.id, a]]);
+    const e = entry([set(50, 8), set(50, 8), set(50, 18, "failure")], { exerciseId: "a" });
+    const note = workoutNotes(session("2026-11-08", [e]), [], m).find((x) => x.kind === "effort")!;
+    expect(note.text).toContain("less help");
+    expect(note.text).not.toContain("add");
+  });
+  it("holds: no Epley weight notes (too heavy / go heavier)", () => {
+    const h = { ...ex, id: "h", measure: "time" } as Exercise;
+    const m = new Map([[h.id, h]]);
+    const e = entry([set(20, 5), set(20, 5)], { exerciseId: "h", repMin: 30, repMax: 60 });
+    expect(workoutNotes(session("2026-11-08", [e]), [], m).map((x) => x.kind)).not.toContain("below");
   });
 });
 

@@ -1,7 +1,7 @@
 // App state: an in-memory snapshot of storage, updated optimistically and written through
 // after every change (writes are queued so they land in order).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { applyMigrations, IMPORT_SKIP } from "../core/migrations";
+import { applyMigrations, importDone } from "../core/migrations";
 import { localDate } from "../core/util";
 import type { StorageAdapter, TableName, Tables } from "../core/storage/StorageAdapter";
 import { DEFAULT_SETTINGS, type AppData, type Exercise, type RestTimer, type Routine, type Session, type Settings, type VolumeTarget } from "../core/types";
@@ -39,8 +39,15 @@ interface Store extends AppData {
   deleteRoutine(id: string): void;
   deleteExercise(id: string): void;
   setRestTimer(t: RestTimer | null): void;
-  replaceAll(d: AppData): Promise<void>;
+  /** `migrations`: the backup's done-migrations list (format 3), so an import doesn't re-run them */
+  replaceAll(d: AppData, migrations?: string[]): Promise<void>;
   exportAll(): Promise<AppData>;
+  /** Data and the done-migrations list for a backup file (after pending writes) */
+  backupParts(): Promise<[AppData, string[] | undefined]>;
+  /** Wait for pending writes (before a reload) */
+  flush(): Promise<void>;
+  /** false: the browser didn't grant persistent storage (it may clear the data) */
+  persisted: boolean | undefined;
   toast(t: Omit<Toast, "id">): void;
   toasts: Toast[];
   /** ISO time of the last export/copy, and until when the reminder is snoozed */
@@ -103,8 +110,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       let d = await adapter.exportAll();
       // One-time migrations (each runs once; ids remembered in meta)
       const m = applyMigrations(d, localDate(new Date()), (await adapter.getMeta<string[]>("migrations")) ?? []);
-      if (m.changed) { await adapter.replaceAll(m.data, { migrations: m.done }); d = await adapter.exportAll(); }
+      // (same data, so a running rest timer stays)
+      if (m.changed) { await adapter.replaceAll(m.data, { migrations: m.done }, { keepRestTimer: true }); d = await adapter.exportAll(); }
       else await adapter.setMeta("migrations", m.done);
+      if (m.failed.length) toast({ kind: "warn", title: "An update step failed", body: "Your data is unchanged. Export a backup from Settings." });
       const t = await adapter.getMeta<RestTimer>("restTimer");
       setBackup({ lastAt: (await adapter.getMeta<string>("lastBackupAt")) ?? null, snoozedUntil: (await adapter.getMeta<string>("backupSnoozedUntil")) ?? null });
       setDb(await dbP);
@@ -210,10 +219,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setTimerState(t);
         write(() => adapter.setMeta("restTimer", t ?? undefined));
       },
-      replaceAll: async (d) => {
+      replaceAll: async (d, migrations) => {
         await queue.current;
-        // A backup from an older version (or the raw seed on reset) gets every migration, like a first launch
-        const m = applyMigrations(d, localDate(new Date()), IMPORT_SKIP);
+        // A backup from an older version (or the raw seed on reset) gets every migration it hasn't had yet
+        const m = applyMigrations(d, localDate(new Date()), importDone(migrations));
         await adapter.replaceAll(m.data, { migrations: m.done });
         setData(await adapter.exportAll());
         setTimerState(null);
@@ -222,6 +231,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await queue.current;
         return adapter.exportAll();
       },
+      backupParts: async () => {
+        await queue.current;
+        return [await adapter.exportAll(), await adapter.getMeta<string[]>("migrations")];
+      },
+      flush: async () => { await queue.current; },
+      persisted: adapter.persisted,
     };
   }, [data, settingsView, cat, sessionsView, planView, ready, restTimer, toasts, toast, dismissToast, putRow, write, backup, u, rawStep]);
 

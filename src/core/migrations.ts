@@ -1,5 +1,8 @@
 // One-time data migrations applied on launch. Each runs once (its id is remembered in meta).
+import { clone } from "./util";
 import type { AppData, Exercise, MuscleGroup, Routine } from "./types";
+import builtinUpdates from "./seed/builtin-updates.json";
+import figureUpdates from "./seed/figure-updates.json";
 import { deriveSkipped } from "./session";
 import plainText from "./seed/exercise-text.json";
 import figureFixes from "./seed/figure-fixes.json";
@@ -192,7 +195,9 @@ export const MIGRATIONS: Migration[] = [
       let changed = fixed !== d;
       const exercises = fixed.exercises.map((e) => {
         const old = was[e.id];
-        if (!old || e.isCustom) return e;
+        // Still the Phase 1 text (data from Nov 14–16): left whole for 2026-11-16-plain-exercise-text, which runs
+        // later and writes the same current texts; changing one field here would make that one skip it
+        if (!old || e.isCustom || OLD_TEXT[e.id] === textFingerprint(e)) return e;
         const n: any = { ...e };
         for (const [k, v] of Object.entries(old)) if (JSON.stringify(n[k]) === JSON.stringify(v)) { n[k] = now[e.id][k]; changed = true; }
         return n as Exercise;
@@ -232,7 +237,9 @@ export const MIGRATIONS: Migration[] = [
       let changed = false;
       const exercises = d.exercises.map((e) => {
         const old = was[e.id];
-        if (!old || e.isCustom) return e;
+        // Still the Phase 1 text (data from Nov 14–16): left whole for 2026-11-16-plain-exercise-text, which runs
+        // later and writes the same current texts; changing one field here would make that one skip it
+        if (!old || e.isCustom || OLD_TEXT[e.id] === textFingerprint(e)) return e;
         const n: any = { ...e };
         for (const [k, v] of Object.entries(old)) if (JSON.stringify(n[k]) === JSON.stringify(v)) { n[k] = now[e.id][k]; changed = true; }
         return n as Exercise;
@@ -247,7 +254,9 @@ export const MIGRATIONS: Migration[] = [
     run(d) {
       let changed = false;
       const sessions = d.sessions.map((s) => {
-        if (s.status !== "finished" || s.source !== "app" || s.skipped || s.date < "2026-11-16") return s;
+        // Only the workouts of those days: later ones were finished with skipped saved (none saved = nothing skipped),
+        // so an imported backup's complete workouts are never rewritten from today's plan
+        if (s.status !== "finished" || s.source !== "app" || s.skipped || s.date < "2026-11-16" || s.date > "2026-11-17") return s;
         const sk = deriveSkipped(s, d.routines.find((r) => r.id === s.routineId));
         if (!sk.length) return s;
         changed = true;
@@ -263,7 +272,8 @@ export const MIGRATIONS: Migration[] = [
     run(d) {
       let changed = false;
       const sessions = d.sessions.map((s) => {
-        if (s.status !== "finished" || !s.entries.some((e) => e.sets.some((x) => x.done && !((x.reps ?? 0) > 0)))) return s;
+        // Only workouts from before the fix (Nov 17 2026); later ones are left as saved
+        if (s.status !== "finished" || s.date > "2026-11-17" || !s.entries.some((e) => e.sets.some((x) => x.done && !((x.reps ?? 0) > 0)))) return s;
         changed = true;
         const entries = s.entries.map((e) => ({ ...e, sets: e.sets.filter((x) => !(x.done && !((x.reps ?? 0) > 0))) })).filter((e) => e.sets.length > 0);
         const cleaned = { ...s, entries };
@@ -378,7 +388,7 @@ export const MIGRATIONS: Migration[] = [
     id: "2026-11-18-lean-in-lateral-raise",
     run(d) {
       const add = (extraExercises as unknown as Exercise[]).filter((x) => !d.exercises.some((e) => e.id === x.id));
-      return add.length ? { ...d, exercises: [...d.exercises, ...structuredClone(add)] } : null;
+      return add.length ? { ...d, exercises: [...d.exercises, ...clone(add)] } : null;
     },
   },
   {
@@ -395,7 +405,7 @@ export const MIGRATIONS: Migration[] = [
         if (e.why === old.why) { n.why = t.why; changed = true; }
         if (JSON.stringify(e.form) === JSON.stringify(old.form)) { n.form = t.form; changed = true; }
         if (e.rangeOfMotion === old.range) { n.rangeOfMotion = t.rangeOfMotion; changed = true; }
-        if (e.figure && e.figure.A.ua === 5) { n.figure = structuredClone(t.figure); changed = true; }
+        if (e.figure && e.figure.A.ua === 5) { n.figure = clone(t.figure); changed = true; }
         return n;
       });
       return changed ? { ...d, exercises } : null;
@@ -520,12 +530,15 @@ export const MIGRATIONS: Migration[] = [
     run(d) {
       const add = (extraExercises as unknown as Exercise[]).filter((x) => !d.exercises.some((e) => e.id === x.id));
       let changed = add.length > 0;
+      // The plan swap only when the standing kickback is new here: data that already has it (an imported backup)
+      // keeps the plan as the user left it
+      const isNew = add.some((x) => x.id === "standing-cable-tricep-kickback");
       const routines = d.routines.map((r) => {
-        if (!r.isCurrent || !r.days.some((dy) => dy.slots.some((sl) => sl.exerciseId === "cable-one-arm-tricep-kickback"))) return r;
+        if (!isNew || !r.isCurrent || !r.days.some((dy) => dy.slots.some((sl) => sl.exerciseId === "cable-one-arm-tricep-kickback"))) return r;
         changed = true;
         return { ...r, days: r.days.map((dy) => ({ ...dy, slots: dy.slots.map((sl) => (sl.exerciseId === "cable-one-arm-tricep-kickback" ? { ...sl, exerciseId: "standing-cable-tricep-kickback" } : sl)) })) };
       });
-      return changed ? { ...d, exercises: [...d.exercises, ...structuredClone(add)], routines } : null;
+      return changed ? { ...d, exercises: [...d.exercises, ...clone(add)], routines } : null;
     },
   },
   {
@@ -536,11 +549,12 @@ export const MIGRATIONS: Migration[] = [
       // version's setup (never a copy the user edited).
       const t = (extraExercises as unknown as Exercise[]).find((x) => x.id === "standing-cable-tricep-kickback")!;
       const e = d.exercises.find((x) => x.id === t.id);
-      const known = ["Pulley at chest height. Face the machine, step back.", "Pulley high. Face the machine, feet close to it.", t.setup[0]];
+      // (earlier versions' first setup lines only: a copy with today's line is today's text or the user's edit)
+      const known = ["Pulley at chest height. Face the machine, step back.", "Pulley high. Face the machine, feet close to it."];
       if (!e || e.isCustom || !known.includes(e.setup[0])) return null;
       const keys = ["why", "setup", "form", "tips", "avoid", "figure"] as const;
       if (keys.every((k) => JSON.stringify(e[k]) === JSON.stringify(t[k]))) return null;
-      return { ...d, exercises: d.exercises.map((x) => (x.id === t.id ? { ...x, ...structuredClone(Object.fromEntries(keys.map((k) => [k, t[k]]))) } : x)) };
+      return { ...d, exercises: d.exercises.map((x) => (x.id === t.id ? { ...x, ...clone(Object.fromEntries(keys.map((k) => [k, t[k]]))) } : x)) };
     },
   },
   {
@@ -592,7 +606,7 @@ export const MIGRATIONS: Migration[] = [
     id: "2026-11-21-targets-per-plan",
     run(d) {
       if (!d.routines.some((r) => !r.targets)) return null;
-      return { ...d, routines: d.routines.map((r) => (r.targets ? r : { ...r, targets: structuredClone(d.targets) })) };
+      return { ...d, routines: d.routines.map((r) => (r.targets ? r : { ...r, targets: clone(d.targets) })) };
     },
   },
   {
@@ -607,7 +621,7 @@ export const MIGRATIONS: Migration[] = [
         const a = !e.isCustom ? audit[e.id] : undefined;
         if (!a || !e.figure || !a.was.includes(figureHash(e.figure))) return e;
         changed = true;
-        return { ...e, figure: structuredClone(a.figure) };
+        return { ...e, figure: clone(a.figure) };
       });
       return changed ? { ...d, exercises } : null;
     },
@@ -671,7 +685,7 @@ export const MIGRATIONS: Migration[] = [
         const holds = (e.figure?.props ?? []).filter((p) => "hold" in p && Array.isArray(p.hold)).map((p) => String((p as { hold: number[] }).hold[0]));
         if (holds.join() !== "91,29") return e;
         changed = true;
-        return { ...e, figure: structuredClone(fig) };
+        return { ...e, figure: clone(fig) };
       });
       return changed ? { ...d, exercises } : null;
     },
@@ -703,7 +717,7 @@ export const MIGRATIONS: Migration[] = [
       const exercises = d.exercises.map((e) => {
         if (e.id !== "cable-lateral-raise" || e.isCustom) return e;
         const n = { ...e };
-        if (e.figure && figureHash(e.figure) === "1s8z410") { n.figure = structuredClone(fig); changed = true; }
+        if (e.figure && figureHash(e.figure) === "1s8z410") { n.figure = clone(fig); changed = true; }
         if (e.setup.includes(was)) { n.setup = e.setup.map((x) => (x === was ? now : x)); changed = true; }
         return n;
       });
@@ -926,7 +940,54 @@ export const MIGRATIONS: Migration[] = [
       return { ...d, settings };
     },
   },
+  {
+    // Dec 22 2026: the exercise audit's text, muscle, step and ★ fixes (exercise database and plan seed) reach the
+    // phone copies of built-in exercises, which win over the database on these fields. Each field changes only while it
+    // still holds the earlier app value (its fingerprint in seed/builtin-updates.json): the user's own edits and custom
+    // exercises are never touched. Figures are a separate step.
+    id: "2026-12-22-builtin-text",
+    run: (d) => applyBuiltinUpdates(d, builtinUpdates),
+  },
+  {
+    // Dec 22 2026: the animation audit's figure fixes (templates and database figures, the calf raises' plan figures
+    // starting at the bottom) reach the phone copies whose figure is still the earlier app figure
+    // (seed/figure-updates.json); a figure the user picked, and custom exercises, stay.
+    id: "2026-12-22-builtin-figures",
+    run: (d) => applyBuiltinUpdates(d, figureUpdates),
+  },
+  {
+    // Dec 22 2026: "not safe to take to failure" lives only in the data (it was also a list in failure.ts): the phone
+    // copies of the two built-ins that had it from the list get the flag, like the seed and the database.
+    id: "2026-12-22-unsafe-failure-flag",
+    run(d) {
+      const ids = new Set(["ez-bar-incline-tricep-extension", "single-arm-db-row"]);
+      if (!d.exercises.some((e) => ids.has(e.id) && !e.isCustom && !e.unsafeFailure)) return null;
+      return { ...d, exercises: d.exercises.map((e) => (ids.has(e.id) && !e.isCustom && !e.unsafeFailure ? { ...e, unsafeFailure: true } : e)) };
+    },
+  },
 ];
+
+/** Built-in exercise fields as [fingerprint of an earlier app value, new value] (seed/builtin-updates.json,
+ *  seed/figure-updates.json): a field changes only while it still holds that earlier value. Never custom exercises. */
+function applyBuiltinUpdates(d: AppData, updates: unknown): AppData | null {
+  const up = updates as Record<string, Record<string, [string, unknown][]>>;
+  let changed = false;
+  const exercises = d.exercises.map((e) => {
+    const u = e.isCustom || e.id === "_about" ? undefined : up[e.id];
+    if (!u) return e;
+    let n: Exercise | null = null;
+    for (const [f, pairs] of Object.entries(u)) {
+      const cur = (e as unknown as Record<string, unknown>)[f];
+      if (cur === undefined) continue;
+      const hit = pairs.find(([h]) => h === figureHash(cur));
+      if (hit) { n ??= { ...e }; (n as unknown as Record<string, unknown>)[f] = clone(hit[1]); }
+    }
+    if (!n) return e;
+    changed = true;
+    return n;
+  });
+  return changed ? { ...d, exercises } : null;
+}
 
 type FigureUpdates = Record<string, { was: string[]; figure: Exercise["figure"] }>;
 /** Give app exercises a new figure while theirs is one of the listed fingerprints (`was`). Null if none changed. */
@@ -936,7 +997,7 @@ function replaceAppFigures(d: AppData, updates: FigureUpdates): AppData | null {
     const a = !e.isCustom ? updates[e.id] : undefined;
     if (!a || !e.figure || !a.was.includes(figureHash(e.figure))) return e;
     changed = true;
-    return { ...e, figure: structuredClone(a.figure) };
+    return { ...e, figure: clone(a.figure) };
   });
   return changed ? { ...d, exercises } : null;
 }
@@ -954,16 +1015,24 @@ export const figureHash = (f: unknown): string => {
  *  (the seed already has it); a backup's plan may have been moved back to Monday on purpose. */
 export const IMPORT_SKIP = ["2026-11-16-week-starts-saturday"];
 
+/** Migrations to treat as done when importing a backup: the never-on-import ones, plus every id the backup's phone had
+ *  already run (format 3 backups carry them), so importing an up-to-date backup changes nothing. */
+export const importDone = (backupMigrations?: string[]): string[] => [...new Set([...IMPORT_SKIP, ...(backupMigrations ?? [])])];
+
 /** Run every migration not in `done` on `d`, in order. Returns the data (unchanged object when nothing applied) and
  *  all ids now done. Used at launch, and on import/reset so a backup from an older version is brought up to date too. */
-export function applyMigrations(d: AppData, today: string, done: string[] = []): { data: AppData; done: string[]; changed: boolean } {
+export function applyMigrations(d: AppData, today: string, done: string[] = []): { data: AppData; done: string[]; changed: boolean; failed: string[] } {
   let data = d, changed = false;
   const ids = [...done];
+  const failed: string[] = [];
   for (const m of MIGRATIONS) {
     if (ids.includes(m.id)) continue;
-    const next = m.run(data, today);
+    // One migration that throws on unexpected data is skipped (not marked done, so a fixed build runs it), and the
+    // app still opens on the data as it is, so a backup can be exported
+    let next: AppData | null;
+    try { next = m.run(data, today); } catch { failed.push(m.id); continue; }
     if (next) { data = next; changed = true; }
     ids.push(m.id);
   }
-  return { data, done: ids, changed };
+  return { data, done: ids, changed, failed };
 }

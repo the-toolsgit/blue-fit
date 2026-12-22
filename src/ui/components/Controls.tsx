@@ -3,8 +3,10 @@ import { Icon } from "./Icon";
 
 /** Big −/+ stepper with a typeable value. Swipe across it to change the number: right adds, left takes away, one step
  *  every 24 px (Leo, Nov 21 2026). */
-export function Stepper({ label, value, step, onChange, decimals = true, suffix, min = 0, empty, invalid }: {
+export function Stepper({ label, value, step, onChange, decimals = true, suffix, min = 0, max = Infinity, empty, invalid }: {
   label: string; value: number | null; step: number; onChange: (v: number | null) => void; decimals?: boolean; suffix?: string; min?: number;
+  /** Highest value (the backup file's limit, so an export always imports again) */
+  max?: number;
   /** Highlight in the error red (e.g. a missing value) */
   invalid?: boolean;
   /** Value the first tap jumps to when empty */
@@ -14,7 +16,8 @@ export function Stepper({ label, value, step, onChange, decimals = true, suffix,
   const show = (v: number | null) => (v == null ? "" : String(Math.round(v * 100) / 100));
   const [text, setText] = useState(show(value));
   useEffect(() => setText(show(value)), [value]);
-  const bump = (d: number) => onChange(value == null && empty != null ? empty : Math.max(min, Math.round(((value ?? 0) + d) * 100) / 100));
+  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+  const bump = (d: number) => onChange(value == null && empty != null ? empty : clamp(Math.round(((value ?? 0) + d) * 100) / 100));
   // Swipe: starts once the finger moves 8 px more sideways than up/down; vertical moves still scroll the page
   const drag = useRef<{ x: number; y: number; base: number; on: boolean; last: number } | null>(null);
   const swiped = useRef(false);
@@ -34,7 +37,7 @@ export function Stepper({ label, value, step, onChange, decimals = true, suffix,
       (document.activeElement as HTMLElement | null)?.blur?.();
     }
     const n = Math.trunc(dx / 24);
-    if (n !== d.last) { d.last = n; onChange(Math.max(min, Math.round((d.base + n * step) * 100) / 100)); }
+    if (n !== d.last) { d.last = n; onChange(clamp(Math.round((d.base + n * step) * 100) / 100)); }
   };
   const onPointerEnd = () => { drag.current = null; };
   return (
@@ -44,10 +47,11 @@ export function Stepper({ label, value, step, onChange, decimals = true, suffix,
         // A swipe isn't a tap: no −/+ press and no keyboard after it
         onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }}>
         <button type="button" aria-label={`Decrease ${label}`} onClick={() => bump(-step)}><Icon name="minus" size={24} stroke={2.4} /></button>
-        <input aria-label={label} aria-invalid={invalid || undefined} inputMode={decimals ? "decimal" : "numeric"} value={text} placeholder="—"
+        <input aria-label={suffix ? `${label} (${suffix})` : label} aria-invalid={invalid || undefined} inputMode={decimals ? "decimal" : "numeric"} value={text} placeholder="—"
           onFocus={(e) => { if (drag.current?.on) e.currentTarget.blur(); else e.currentTarget.select(); }}
-          onChange={(e) => setText(e.target.value.replace(/[^0-9.]/g, ""))}
-          onBlur={() => { const n = parseFloat(text); onChange(Number.isFinite(n) ? Math.max(min, decimals ? n : Math.round(n)) : null); }}
+          // A comma is a decimal point too (iPhone keyboards in many regions)
+          onChange={(e) => setText(e.target.value.replace(",", ".").replace(/[^0-9.]/g, ""))}
+          onBlur={() => { const n = parseFloat(text); const v = Number.isFinite(n) ? clamp(decimals ? n : Math.round(n)) : null; setText(show(v)); onChange(v); }}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
         <button type="button" aria-label={`Increase ${label}`} onClick={() => bump(step)}><Icon name="plus" size={24} stroke={2.4} /></button>
       </div>

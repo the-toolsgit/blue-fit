@@ -23,7 +23,9 @@ export function failureInput(routine: Routine, exMap: Map<string, Exercise>, wee
   return { muscles, eligible: failureEligible, applies: failureApplies(goal) };
 }
 
-export function WeekInsight({ routine: plan0, exMap, targets: targets0, weekFail, edit, spotlight: spot0 }: {
+export function WeekInsight({ routine: plan0, exMap, targets: targets0, weekFail, edit, spotlight: spot0, goal: goal0 }: {
+  /** A goal picked but not saved yet (Build my plan, the editor before Save); else the training profile's */
+  goal?: Goal;
   /** Spotlight muscles (Build my plan passes them before the plan is saved): their own range, no recovery rule */
   spotlight?: MuscleGroup[];
   /** Plan tab: change a muscle's target from its card */
@@ -37,7 +39,7 @@ export function WeekInsight({ routine: plan0, exMap, targets: targets0, weekFail
   const view = useMemo(() => (!spot0 && plan0.spotlight ? spotlightView(plan0, targets0, exMap, localDate(new Date()), finished) : null), [spot0, plan0, targets0, exMap, finished]);
   const routine = view?.routine ?? plan0, targets = view?.targets ?? targets0, spotlight = spot0 ?? view?.groups;
   // Muscles that get a failure set this week, for the score
-  const goal = settings.profile?.goal;
+  const goal = goal0 ?? settings.profile?.goal;
   const i = useMemo(() => weekInsight(routine, exMap, targets, goal, failureInput(routine, exMap, weekFail, goal), { spotlight }), [routine, exMap, targets, goal, weekFail, spotlight]);
   const passed = i.checks.filter((c) => c.pass).length, all = passed === i.checks.length;
   return (

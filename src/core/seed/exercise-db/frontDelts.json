@@ -234,14 +234,14 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Overhead press standing, both arms or one at a time.",
+  "why": "Overhead press, standing.",
   "setup": [
-   "Stand tall, dumbbells at head height, palms forward.",
+   "Stand tall, dumbbells at your shoulders, palms forward.",
    "Squeeze your glutes and brace."
   ],
   "form": [
    "Press up until your arms are almost straight.",
-   "Lower to head height."
+   "Lower to your shoulders."
   ],
   "tips": [
    "Pressing one arm at a time is fine."
@@ -250,7 +250,7 @@
    "Leaning back.",
    "Using your legs to push the weight up."
   ],
-  "rangeOfMotion": "Dumbbells at head height → arms almost straight",
+  "rangeOfMotion": "Dumbbells at shoulders → arms almost straight",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -295,7 +295,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Palms-in press: easier on sore shoulders.",
+  "why": "Palms-in press: often more comfortable for the shoulders.",
   "setup": [
    "Stand tall, dumbbells at your shoulders, palms facing each other.",
    "Elbows in front of your body."
@@ -352,7 +352,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "One arm, palm in. Hold something with the free hand.",
+  "why": "One side at a time, palm in: your core keeps you straight.",
   "setup": [
    "Stand tall, free hand on a bench or rack.",
    "Dumbbell at your shoulder, palm facing in."
@@ -535,7 +535,7 @@
   ],
   "form": [
    "Press straight up, moving your head back to clear the bar.",
-   "Finish with the bar over your head, then lower to your chest."
+   "Push your head through so the bar ends over your shoulders, then lower to your chest."
   ],
   "tips": [
    "Start it from a rack at chest height."
@@ -547,7 +547,7 @@
   "rangeOfMotion": "Bar on upper chest → arms straight overhead",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "press-overhead-standing",
   "figureAdjust": {
@@ -622,7 +622,7 @@
   "rangeOfMotion": "Bar at collarbone → arms straight overhead",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "press-overhead",
   "figureAdjust": {
@@ -667,8 +667,8 @@
   "jobs": {
    "frontDelts": "press"
   },
-  "isHeavy": true,
-  "heavyWhy": "multi-joint, big muscles, stable",
+  "isHeavy": false,
+  "heavyWhy": "heavy loads behind the neck strain the shoulder",
   "unsafeFailure": true,
   "why": "Overhead press from behind the head. Only if your shoulders allow it.",
   "setup": [
@@ -689,7 +689,7 @@
   "rangeOfMotion": "Bar at ear level behind head → arms straight overhead",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "press-overhead-standing",
   "figureAdjust": {
@@ -751,7 +751,7 @@
   "rangeOfMotion": "Bar at chin → arms almost straight",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 5,
+  "incrementLb": 2.5,
   "bodyRegion": "upper",
   "figureTemplate": "press-overhead-smith",
   "figureAdjust": {
@@ -862,7 +862,7 @@
   "heavyWhy": "multi-joint, big muscles, stable",
   "why": "Seated press with cables.",
   "setup": [
-   "Sit tall, back supported.",
+   "Bench between two low pulleys; sit tall, back supported.",
    "Handles at your shoulders, elbows bent at 90°."
   ],
   "form": [
@@ -951,7 +951,8 @@
   "name": "Handstand Push-up",
   "aliases": [
    "Handstand Push-Ups",
-   "Wall Handstand Push-up"
+   "Wall Handstand Push-up",
+   "HSPU"
   ],
   "equipment": "bodyweight",
   "loadMode": "total",
@@ -975,6 +976,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
+  "unsafeFailure": true,
   "why": "Bodyweight overhead press.",
   "setup": [
    "Kick up into a handstand, heels against a wall.",
@@ -985,6 +987,8 @@
    "Push back up until your arms are straight."
   ],
   "tips": [
+   "Build up first: pike push-ups, then feet on a box.",
+   "Head lands a little in front of your hands (a triangle).",
    "Put a folded mat under your head."
   ],
   "avoid": [
@@ -1126,20 +1130,20 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Back on an incline: front delts work from a longer start.",
+  "why": "Front raise with your back supported.",
   "setup": [
    "Sit back on a 30–60° bench.",
    "Dumbbells just above your thighs, palms down."
   ],
   "form": [
-   "Raise your arms in front to shoulder height."
+   "Raise your arms in front until just above shoulder height."
   ],
   "tips": [],
   "avoid": [
    "Lifting your back off the bench.",
    "Swinging."
   ],
-  "rangeOfMotion": "Arms by your thighs → shoulder height",
+  "rangeOfMotion": "Arms by your thighs → just above shoulder height",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1191,10 +1195,7 @@
   "defaultRestSec": 120,
   "incrementLb": 10,
   "bodyRegion": "upper",
-  "figureTemplate": "front-raise",
-  "figureAdjust": {
-   "equipmentProp": "none"
-  },
+  "figureTemplate": "front-raise-plate",
   "source": {
    "db": "free-exercise-db",
    "id": "Front_Plate_Raise"
@@ -1266,10 +1267,15 @@
    {
     "group": "frontDelts",
     "weight": 1
+   },
+   {
+    "group": "traps",
+    "weight": 0.5
    }
   ],
   "jobs": {
-   "frontDelts": "press"
+   "frontDelts": "press",
+   "traps": "shrug"
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
@@ -1318,10 +1324,15 @@
    {
     "group": "frontDelts",
     "weight": 1
+   },
+   {
+    "group": "traps",
+    "weight": 0.5
    }
   ],
   "jobs": {
-   "frontDelts": "press"
+   "frontDelts": "press",
+   "traps": "shrug"
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",

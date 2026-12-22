@@ -40,7 +40,8 @@ export async function keepAwake(on: boolean) {
   try {
     const wl = (navigator as unknown as { wakeLock?: { request(t: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock;
     if (on && wl && !lock && document.visibilityState === "visible") lock = await wl.request("screen");
-    if (!on && lock) { await lock.release(); lock = null; }
+    // Forget the lock before awaiting: a keepAwake(true) right after (effect re-run) must request a new one
+    if (!on && lock) { const l = lock; lock = null; await l.release(); }
   } catch { lock = null; }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lock = null; });

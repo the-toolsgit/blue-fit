@@ -24,13 +24,13 @@ function Row({ slot, ex, index, onOpen, onDelete, onFigure, fail, content, week,
     <div ref={(n) => { setNodeRef(n); sw.wrap.current = n; }} className={"day-row" + (ss ?? "") + (isDragging ? " dragging" : "") + (dx ? " swiping" : "")} data-noswipe={onDelete ? (dx ? "" : "left") : undefined}
       style={{ transform: CSS.Transform.toString(transform), transition }} onClickCapture={sw.onClickCapture}>
       {sw.button}
-      <button className="list-row" onClick={() => (dx ? sw.setDx(0) : onOpen())} {...attributes} {...listeners} aria-roledescription="Exercise. Press and hold to move it."
+      <button className="list-row" onClick={() => (dx ? sw.setDx(0) : onOpen())} {...attributes} {...listeners}
         style={sw.slide}>
         {content ?? <>
         <span className="mono muted" style={{ width: 16, fontSize: 13 }}>{index + 1}</span>
         {onFigure ? <FigureTap name={ex.name} onTap={() => (dx ? sw.setDx(0) : onFigure())}><Figure spec={ex.figure} size={44} still className="thin" /></FigureTap> : <Figure spec={ex.figure} size={44} still className="thin" />}
         <span className="grow">
-          <span style={{ display: "block", fontWeight: 600 }}>{ex.name} {ex.isHeavy && <span className="star">★</span>}<FailFlame why={fail} /></span>
+          <span style={{ display: "block", fontWeight: 600 }}>{ex.name} {ex.isHeavy && <span className="star" role="img" aria-label="key lift">★</span>}<FailFlame why={fail} /></span>
           <span className="muted" style={{ fontSize: 12 }}>{isSpotlightSlot(slot) ? <span className="spot-ink">Spotlight · </span> : null}{slot.supersetGroup ? `Superset ${slot.supersetGroup} · ` : ""}{slot.notes ? `${slot.notes} · ` : ""}rest {fmtRest(slot.restSec)}</span>
         </span>
         <span className="mono" style={{ whiteSpace: "nowrap" }}>{slotSetsOn(slot, week ?? null)} × {repRange(slot.repMin, slot.repMax, ex?.measure === "time")}{slot.dropSet && !slot.supersetGroup && <span className="drop-tag">+drop</span>}</span>

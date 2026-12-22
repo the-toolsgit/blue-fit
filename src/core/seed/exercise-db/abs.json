@@ -33,9 +33,7 @@
    "Curl your ribs toward your hips, elbows to mid-thighs, squeeze.",
    "Uncurl until your back arches again."
   ],
-  "tips": [
-   "Keep your hips still: the spine does the work."
-  ],
+  "tips": [],
   "avoid": [
    "Sitting back on your heels to move the weight.",
    "Pulling with your arms."
@@ -50,7 +48,7 @@
    "goals": [
     "growth"
    ],
-   "why": "Easy to load and progress, with a stretch at the top; rated the best ab exercise.",
+   "why": "Easy to load and progress; rated a top ab exercise.",
    "source": {
     "url": "https://builtwithscience.com/fitness-tips/best-ab-exercises/",
     "url2": "https://www.t3.com/active/an-exercise-scientist-ranks-every-ab-exercise-and-the-worst-one-may-surprise-you"
@@ -252,6 +250,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "reverse-crunch",
+  "figureAdjust": {
+   "equipmentProp": "cable"
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "Cable_Reverse_Crunch"
@@ -393,7 +394,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "crunch",
+  "figureTemplate": "crunch-weighted",
   "source": {
    "db": "free-exercise-db",
    "id": "Weighted_Crunches"
@@ -425,12 +426,13 @@
   "heavyWhy": "single-joint",
   "why": "Crunch over a ball: abs work from a stretch.",
   "setup": [
-   "Lower back on the ball, feet flat, knees bent.",
-   "Let your upper back drape back over the ball."
+   "Ball under your lower back, feet flat, knees bent.",
+   "Let your upper back drape back over the ball.",
+   "Hands by your head or crossed on your chest."
   ],
   "form": [
    "Curl your ribs up toward your hips.",
-   "Lower back over the ball to the stretch."
+   "Uncurl over the ball to the stretch."
   ],
   "tips": [],
   "avoid": [
@@ -442,7 +444,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "crunch",
+  "figureTemplate": "crunch-ball",
   "source": {
    "db": "free-exercise-db",
    "id": "Exercise_Ball_Crunch"
@@ -530,7 +532,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "crunch",
+  "figureTemplate": "crunch-tuck",
   "source": {
    "db": "free-exercise-db",
    "id": "Tuck_Crunch"
@@ -559,14 +561,16 @@
   "heavyWhy": "single-joint",
   "why": "Full curl from lying to sitting.",
   "setup": [
-   "Lie on your back, knees bent, feet anchored.",
+   "Lie on your back, knees bent, feet flat or anchored.",
    "Hands by your head or crossed on your chest."
   ],
   "form": [
    "Curl up until your chest nears your knees.",
    "Lower, one part of the back at a time."
   ],
-  "tips": [],
+  "tips": [
+   "Anchored feet let the hips do more and load the lower back more."
+  ],
   "avoid": [
    "Yanking on your neck.",
    "Throwing yourself up."
@@ -576,7 +580,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "crunch",
+  "figureTemplate": "sit-up",
   "source": {
    "db": "free-exercise-db",
    "id": "Sit-Up"
@@ -603,13 +607,13 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Sit-up with the backs of the legs tight: less hip, more abs.",
+  "why": "A harder sit-up: glutes and the backs of the legs stay tight.",
   "setup": [
    "Lie on your back, knees bent 90°, feet flat.",
    "Arms crossed on your chest."
   ],
   "form": [
-   "Press your heels down, tighten your glutes, curl up."
+   "Pull your heels down and toward you, tighten your glutes, curl up."
   ],
   "tips": [],
   "avoid": [
@@ -621,7 +625,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "crunch",
+  "figureTemplate": "sit-up",
   "source": {
    "db": "free-exercise-db",
    "id": "Janda_Sit-Up"
@@ -636,7 +640,7 @@
   ],
   "equipment": "bodyweight",
   "loadMode": "total",
-  "compound": false,
+  "compound": true,
   "volume": [
    {
     "group": "abs",
@@ -648,7 +652,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Arms and legs meet over the hips.",
+  "why": "Hard bodyweight move: the abs work from both ends at once.",
   "setup": [
    "Lie flat, arms overhead, legs straight."
   ],
@@ -713,7 +717,7 @@
   "defaultRestSec": 120,
   "incrementLb": 2.5,
   "bodyRegion": "upper",
-  "figureTemplate": "crunch",
+  "figureTemplate": "sit-up-press",
   "source": {
    "db": "free-exercise-db",
    "id": "Press_Sit-Up"
@@ -815,7 +819,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "leg-pull-in-lying",
+  "figureTemplate": "reverse-crunch-decline",
   "source": {
    "db": "free-exercise-db",
    "id": "Decline_Reverse_Crunch"
@@ -851,7 +855,9 @@
    "Pull your knees to your chest.",
    "Straighten your legs without touching down."
   ],
-  "tips": [],
+  "tips": [
+   "Curl your hips up a little at the end for more abs."
+  ],
   "avoid": [
    "Arching your lower back.",
    "Swinging."
@@ -1065,7 +1071,7 @@
   ],
   "equipment": "bodyweight",
   "loadMode": "total",
-  "compound": false,
+  "compound": true,
   "volume": [
    {
     "group": "abs",
@@ -1093,7 +1099,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "leg-raise-hanging",
+  "figureTemplate": "pike-hanging",
   "source": {
    "db": "free-exercise-db",
    "id": "Hanging_Pike"
@@ -1176,7 +1182,7 @@
   "why": "Reverse crunch with a Smith bar on your feet.",
   "setup": [
    "Bench under a Smith bar. Lie back, soles of your feet against the bar.",
-   "Unrack and straighten your legs."
+   "Unrack, legs almost straight, a slight bend in the knees."
   ],
   "form": [
    "Push the bar up by curling your hips off the bench."
@@ -1191,7 +1197,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "reverse-crunch",
+  "figureTemplate": "hip-raise-smith",
   "source": {
    "db": "free-exercise-db",
    "id": "Smith_Machine_Hip_Raise"
@@ -1328,7 +1334,7 @@
   ],
   "form": [
    "Roll the bar forward as far as you can, back flat.",
-   "Pull back with your abs, hips rising."
+   "Pull back to the push-up position with your abs."
   ],
   "tips": [
    "Master the kneeling rollout first."
@@ -1336,7 +1342,7 @@
   "avoid": [
    "Lower back sagging."
   ],
-  "rangeOfMotion": "Hips high → body stretched out",
+  "rangeOfMotion": "Push-up position → body stretched out",
   "tempo": "Out 3 s · In 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1369,7 +1375,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Rollout kneeling on a bench, bar on the floor.",
+  "why": "Rollout that ends with your arms overhead: abs work at a long stretch.",
   "setup": [
    "Kneel on the end of a bench, hands on a loaded bar on the floor."
   ],
@@ -1460,14 +1466,15 @@
   ],
   "form": [
    "Bend sideways toward the dumbbell.",
-   "Come back up past straight, a little toward the other side."
+   "Come back up past straight, a little toward the other side.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
    "Leaning forward or back.",
    "Using two dumbbells (they cancel out)."
   ],
-  "rangeOfMotion": "Upright → bent toward the weight",
+  "rangeOfMotion": "Bent toward the weight → a little past upright",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1506,7 +1513,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Side bend with a bar on your back.",
+  "why": "Side bend for the obliques that lets you switch sides each rep.",
   "setup": [
    "Bar on your upper back like a squat, feet hip-width."
   ],
@@ -1560,7 +1567,8 @@
    "Handle on a high pulley. Stand side-on, handle by your shoulder, elbow down."
   ],
   "form": [
-   "Bend sideways, ribs toward your hip on the handle side."
+   "Bend sideways, ribs toward your hip on the handle side.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -1644,7 +1652,10 @@
    }
   ],
   "jobs": {
-   "abs": "obliques"
+   "abs": [
+    "rectus abs",
+    "obliques"
+   ]
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
@@ -1654,7 +1665,7 @@
   ],
   "form": [
    "Bring one elbow to the opposite knee as the other leg straightens.",
-   "Switch sides slowly."
+   "Switch sides."
   ],
   "tips": [],
   "avoid": [
@@ -1742,7 +1753,8 @@
    "Lie on your side, knees slightly bent, top hand behind your head."
   ],
   "form": [
-   "Lift your top shoulder toward your hip."
+   "Lift your top shoulder toward your hip.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -1785,7 +1797,8 @@
    "Lie on your side, legs straight and stacked, top hand behind your head."
   ],
   "form": [
-   "Raise your top leg and upper body toward each other."
+   "Raise your top leg and upper body toward each other.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -1828,7 +1841,8 @@
   ],
   "form": [
    "Curl up and turn, elbow toward the opposite knee.",
-   "Lower to the start."
+   "Lower to the start.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -1875,7 +1889,9 @@
    "Handle on a high pulley. Stand side-on, both hands on it, arms straight."
   ],
   "form": [
-   "Turn your chest and pull the handle down across your body to the far hip."
+   "Turn your chest and pull the handle down across your body to the far hip.",
+   "Pivot on your back foot as you turn, knees bending.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -1919,7 +1935,9 @@
    "Handle on a low pulley. Stand side-on, both hands on it, arms straight."
   ],
   "form": [
-   "Turn your chest and lift the handle up across your body."
+   "Turn your chest and lift the handle up across your body.",
+   "Pivot on your back foot as you turn, legs straightening.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -1959,11 +1977,13 @@
   "heavyWhy": "single-joint",
   "why": "Abs keep the cable from turning you.",
   "setup": [
-   "Handle on a cable at chest height. Stand side-on, handle at your chest."
+   "Handle on a cable at chest height. Stand side-on, handle at your chest.",
+   "Feet hip-width, knees slightly bent."
   ],
   "form": [
    "Press straight out and hold; don't let it turn you.",
-   "Bring it back to your chest."
+   "Bring it back to your chest.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -2001,19 +2021,22 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Trunk turns away from a side cable, arms straight.",
+  "why": "Abs resist the cable, then turn the trunk against it.",
   "setup": [
-   "Handle on a cable at shoulder height. Stand side-on, arms straight out toward it."
+   "Handle on a cable at chest height. Stand side-on, handle at your chest.",
+   "Feet hip-width, knees slightly bent."
   ],
   "form": [
-   "Turn your chest away from the cable, arms straight."
+   "Press the handle straight out, then turn your chest away from the cable, arms straight.",
+   "Turn back and bring it to your chest.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
    "Bending your arms.",
    "Moving fast."
   ],
-  "rangeOfMotion": "Facing the cable → turned away",
+  "rangeOfMotion": "Handle at chest → arms out, turned away",
   "tempo": "Turn 1 s · Back 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -2051,7 +2074,8 @@
    "Arms straight up, both hands on the handle."
   ],
   "form": [
-   "Turn your shoulders away from the cable."
+   "Turn your shoulders away from the cable.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
@@ -2064,6 +2088,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "russian-twist-ball",
+  "figureAdjust": {
+   "equipmentProp": "cable"
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "Cable_Russian_Twists"
@@ -2099,7 +2126,8 @@
   "tips": [],
   "avoid": [
    "Only moving the arms.",
-   "Rushing."
+   "Rushing.",
+   "Rounding your back."
   ],
   "rangeOfMotion": "Turned to one side → turned to the other",
   "tempo": "Left 1 s · Right 1 s",
@@ -2144,14 +2172,15 @@
   "tips": [],
   "avoid": [
    "Only moving the arms.",
-   "Rushing."
+   "Rushing.",
+   "Rounding your back."
   ],
   "rangeOfMotion": "Turned to one side → turned to the other",
   "tempo": "Left 1 s · Right 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "russian-twist",
+  "figureTemplate": "russian-twist-plate",
   "source": {
    "db": "free-exercise-db",
    "id": "Plate_Twist"
@@ -2175,12 +2204,12 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Seated twist with a light bar on your back.",
+  "why": "Seated, so the hips stay still and the waist does the turning.",
   "setup": [
    "Sit at the end of a bench, light bar on your upper back."
   ],
   "form": [
-   "Turn your shoulders to one side, hips still.",
+   "Turn your shoulders to one side, hips still, only as far as your waist allows.",
    "Turn to the other side."
   ],
   "tips": [],
@@ -2324,7 +2353,7 @@
    "Hang from a bar, arms straight, legs together."
   ],
   "form": [
-   "Bring your knees up and across toward one side.",
+   "Bring your knees up and across toward one side, curling your hips.",
    "Lower; switch sides."
   ],
   "tips": [],
@@ -2417,14 +2446,15 @@
   ],
   "form": [
    "Bend sideways toward the pulley.",
-   "Come back up past straight, a little away from it."
+   "Come back up past straight, a little away from it.",
+   "Same reps on the other side."
   ],
   "tips": [],
   "avoid": [
    "Pulling with your arm.",
    "Leaning forward or back."
   ],
-  "rangeOfMotion": "Upright → bent toward the pulley",
+  "rangeOfMotion": "Bent toward the pulley → a little past upright",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -2480,10 +2510,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "crunch",
-  "figureAdjust": {
-   "bench": "decline"
-  },
+  "figureTemplate": "sit-up-decline",
   "source": {
    "url": "https://www.exercise.com/exercises/weighted-decline-sit-up",
    "url2": "https://fitnessvolt.com/decline-sit-up/"
@@ -2495,7 +2522,7 @@
   "isHeavy": false,
   "heavyWhy": "a hold, not a lift",
   "measure": "time",
-  "defaultRestSec": 120,
+  "defaultRestSec": 60,
   "incrementLb": 5,
   "tips": [
    "Too easy: a plate on your back."
@@ -2543,13 +2570,14 @@
   "isHeavy": false,
   "heavyWhy": "a hold, not a lift",
   "measure": "time",
-  "defaultRestSec": 120,
+  "defaultRestSec": 60,
   "incrementLb": 5,
   "tips": [
    "Too easy: a plate on your hip."
   ],
   "avoid": [
-   "Hips dropping toward the floor."
+   "Hips dropping toward the floor.",
+   "Trunk turning forward or back."
   ],
   "id": "side-bridge",
   "name": "Side Plank",
@@ -2561,10 +2589,15 @@
    {
     "group": "abs",
     "weight": 1
+   },
+   {
+    "group": "glutes",
+    "weight": 0.5
    }
   ],
   "jobs": {
-   "abs": "obliques"
+   "abs": "obliques",
+   "glutes": "glute medius"
   },
   "stretch": [],
   "why": "Hold your body straight on one side to train the obliques.",

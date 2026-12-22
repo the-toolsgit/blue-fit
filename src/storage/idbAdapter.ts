@@ -11,7 +11,7 @@ const TABLES: TableName[] = ["exercises", "routines", "sessions", "targets", "je
 const INDEXES: Partial<Record<TableName, string[]>> = { exercises: ["name"], sessions: ["date", "status", "importKey"] };
 
 const req = <T>(r: IDBRequest<T>) => new Promise<T>((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
-const done = (tx: IDBTransaction) => new Promise<void>((ok, fail) => { tx.oncomplete = () => ok(); tx.onerror = () => fail(tx.error); tx.onabort = () => fail(tx.error ?? new Error("Transaction aborted")); });
+const done = (tx: IDBTransaction) => new Promise<void>((ok, fail) => { tx.oncomplete = () => ok(); tx.onerror = () => fail(tx.error ?? new Error("Transaction aborted")); tx.onabort = () => fail(tx.error ?? new Error("Transaction aborted")); });
 
 export class IdbAdapter implements StorageAdapter {
   private dbp: Promise<IDBDatabase> | null = null;
@@ -36,8 +36,10 @@ export class IdbAdapter implements StorageAdapter {
         db.onclose = () => { this.dbp = null; };
         ok(db);
       };
-      r.onerror = () => fail(r.error);
-      r.onblocked = () => fail(new Error("Storage is blocked by another open copy of the app. Close other tabs and try again."));
+      // A failed open is forgotten, so the next call tries again instead of failing for good
+      r.onerror = () => { this.dbp = null; fail(r.error); };
+      // Blocked isn't final: the open goes on once the other copy closes (each copy closes itself on versionchange)
+      r.onblocked = () => {};
     });
     return this.dbp;
   }
@@ -55,10 +57,19 @@ export class IdbAdapter implements StorageAdapter {
     }
   }
 
+  persisted?: boolean;
   async init(seed: () => AppData | Promise<AppData>) {
     await this.db();
-    try { await navigator.storage?.persist?.(); } catch { /* not supported */ }
-    if ((await req((await this.store("exercises", "readonly")).count())) === 0) await this.replaceAll(await seed());
+    // Ask the browser not to evict the data; the answer is kept for the app to warn when refused
+    try { const p = await navigator.storage?.persist?.(); if (typeof p === "boolean") this.persisted = p; } catch { /* not supported */ }
+    const count = async (t: TableName) => req((await this.store(t, "readonly")).count());
+    if ((await count("exercises")) > 0) return;
+    // Seed only a database that is empty everywhere: exercises missing next to saved workouts or plans must never
+    // clear them, so then only the seed's exercises are added
+    let empty = true;
+    for (const t of TABLES) if ((await count(t)) > 0) { empty = false; break; }
+    if (empty) await this.replaceAll(await seed());
+    else await this.putMany("exercises", (await seed()).exercises);
   }
   async all<T extends TableName>(t: T) { return req((await this.store(t, "readonly")).getAll()) as Promise<Tables[T][]>; }
   /** A write whose transaction failed on a lost connection (iOS, after the background) runs once more on a fresh one.
@@ -93,13 +104,21 @@ export class IdbAdapter implements StorageAdapter {
     return { exercises: await this.all("exercises"), routines: await this.all("routines"), sessions: await this.all("sessions"),
       targets: await this.all("targets"), jefitAliases: await this.all("jefitAliases"), settings: await this.getSettings() };
   }
-  /** Replace everything in one transaction: all or nothing. */
-  async replaceAll(d: AppData, meta: Record<string, unknown> = {}) {
+  /** Replace everything in one transaction: all or nothing (a row that can't be stored aborts the whole thing, so
+   *  the old data stays). */
+  async replaceAll(d: AppData, meta: Record<string, unknown> = {}, opts: { keepRestTimer?: boolean } = {}) {
     const tx = await this.tx([...TABLES, "kv"]);
-    for (const t of TABLES) { const s = tx.objectStore(t); s.clear(); for (const row of d[t] ?? []) s.put(row); }
-    tx.objectStore("kv").put({ key: "settings", value: d.settings });
-    tx.objectStore("kv").delete("meta:restTimer");
-    for (const [k, v] of Object.entries(meta)) tx.objectStore("kv").put({ key: "meta:" + k, value: v });
-    await done(tx);
+    const finished = done(tx);
+    try {
+      for (const t of TABLES) { const s = tx.objectStore(t); s.clear(); for (const row of d[t] ?? []) s.put(row); }
+      tx.objectStore("kv").put({ key: "settings", value: d.settings });
+      if (!opts.keepRestTimer) tx.objectStore("kv").delete("meta:restTimer");
+      for (const [k, v] of Object.entries(meta)) tx.objectStore("kv").put({ key: "meta:" + k, value: v });
+    } catch (e) {
+      try { tx.abort(); } catch { /* already finished */ }
+      await finished.catch(() => {});
+      throw e;
+    }
+    await finished;
   }
 }

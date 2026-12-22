@@ -194,7 +194,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Bar in front keeps you upright: more quads, less back.",
+  "why": "Bar in front keeps you upright: easier on your back and knees.",
   "setup": [
    "Bar on the front of your shoulders, elbows high.",
    "Feet shoulder width."
@@ -287,7 +287,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "lower",
-  "figureTemplate": "squat",
+  "figureTemplate": "squat-box",
   "source": {
    "db": "free-exercise-db",
    "id": "Box_Squat"
@@ -327,7 +327,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Feet close: more knee bend, more quads.",
+  "why": "Feet close: more knee bend, less inner thigh and glute.",
   "setup": [
    "Bar on your upper back.",
    "Feet hip width or closer, toes forward."
@@ -384,13 +384,13 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Wide feet: inner thighs work as hard as the quads.",
+  "why": "Wide feet: more inner thighs and glutes.",
   "setup": [
    "Bar on your upper back.",
    "Feet well wider than shoulders, toes out."
   ],
   "form": [
-   "Sit down, knees out over your toes, until your thighs are level.",
+   "Sit down, knees out over your toes, until your thighs are at least level.",
    "Stand up."
   ],
   "tips": [],
@@ -460,10 +460,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "lower",
-  "figureTemplate": "squat-front",
-  "figureAdjust": {
-   "equipmentProp": "bar"
-  },
+  "figureTemplate": "squat-zercher",
   "source": {
    "db": "free-exercise-db",
    "id": "Zercher_Squats"
@@ -536,7 +533,8 @@
   "name": "Goblet Squat",
   "aliases": [
    "Dumbbell Goblet Squat",
-   "Kettlebell Goblet Squat"
+   "Kettlebell Goblet Squat",
+   "KB Goblet Squat"
   ],
   "equipment": "dumbbell",
   "loadMode": "total",
@@ -600,7 +598,8 @@
   "name": "Double Kettlebell Front Squat",
   "aliases": [
    "Front Squats With Two Kettlebells",
-   "Kettlebell Front Squat"
+   "Kettlebell Front Squat",
+   "KB Front Squat"
   ],
   "equipment": "other",
   "loadMode": "perHand",
@@ -646,7 +645,7 @@
   "bodyRegion": "lower",
   "figureTemplate": "squat-front",
   "figureAdjust": {
-   "equipmentProp": "db"
+   "equipmentProp": "kb"
   },
   "source": {
    "db": "free-exercise-db",
@@ -703,10 +702,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "lower",
-  "figureTemplate": "squat-front",
-  "figureAdjust": {
-   "equipmentProp": "none"
-  },
+  "figureTemplate": "squat-bw",
   "source": {
    "db": "free-exercise-db",
    "id": "Bodyweight_Squat"
@@ -944,7 +940,7 @@
   ],
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Hack squat with feet close: more quads.",
+  "why": "Hack squat with feet close: more knee bend.",
   "setup": [
    "Back flat on the pad.",
    "Feet close together, low on the platform."
@@ -1008,12 +1004,13 @@
    "Feet middle of the platform, shoulder width."
   ],
   "form": [
-   "Lower as deep as you can.",
+   "Lower as deep as you can keep your back on the pad.",
    "Push back up."
   ],
   "tips": [],
   "avoid": [
-   "Locking your knees hard."
+   "Locking your knees hard.",
+   "Heels lifting."
   ],
   "rangeOfMotion": "Legs almost straight → deep squat",
   "tempo": "Down 3 s · Up 1 s",
@@ -1141,7 +1138,8 @@
   ],
   "avoid": [
    "Lower back rounding off the pad.",
-   "Locking your knees hard."
+   "Locking your knees hard.",
+   "Heels lifting off the platform."
   ],
   "rangeOfMotion": "Legs almost straight → knees bent deep",
   "tempo": "Down 3 s · Up 1 s",
@@ -1190,7 +1188,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Leg press with feet close: more quads.",
+  "why": "Feet close: a stance change; quads work about the same.",
   "setup": [
    "Feet close together, middle of the platform."
   ],
@@ -1201,7 +1199,8 @@
   "tips": [],
   "avoid": [
    "Knees caving in.",
-   "Locking your knees hard."
+   "Locking your knees hard.",
+   "Heels lifting off the platform."
   ],
   "rangeOfMotion": "Legs almost straight → knees bent deep",
   "tempo": "Down 3 s · Up 1 s",
@@ -1322,7 +1321,7 @@
    "goals": [
     "growth"
    ],
-   "why": "Best way to grow the rectus femoris; a reclined seat grew it more.",
+   "why": "Grows the rectus femoris; a reclined seat grew it more.",
    "source": {
     "url": "https://pubmed.ncbi.nlm.nih.gov/39699974/",
     "url2": "https://fitnessvolt.com/jeff-nippard-leg-routine-one-year/"
@@ -1380,7 +1379,7 @@
   "defaultRestSec": 120,
   "incrementLb": 10,
   "bodyRegion": "lower",
-  "figureTemplate": "leg-extension",
+  "figureTemplate": "leg-extension-single",
   "source": {
    "db": "free-exercise-db",
    "id": "Single-Leg_Leg_Extension"
@@ -1478,8 +1477,8 @@
    "url": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   },
   "nippard": {
-   "tier": "B",
-   "src": "https://hackmd.io/ntziN77XRjSn4ESlUGQ9CA.md"
+   "tier": "A",
+   "src": "https://fitnessvolt.com/jeff-nippard-ranks-best-worse-quad-exercises"
   }
  },
  {
@@ -1510,7 +1509,7 @@
    "Kneel on a pad, body straight from knees to head."
   ],
   "form": [
-   "Lean back, hips straight.",
+   "Lean back as far as you can control, hips straight.",
    "Pull yourself back up with your thighs."
   ],
   "tips": [],
@@ -1518,7 +1517,7 @@
    "Bending at the hips.",
    "Arching your lower back."
   ],
-  "rangeOfMotion": "Upright → leaning back",
+  "rangeOfMotion": "Upright → leaning back as far as you control",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1557,7 +1556,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -1592,6 +1592,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Barbell_Lunge"
+  },
+  "nippard": {
+   "tier": "B",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -1617,7 +1621,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -1633,9 +1638,12 @@
    "Step forward and lower until your back knee nearly touches the floor.",
    "Stand up into the next step."
   ],
-  "tips": [],
+  "tips": [
+   "Short step: more quads. Long step: more glutes."
+  ],
   "avoid": [
-   "Front knee caving in."
+   "Front knee caving in.",
+   "Front heel lifting."
   ],
   "rangeOfMotion": "Standing → back knee near the floor",
   "tempo": "Down 3 s · Up 1 s",
@@ -1677,7 +1685,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -1707,6 +1716,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Dumbbell_Lunges"
+  },
+  "nippard": {
+   "tier": "B",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -1734,7 +1747,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -1765,8 +1779,8 @@
    "url": "https://www.strengthlog.com/dumbbell-walking-lunge/"
   },
   "nippard": {
-   "tier": "S",
-   "src": "https://barbend.com/news/jeff-nippard-best-glute-exercises/"
+   "tier": "B",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -1795,7 +1809,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -1823,6 +1838,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Dumbbell_Rear_Lunge"
+  },
+  "nippard": {
+   "tier": "B",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -1850,11 +1869,12 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
-  "why": "Walking lunges, no weight.",
+  "why": "No gear needed: one leg at a time through a deep range.",
   "setup": [
    "Hands on hips, clear path ahead."
   ],
@@ -1878,7 +1898,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Bodyweight_Walking_Lunge"
-  }
+  },
+  "stretch": [
+   "quads"
+  ]
  },
  {
   "id": "elevated-back-lunge",
@@ -1906,7 +1929,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -1976,7 +2000,7 @@
   "isHeavy": false,
   "heavyWhy": "balance limits the load",
   "unsafeFailure": true,
-  "why": "Side-to-side lunge: quads plus inner-thigh stretch.",
+  "why": "Sideways lunge: quads plus inner-thigh stretch.",
   "setup": [
    "Bar on your upper back.",
    "Feet very wide, one foot turned out."
@@ -1985,7 +2009,9 @@
    "Bend that knee and sit to that side, other leg straight.",
    "Push back to the middle."
   ],
-  "tips": [],
+  "tips": [
+   "Do all reps on one side, then switch."
+  ],
   "avoid": [
    "Bent knee caving in.",
    "Rounding your back."
@@ -2008,7 +2034,8 @@
    "Split Squat with Dumbbells",
    "Bulgarian Split Squat",
    "Rear-Foot-Elevated Split Squat",
-   "Dumbbell Bulgarian Split Squat"
+   "Dumbbell Bulgarian Split Squat",
+   "BSS"
   ],
   "equipment": "dumbbell",
   "loadMode": "perHand",
@@ -2029,7 +2056,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -2082,7 +2110,8 @@
   "name": "Barbell Bulgarian Split Squat",
   "aliases": [
    "One Leg Barbell Squat",
-   "Barbell Rear-Foot-Elevated Split Squat"
+   "Barbell Rear-Foot-Elevated Split Squat",
+   "Barbell BSS"
   ],
   "equipment": "barbell",
   "loadMode": "perSide",
@@ -2103,7 +2132,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -2111,7 +2141,7 @@
   "isHeavy": false,
   "heavyWhy": "balance limits the load",
   "unsafeFailure": true,
-  "why": "Bulgarian split squat with a bar on your back.",
+  "why": "Bar version: more load than dumbbells, same deep one-leg range.",
   "setup": [
    "Bar on your upper back.",
    "Rear foot on a bench behind you."
@@ -2137,6 +2167,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "One_Leg_Barbell_Squat"
+  },
+  "nippard": {
+   "tier": "S",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -2164,7 +2198,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -2174,6 +2209,7 @@
   "why": "Bulgarian split squat on the Smith: no balance limit.",
   "setup": [
    "Bar on your upper back.",
+   "Front foot a little ahead of the bar.",
    "Rear foot on a bench behind you."
   ],
   "form": [
@@ -2196,6 +2232,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Smith_Single-Leg_Split_Squat"
+  },
+  "nippard": {
+   "tier": "S",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -2223,12 +2263,13 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "isHeavy": false,
   "heavyWhy": "balance limits the load",
   "unsafeFailure": true,
-  "why": "Step up onto a box with a bar on your back.",
+  "why": "One leg at a time with a bar: more load than dumbbells.",
   "setup": [
    "Bar on your upper back.",
    "Box about knee height, one foot on it."
@@ -2252,6 +2293,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Barbell_Step_Ups"
+  },
+  "nippard": {
+   "tier": "C",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -2280,11 +2325,12 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "isHeavy": false,
   "heavyWhy": "balance limits the load",
-  "why": "Step up onto a box holding dumbbells.",
+  "why": "One leg at a time, little gear needed.",
   "setup": [
    "A dumbbell in each hand.",
    "Box about knee height, one foot on it."
@@ -2305,6 +2351,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Dumbbell_Step_Ups"
+  },
+  "nippard": {
+   "tier": "C",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  },
  {
@@ -2413,7 +2463,7 @@
    "Push back up."
   ],
   "tips": [
-   "Expect well under half your two-leg weight."
+   "Start a bit under half your two-leg plates: the sled counts for each leg."
   ],
   "avoid": [
    "Knee caving in.",
@@ -2543,7 +2593,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "lower",
-  "figureTemplate": "squat",
+  "figureTemplate": "squat-ssb",
   "source": {
    "url": "https://www.strengthlog.com/safety-bar-squat/"
   }
@@ -2567,11 +2617,16 @@
    {
     "group": "glutes",
     "weight": 0.5
+   },
+   {
+    "group": "adductors",
+    "weight": 0.5
    }
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -2632,7 +2687,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -2690,7 +2746,8 @@
   ],
   "jobs": {
    "quads": "squat",
-   "glutes": "glute max"
+   "glutes": "glute max",
+   "adductors": "adduction"
   },
   "stretch": [
    "quads"
@@ -2724,6 +2781,10 @@
   "source": {
    "url": "https://motra.com/exercises/smithMachineReverseLunge",
    "url2": "https://www.strengthlog.com/smith-machine-lunge/"
+  },
+  "nippard": {
+   "tier": "B",
+   "src": "https://barbend.com/news/best-quad-exercises-ranking-best-to-worst-jeff-nippard/"
   }
  }
 ]

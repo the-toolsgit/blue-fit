@@ -70,10 +70,12 @@ export const REPS_SHORT = 2;
 export function tooLight(g: EffortGap, repMax: number): boolean { return g.failReps - REPS_SHORT > repMax; }
 
 /** `increment`: the exercise's weight step (in `u`), so "add n lb" matches the next workout's "Go up to" hint. */
-export function effortLine(g: EffortGap, repMax?: number, increment?: number, u: WeightUnit = "lb"): string {
+/** `assisted`: the weight is help, so "too light" means too much help: use less (never "add weight"). */
+export function effortLine(g: EffortGap, repMax?: number, increment?: number, u: WeightUnit = "lb", assisted = false): string {
   const lo = g.failReps - g.max, hi = g.failReps - g.min;
   const from = lo === hi ? `${lo}` : `${lo} or ${hi}`, to = g.failReps - REPS_SHORT;
   const head = `Failure at ${g.failReps} reps.`;
+  if (repMax != null && to > repMax && assisted) return `${head} That was too much help: use less help next time.`;
   if (repMax != null && to > repMax) return `${head} The weight was too light: add ${fmtNum(Math.round((failureWeight(g.weight, g.failReps, repMax, increment ?? WEIGHT_RULES[u].step, u) - g.weight) * 100) / 100)} ${u}.`;
   const where = g.all ? "" : ` on ${setsLabel(g).toLowerCase()}`;
   return `${head} Go from ${from} to ${to} reps${where} to stay a couple short of failure.`;

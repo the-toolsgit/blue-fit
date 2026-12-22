@@ -161,14 +161,15 @@ export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
   // "All good" only shows when the plan really passes
   // Built after the screen shows (a few hundred ms on a phone), so the tap that opens it never freezes
   const [previewPlan, setPreviewPlan] = useState<RoutineDay[] | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   /** The latest build asked for: an older one finishing late is ignored */
   const buildId = useRef(0);
   useEffect(() => {
-    setPreviewPlan(null);
+    setPreviewPlan(null); setPreviewFailed(false);
     if (step !== "check") return;
     // Built in a worker (Nov 22 2026), so the screen stays smooth while it works
     let live = true;
-    generatePlanAsync({ goal, trainDays: days, maxMinutes: minutes, targets: eff, exercises, avoid, seed, restSec, spotlight: spotArg }).then((p) => { if (live) setPreviewPlan(p); }, console.error);
+    generatePlanAsync({ goal, trainDays: days, maxMinutes: minutes, targets: eff, exercises, avoid, seed, restSec, spotlight: spotArg }).then((p) => { if (live) setPreviewPlan(p); }, (e) => { console.error(e); if (live) setPreviewFailed(true); });
     return () => { live = false; };
   }, [step, goal, days, minutes, eff, exercises, avoid, seed, restSec, spotArg]);
   /** The targets the Plan check uses: Spotlight muscles get their own range, the rest as set */
@@ -194,13 +195,15 @@ export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
     setResult(null);
     const id = ++buildId.current;
     generatePlanAsync({ goal, trainDays: days, maxMinutes: minutes, targets: eff, exercises, avoid, seed: sd, restSec, spotlight: spotArg }).then((p) => { if (buildId.current === id) { setRecipe(recipeFor(sd, p)); setResult(p); } },
-      (e) => { console.error(e); toast({ kind: "error", title: "Couldn't build the plan", body: "Try again or change an answer." }); });
+      (e) => { console.error(e); toast({ kind: "error", title: "Couldn't build the plan", body: "Try again or change an answer." });
+        // Not a blank screen: back to the check screen, where Build is one tap away
+        if (buildId.current === id) { setBuilding(false); setDir("back"); setStep("check"); } });
   };
   const plan = useMemo(() => (result ? { id: "wizard", name: "", isCurrent: false, createdAt: "", days: result,
     ...(spot.length ? { spotlight: { picks: [...picks], groups: spot, start: localDate(new Date()) } } : {}) } : undefined), [result, spot, picks]);
   // Same score as the editor shows once the plan is used: with this week's failure picks
   const checkTargets = useMemo(() => checkTargetsFor(result), [result, targets, spot, exMap]); // eslint-disable-line react-hooks/exhaustive-deps
-  const weekFail = useWeekFailure(plan, checkTargets);
+  const weekFail = useWeekFailure(plan, checkTargets, false, goal);
   const check = useMemo(() => (plan ? weekInsight(plan, exMap, checkTargets, goal, failureInput(plan, exMap, weekFail, goal), { spotlight: spotArg }) : null), [plan, exMap, checkTargets, goal, weekFail, spotArg]);
 
   // (Hooks: above the early return.) After a swap, removal or addition: say what it broke (a muscle over or under its target, an angle left short)
@@ -228,7 +231,7 @@ export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
   // Not from the screen edges (the phone's own back gesture), not on rows that scroll sideways or on fields.
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0], el = e.target as HTMLElement;
-    swipe.current = e.touches.length === 1 && t.clientX > 24 && t.clientX < window.innerWidth - 24 && !el.closest("input, textarea, .wz-cmin, .chips-scroll, .stepper, .sheet") ? { x: t.clientX, y: t.clientY } : null;
+    swipe.current = e.touches.length === 1 && t.clientX > 24 && t.clientX < window.innerWidth - 24 && !el.closest("input, textarea, .wz-cmin, .chips-scroll, .stepper, .sheet, [data-noswipe]") ? { x: t.clientX, y: t.clientY } : null;
   };
   const onTouchEnd = (e: React.TouchEvent) => {
     const s0 = swipe.current; swipe.current = null;
@@ -433,12 +436,14 @@ export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
             })}
           </div>
         </Screen>);
-      case "check": return (
-        <Screen eyebrow="Before we build" title={conflicts.length ? `${conflicts.length} thing${conflicts.length > 1 ? "s" : ""} to fix` : !previewPlan ? "Checking…" : preview.length ? "Almost there" : "All good"}>
+      case "check": { const title = conflicts.length ? `${conflicts.length} thing${conflicts.length > 1 ? "s" : ""} to fix` : previewFailed ? "Couldn't check" : !previewPlan ? "Checking…" : preview.length ? "Almost there" : "All good";
+        return (
+        <Screen eyebrow="Before we build" title={title}>
+          <span className="sr-only" role="status">{title}</span>
           {conflicts.length ? (
             <div className="wz-conflicts">
               {conflicts.map((c) => {
-                const t = c.edit.kind === "target" ? targets.find((x) => x.group === (c.edit as { group: MuscleGroup }).group) : undefined;
+                const t = c.edit.kind === "target" ? eff.find((x) => x.group === (c.edit as { group: MuscleGroup }).group) : undefined;
                 return (
                   <div key={c.id} className="wz-conflict">
                     <span className="wz-cic"><Icon name="flame" size={18} /></span>
@@ -495,12 +500,14 @@ export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
               </div>
               <p className="muted" style={{ fontSize: 13 }}>You can build anyway: the plan gets as close as it can.</p>
             </div>
+          ) : previewFailed ? (
+            <p className="muted" style={{ fontSize: 13 }}>The check couldn't run. You can build anyway, or change an answer.</p>
           ) : !previewPlan ? (
             <div className="wz-ok wz-checking"><Icon name="target" size={56} /><p>Building it once to check every rule…</p></div>
           ) : (
             <div className="wz-ok"><Icon name="check" size={56} /><p>Your days, time and targets fit together. Ready to build.</p></div>
           )}
-        </Screen>);
+        </Screen>); }
       case "build": return !result ? null : (
         <Screen eyebrow={check ? `${check.checks.filter((c) => c.pass).length}/${check.checks.length} plan checks · score ${check.score.score}` : ""} title="Your plan">
           <div className="wz-planbar">
@@ -549,7 +556,7 @@ export function PlanWizard({ open, initialTargets, onClose, onDone, start }: {
             ))}
           </div>
           {/* The same overview and Plan check as the Plan tab, live with every swap, removal or addition (Leo, Nov 23 2026) */}
-          {plan && <div className="wz-insight"><WeekInsight routine={plan} exMap={exMap} targets={checkTargets} weekFail={weekFail} spotlight={spotArg} /></div>}
+          {plan && <div className="wz-insight"><WeekInsight routine={plan} exMap={exMap} targets={checkTargets} weekFail={weekFail} spotlight={spotArg} goal={goal} /></div>}
           <ExercisePicker open={!!addTo} title="Add exercise" onClose={() => setAddTo(null)}
             onPickMany={(es) => { const id = addTo!; setAddTo(null); setEdited(true); editDay(id, (d) => ({ ...d, slots: [...d.slots, ...es.map((e) => ({ id: "slot-" + uid().slice(0, 8), exerciseId: e.id, sets: 3, ...repsFor(e, goal, restSec) }))] })); }} />
         </Screen>);

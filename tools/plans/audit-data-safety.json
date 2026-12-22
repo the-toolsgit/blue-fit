@@ -9,7 +9,7 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "Workouts live only on the phone. No update, import, migration or bug may ever lose or corrupt them.",
       "proof": "",
@@ -19,7 +19,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.098Z"
     },
     {
       "n": 2,
@@ -110,7 +110,7 @@
     {
       "n": 7,
       "title": "Run the audit",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
       "proof": "",
@@ -120,7 +120,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.134Z"
     },
     {
       "n": 8,

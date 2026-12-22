@@ -255,7 +255,8 @@ export function generatePlan(input: GenInput): RoutineDay[] {
     // Short on time: 2 sets an angle, within the cut aim (step 2's cut stays)
     if (open0) need = Math.max(need, squeezed ? Math.min(Math.floor(roomLeft), 2 * open0, aim.get(g)!) : Math.min(Math.floor(roomLeft), 3 * open0));
     if (need < 2) continue;
-    // Workouts: enough to stay at or under 11 a workout; 2 when the week's total is over 11 (Twice a week)
+    // Workouts: enough to stay at or under 11 a workout; 2 from 10 sets a week (sessionsFor), and 2 when the week's
+    // total aim is over 11 (Twice a week)
     // A big muscle also gets every day whose theme is for it (Push for chest, Pull for back…), 3 sets a day at least
     const themed = allowed.filter((d) => headlinesOf(themeOf.get(d)!).includes(g)).length;
     const want = Math.max(sessionsFor(need, n), aim.get(g)! > MAX_SESSION_SETS && n >= 2 ? 2 : 1, Math.min(themed, Math.floor(need / 3)));
@@ -931,7 +932,8 @@ export interface Conflict { id: string; text: string; fix?: { label: string; tar
   moreDays?: { days: number; minutes: number } }
 
 export function planConflicts(input: Pick<GenInput, "trainDays" | "maxMinutes" | "targets" | "restSec"> & { goal?: Goal }): Conflict[] {
-  const restSec = input.restSec ?? 120;
+  // Same default as the builder (the goal's rest), so the check times the week as it will be built
+  const restSec = input.restSec ?? REST_BY_GOAL[input.goal ?? "growth"];
   const out: Conflict[] = [];
   const n = input.trainDays.length;
   if (!n) return [{ id: "days", text: "Pick at least one day to train.", edit: { kind: "days" } }];
@@ -974,6 +976,15 @@ export function planConflicts(input: Pick<GenInput, "trainDays" | "maxMinutes" |
   const restEff = input.goal === "strength" ? Math.max(restSec, (restSec + 180) / 2) : restSec;
   const weekSets = focus.reduce((a, t) => a + aimOf(t), 0) * INDIRECT_SHARE;
   const perDay = Math.ceil(weekSets / n), minutes = estimateMinutes(perDay, Math.ceil(perDay / 3.5), restEff);
+  // Exercises: about 3½ sets go to an exercise (the same sizing as the time above); a day holds at most MAX_EXERCISES,
+  // so a plan that needs more can't reach its targets however long the workouts are
+  const exPerDay = Math.ceil(perDay / 3.5);
+  if (exPerDay > MAX_EXERCISES) {
+    const exFor = (k: number) => Math.ceil(Math.ceil(weekSets / k) / 3.5);
+    const k = [n + 1, n + 2, n + 3, n + 4, n + 5].filter((x) => x <= 7).find((x) => exFor(x) <= MAX_EXERCISES);
+    out.push({ id: "exercises", text: `About ${exPerDay} exercises a workout to hit every target, over the ${MAX_EXERCISES} a workout holds.${k ? "" : " Lower some targets."}`,
+      edit: { kind: "days" }, moreDays: k ? { days: k, minutes: (() => { const p = Math.ceil(weekSets / k); return estimateMinutes(p, Math.ceil(p / 3.5), restEff); })() } : undefined });
+  }
   if (minutes > input.maxMinutes + LENGTH_BUFFER) {
     const next = [45, 60, 75, 90, 120].find((m) => m >= minutes);
     // More than one rest day: training more days spreads the same sets over shorter workouts (Leo, Nov 21 2026)

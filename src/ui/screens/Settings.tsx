@@ -11,9 +11,9 @@ import { loadSeed, useStore } from "../store";
 import { localDate } from "../../core/util";
 import { backupText, daysSince, downloadBackup, REMIND_AFTER_DAYS } from "../backup";
 
-export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void; onCheck?: () => Promise<boolean> }) {
+export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void | Promise<void>; onCheck?: () => Promise<boolean> }) {
   const [checking, setChecking] = useState(false);
-  const { settings, saveSettings, exportAll, replaceAll, toast, routine, saveRoutine, backup, markBackup } = useStore();
+  const { settings, saveSettings, backupParts, replaceAll, persisted, toast, routine, saveRoutine, backup, markBackup } = useStore();
   const since = daysSince(backup.lastAt);
   const [pending, setPending] = useState<Backup | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -28,17 +28,18 @@ export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void; o
   // The backup format (with its validator) loads only when needed.
   const io = () => import("../../core/io/exportFormat");
   const doExport = async () => {
-    try { await downloadBackup(await exportAll()); markBackup(); toast({ kind: "info", title: "Backup exported" }); }
+    try { await downloadBackup(...(await backupParts())); markBackup(); toast({ kind: "info", title: "Backup exported" }); }
     catch { toast({ kind: "error", title: "Couldn't export", body: "Try Copy instead." }); }
   };
   const doCopy = async () => {
-    try { await navigator.clipboard.writeText(await backupText(await exportAll())); markBackup(); toast({ kind: "info", title: "Backup copied", body: "Paste it into Notes or Files to keep it." }); }
+    try { await navigator.clipboard.writeText(await backupText(...(await backupParts()))); markBackup(); toast({ kind: "info", title: "Backup copied", body: "Paste it into Notes or Files to keep it." }); }
     catch { toast({ kind: "error", title: "Couldn't copy", body: "Use Export instead." }); }
   };
   const check = async (text: string) => {
     const r = (await io()).parseBackup(text);
-    if (!r.ok) { toast({ kind: "error", title: "Import refused", body: r.error }); return; }
+    if (!r.ok) { toast({ kind: "error", title: "Import refused", body: r.error }); return false; }
     setPending(r.backup);
+    return true;
   };
 
   return (
@@ -64,7 +65,7 @@ export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void; o
           <Seg label="Eating phase" value={prof.phase} onChange={(v) => setProf({ phase: v })} options={[{ v: "cutting", label: "Cutting" }, { v: "maintaining", label: "Maintaining" }, { v: "bulking", label: "Bulking" }]} /></div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
           <AgeYears prof={prof} setProf={setProf} />
-          <Stepper label="Sleep a night (h)" value={prof.sleepHours} step={0.5} min={0} empty={7} onChange={(v) => setProf({ sleepHours: v })} />
+          <Stepper label="Sleep a night (h)" value={prof.sleepHours} step={0.5} min={0} max={16} empty={7} onChange={(v) => setProf({ sleepHours: v })} />
         </div>
         <p className="muted" style={{ fontSize: 12, margin: 0 }}>Used to work out your weekly set targets (tap a muscle on the Plan tab → Reset to default). Stays on this phone.</p>
       </div>
@@ -76,14 +77,14 @@ export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void; o
           <Seg label="Weight unit" value={settings.units} onChange={(v) => set("units", v)} options={[{ v: "lb", label: "lb" }, { v: "kg", label: "kg" }]} />
         </div>
         <div className="setting" style={{ display: "block", paddingTop: 12 }}>
-          <Stepper label="Default rest" suffix={fmtRest(settings.restDefaultSec)} value={settings.restDefaultSec} step={15} decimals={false} min={0}
+          <Stepper label="Default rest" suffix={fmtRest(settings.restDefaultSec)} value={settings.restDefaultSec} step={15} decimals={false} min={0} max={1800}
             onChange={(v) => set("restDefaultSec", v ?? 120)} />
           <p className="muted" style={{ fontSize: 12, margin: "6px 0 0" }}>Each exercise can still have its own rest: edit it in the plan.</p>
           <button className="btn btn-quiet" style={{ marginTop: 2, fontSize: 13, minHeight: 44, padding: 0 }} onClick={() => setApplyRest(true)}>Apply to every exercise in the plan</button>
         </div>
-        <div className="setting"><span>Start rest timer when a set is done</span><Switch label="Auto-start rest" checked={settings.autoStartRest} onChange={(v) => set("autoStartRest", v)} /></div>
-        <div className="setting"><span>Sound when rest is over</span><Switch label="Sound" checked={settings.sound} onChange={(v) => set("sound", v)} /></div>
-        <div className="setting"><span>Keep screen on during a workout</span><Switch label="Keep screen on" checked={settings.keepAwake} onChange={(v) => set("keepAwake", v)} /></div>
+        <div className="setting"><span>Start rest timer when a set is done</span><Switch label="Start rest timer when a set is done" checked={settings.autoStartRest} onChange={(v) => set("autoStartRest", v)} /></div>
+        <div className="setting"><span>Sound when rest is over</span><Switch label="Sound when rest is over" checked={settings.sound} onChange={(v) => set("sound", v)} /></div>
+        <div className="setting"><span>Keep screen on during a workout</span><Switch label="Keep screen on during a workout" checked={settings.keepAwake} onChange={(v) => set("keepAwake", v)} /></div>
       </div>
 
       <h2 className="section-title">Workout adjustments</h2>
@@ -123,6 +124,8 @@ export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void; o
           <button className="btn btn-ghost" onClick={() => file.current?.click()}><Icon name="upload" size={18} /> Import file</button>
           <button className="btn btn-ghost" onClick={() => setPasteOpen(true)}><Icon name="note" size={18} /> Paste JSON</button>
         </div>
+        {(persisted === false || !isStandalone()) && <p style={{ fontSize: 13, marginTop: 12, color: "var(--warn)" }}>
+          {!isStandalone() ? "In a Safari tab, Safari can delete this data after 7 days without a visit. Add Blue Fit to the Home Screen and back up often." : "This browser may clear the data when space is low. Back up often."}</p>}
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) check(await f.text()); }} />
         <button className="btn btn-danger btn-block" style={{ marginTop: 14 }} onClick={() => setReset(true)}><Icon name="trash" size={18} /> Reset everything</button>
       </div>
@@ -139,19 +142,20 @@ export function SettingsScreen({ onUpdate, onCheck }: { onUpdate?: () => void; o
             }}>{checking ? "Checking…" : "Check for updates"}</button>}
         {!isStandalone() && <p className="muted"><b style={{ color: "var(--ink)" }}>Install:</b> in Safari tap Share → Add to Home Screen. It then opens full screen and works offline.</p>}
         <p className="muted">Blue Fit · version {__APP_VERSION__}</p>
+        <a className="btn btn-quiet btn-block" href="licenses.txt" target="_blank" rel="noreferrer" style={{ fontSize: 14 }}>Open-source licences</a>
       </div>
 
       <Sheet open={pasteOpen} onClose={() => setPasteOpen(false)} label="Paste backup JSON">
         <div className="stack">
           <h3 className="title-md">Paste backup JSON</h3>
-          <textarea className="input" style={{ minHeight: 180, fontFamily: "var(--mono)", fontSize: 12 }} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='{"app":"blue-fit", …}' />
-          <button className="btn btn-primary btn-block" disabled={!paste.trim()} onClick={() => { setPasteOpen(false); check(paste); setPaste(""); }}>Check backup</button>
+          <textarea aria-label="Backup JSON" className="input" style={{ minHeight: 180, fontFamily: "var(--mono)", fontSize: 12 }} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='{"app":"blue-fit", …}' />
+          <button className="btn btn-primary btn-block" disabled={!paste.trim()} onClick={async () => { if (await check(paste)) { setPasteOpen(false); setPaste(""); } }}>Check backup</button>
         </div>
       </Sheet>
       <Confirm open={!!pending} title="Replace all data with this backup?"
-        body={pending && <>Backup from {new Date(pending.exportedAt).toLocaleString()}: {pending.data.sessions.length} workouts, {pending.data.exercises.length} exercises, {pending.data.routines.length} routine(s). Everything on this phone is replaced.</>}
+        body={pending && <>Backup from {new Date(pending.exportedAt).toLocaleString()}: {pending.data.sessions.length} workouts, {pending.data.exercises.length} exercises, {pending.data.routines.length} routine(s). Everything on this phone is replaced: export a backup first if you want to keep it.</>}
         confirm="Replace" danger onClose={() => setPending(null)}
-        onConfirm={async () => { if (!pending) return; try { await replaceAll(pending.data); toast({ kind: "info", title: "Backup imported" }); } catch (e) { console.error(e); toast({ kind: "error", title: "Import failed", body: "Nothing was changed. Try again." }); } }} />
+        onConfirm={async () => { if (!pending) return; try { await replaceAll(pending.data, pending.migrations); toast({ kind: "info", title: "Backup imported" }); } catch (e) { console.error(e); toast({ kind: "error", title: "Import failed", body: "Nothing was changed. Try again." }); } }} />
       <Confirm open={reset} title="Reset everything?" body="Deletes all workouts, edits and settings, and reloads the original plan. Export a backup first. This can't be undone." confirm="Reset" danger
         onClose={() => setReset(false)} onConfirm={async () => { try { await replaceAll(await loadSeed()); toast({ kind: "info", title: "Reset done" }); } catch (e) { console.error(e); toast({ kind: "error", title: "Reset failed", body: "Nothing was changed. Try again." }); } }} />
       <Confirm open={applyRest} title={`Set rest to ${fmtRest(settings.restDefaultSec)} everywhere?`} body={`Every exercise in ${routine?.name ?? "the plan"} gets this rest time.`} confirm="Apply"
@@ -186,13 +190,15 @@ const fmtYears = (y: number) => (y % 1 ? `${Math.floor(y)}½` : String(y)).repla
 
 function LifeDates({ prof, onSave }: { prof: ProfileDraft; onSave: (born: string, since: string) => void }) {
   const today = localDate(new Date());
+  // Age 10–100 (the backup file's limits, so an export always imports again)
+  const yearsAgo = (n: number) => `${Number(today.slice(0, 4)) - n}${today.slice(4)}`;
   const [born, setBorn] = useState(prof.born ?? "");
   const [since, setSince] = useState(prof.liftingSince ?? "");
-  const ok = !!born && !!since && born <= today && since <= today.slice(0, 7) && since >= born.slice(0, 7);
+  const ok = !!born && !!since && born <= yearsAgo(10) && born >= yearsAgo(100) && since <= today.slice(0, 7) && since >= born.slice(0, 7);
   return (
     <div className="life-dates">
       <label><span className="stepper-label">Birthday</span>
-        <input type="date" className="input" value={born} max={today} onChange={(e) => setBorn(e.target.value)} /></label>
+        <input type="date" className="input" value={born} min={yearsAgo(100)} max={yearsAgo(10)} onChange={(e) => setBorn(e.target.value)} /></label>
       <label><span className="stepper-label">Started lifting</span>
         <input type="month" className="input" value={since} max={today.slice(0, 7)} placeholder="YYYY-MM" onChange={(e) => setSince(e.target.value)} /></label>
       <button className="btn btn-primary btn-block" disabled={!ok} onClick={() => onSave(born, since)}>Save</button>

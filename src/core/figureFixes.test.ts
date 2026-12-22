@@ -45,7 +45,7 @@ describe("lean-away cable migration", () => {
       : e);
     const ex = run("2026-11-17-lean-away-cable", d)!.exercises.find((e) => e.id === "lean-away-lateral-raise")!;
     expect([ex.equipment, ex.loadMode]).toEqual(["cable", "total"]);
-    expect(ex.setup[1]).toBe("Handle in the other hand.");
+    expect(ex.setup[1]).toBe("Handle in the other hand, elbow slightly bent.");
     expect(ex.why).toMatch(/longer range of motion/);
     expect(ex.figure!.props!.some((p) => "cable" in p)).toBe(true);
   });

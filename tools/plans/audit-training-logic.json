@@ -9,7 +9,7 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "Every number core computes (sets, volume, progression, recovery, 1RM, PRs, deloads, failure picks, Spotlight, checks) matches the evidence order in audit-method step 3. Its rules are locked before audit 6 applies them.",
       "proof": "",
@@ -19,7 +19,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.488Z"
     },
     {
       "n": 2,
@@ -137,7 +137,7 @@
     {
       "n": 8,
       "title": "Run the audit",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
       "proof": "",
@@ -147,7 +147,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.522Z"
     },
     {
       "n": 9,

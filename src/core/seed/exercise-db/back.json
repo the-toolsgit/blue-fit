@@ -34,7 +34,7 @@
   "heavyWhy": "multi-joint, big muscles, stable",
   "why": "Heavy row for your lats.",
   "setup": [
-   "Chest on the pad, feet flat, arms straight."
+   "Chest on the pad, feet flat, palms up, arms straight."
   ],
   "form": [
    "Shoulders back first, then elbows to your hips.",
@@ -177,7 +177,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Lower lats.",
+  "why": "One arm at a time, braced on a bench, for a long pull and stretch.",
   "setup": [
    "Hand and knee on a bench, back flat.",
    "Dumbbell hangs below your shoulder."
@@ -266,7 +266,11 @@
   "formerIds": [
    "straight-arm-pulldown",
    "rope-straight-arm-pulldown"
-  ]
+  ],
+  "nippard": {
+   "tier": "S",
+   "src": "https://barbend.com/news/jeff-nippard-ranks-best-and-worst-back-exercises/"
+  }
  },
  {
   "id": "wide-grip-lat-pulldown",
@@ -295,7 +299,7 @@
   "heavyWhy": "multi-joint, big muscles, stable",
   "why": "Heavy pulldown for your back.",
   "setup": [
-   "Hands a bit wider than your shoulders.",
+   "Hands about twice shoulder-width.",
    "Thighs under the pad, lean back a little."
   ],
   "form": [
@@ -363,7 +367,10 @@
    }
   ],
   "jobs": {
-   "back": "upper back"
+   "back": [
+    "upper back",
+    "lats"
+   ]
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
@@ -376,7 +383,7 @@
    "Let your arms go straight and shoulder blades spread."
   ],
   "tips": [
-   "A small forward lean at the stretch is fine."
+   "A small forward lean at the stretch is fine, back flat."
   ],
   "avoid": [
    "Leaning back or throwing it with your lower back.",
@@ -447,7 +454,7 @@
   "why": "Heavy free-weight row for the whole back.",
   "setup": [
    "Bar over your mid-foot, hands just outside your knees.",
-   "Hips back, back flat, chest over the bar."
+   "Hips back, back flat and close to level, chest over the bar."
   ],
   "form": [
    "Pull the bar to your belly button.",
@@ -512,18 +519,16 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Strict barbell row from the floor each rep.",
+  "why": "Strict barbell row: no momentum between reps.",
   "setup": [
    "Bar on the floor over your mid-foot.",
    "Back flat and close to level with the floor."
   ],
   "form": [
-   "Pull the bar to your lower chest.",
+   "Pull the bar fast to your lower chest.",
    "Set it down on the floor, reset, repeat."
   ],
-  "tips": [
-   "Each rep starts from a dead stop, so no bouncing."
-  ],
+  "tips": [],
   "avoid": [
    "Lifting your chest to help the bar up.",
    "Rounding your back."
@@ -574,11 +579,11 @@
   "why": "Pendlay row with a longer pull at the bottom.",
   "setup": [
    "Stand on a plate or low box, bar on the floor.",
-   "Back flat, chest over the bar."
+   "Back flat and close to level, chest over the bar."
   ],
   "form": [
    "Pull the bar to your lower chest.",
-   "Lower to the floor and let your shoulders reach down."
+   "Lower to the floor, shoulders reaching down; reset each rep."
   ],
   "tips": [
    "Use a lighter weight than your normal Pendlay row."
@@ -633,7 +638,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Underhand barbell row, more upright, aimed at the lats.",
+  "why": "Underhand barbell row, more upright, elbows close.",
   "setup": [
    "Palms up, hands shoulder-width.",
    "Lean forward about 45°, knees soft."
@@ -647,7 +652,8 @@
   ],
   "avoid": [
    "Leaning back to lift the bar.",
-   "Curling the bar with your arms."
+   "Curling the bar with your arms.",
+   "Jerking heavy weight with palms up (strains the biceps tendon)."
   ],
   "rangeOfMotion": "Arms straight → bar at your belly",
   "tempo": "Up 1 s · Down 3 s",
@@ -705,7 +711,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Bent-over row with palms up: more lats.",
+  "why": "Bent-over row with palms up, elbows close to your body.",
   "setup": [
    "Palms up, hands shoulder-width.",
    "Hips back, back flat, close to level."
@@ -717,7 +723,8 @@
   "tips": [],
   "avoid": [
    "Standing up as you pull.",
-   "Rounding your back."
+   "Rounding your back.",
+   "Jerking heavy weight with palms up (strains the biceps tendon)."
   ],
   "rangeOfMotion": "Arms straight → bar at your lower belly",
   "tempo": "Up 1 s · Down 3 s",
@@ -765,7 +772,7 @@
   "why": "Barbell row standing on a bench for a longer pull.",
   "setup": [
    "Bar on the end of a bench, you stand on the bench behind it.",
-   "Hands shoulder-width, palms down, back flat."
+   "Hands shoulder-width, palms down, hips back, chest up, back flat."
   ],
   "form": [
    "Pull the bar to your belly, squeeze.",
@@ -818,7 +825,7 @@
   "why": "Bent-over row on a fixed bar path.",
   "setup": [
    "Bar at knee height, hands just outside your knees.",
-   "Hips back, back flat."
+   "Hips back, back flat and close to level."
   ],
   "form": [
    "Pull the bar to your belly.",
@@ -932,10 +939,10 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Palms in, elbows close: more lats.",
+  "why": "Two-dumbbell row; palms in keeps the elbows close.",
   "setup": [
    "A dumbbell in each hand, palms facing each other.",
-   "Hips back, back flat."
+   "Hips back, back flat and close to level."
   ],
   "form": [
    "Pull the dumbbells to your hips, elbows close.",
@@ -944,7 +951,8 @@
   "tips": [],
   "avoid": [
    "Standing up as you pull.",
-   "Elbows flaring out."
+   "Elbows flaring out.",
+   "Rounding your back."
   ],
   "rangeOfMotion": "Arms straight → dumbbells at your hips",
   "tempo": "Up 1 s · Down 3 s",
@@ -993,13 +1001,13 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Very heavy one-arm row for many reps.",
+  "why": "Heavy one-arm row for high reps, pulled hard.",
   "setup": [
    "Free hand on a bench or rack, feet split.",
    "Back flat, a little higher than level."
   ],
   "form": [
-   "Pull the dumbbell to your hip.",
+   "Pull the dumbbell fast to your hip; a little body drive is fine, back flat.",
    "Lower until your arm is fully straight."
   ],
   "tips": [
@@ -1032,7 +1040,8 @@
   "aliases": [
    "T-Bar Row with Handle",
    "Landmine T-bar row",
-   "Bent Over Two-Arm Long Bar Row"
+   "Bent Over Two-Arm Long Bar Row",
+   "Tbar Row"
   ],
   "equipment": "plateMachine",
   "singleSleeve": true,
@@ -1053,7 +1062,10 @@
    }
   ],
   "jobs": {
-   "back": "upper back"
+   "back": [
+    "upper back",
+    "lats"
+   ]
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
@@ -1124,7 +1136,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "One-arm row with the bar fixed at one end.",
+  "why": "Heavy row one side at a time; the fixed bar keeps the path steady.",
   "setup": [
    "Stand beside the bar, hand just behind the plates.",
    "Free hand on your knee, back flat."
@@ -1145,7 +1157,11 @@
   "bodyRegion": "upper",
   "figureTemplate": "row-tbar",
   "figureAdjust": {
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": [
+    58,
+    76
+   ]
   },
   "source": {
    "db": "free-exercise-db",
@@ -1185,7 +1201,7 @@
   "unsafeFailure": true,
   "why": "One-arm landmine row with a long stretch.",
   "setup": [
-   "Stand side-on to the end of the bar, feet split.",
+   "Stand side-on to the end of the bar, feet split, hips back, back flat.",
    "Overhand grip on the fat end, free arm on your knee."
   ],
   "form": [
@@ -1195,7 +1211,8 @@
   "tips": [],
   "avoid": [
    "Twisting to lift more.",
-   "Cutting the stretch short."
+   "Cutting the stretch short.",
+   "Rounding your back."
   ],
   "rangeOfMotion": "Arm long → elbow past your body",
   "tempo": "Up 1 s · Down 3 s",
@@ -1204,7 +1221,11 @@
   "bodyRegion": "upper",
   "figureTemplate": "row-tbar",
   "figureAdjust": {
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": [
+    58,
+    76
+   ]
   },
   "source": {
    "url": "https://barbend.com/news/jeff-nippard-ranks-best-and-worst-back-exercises/"
@@ -1303,7 +1324,10 @@
    }
   ],
   "jobs": {
-   "back": "upper back"
+   "back": [
+    "upper back",
+    "lats"
+   ]
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
@@ -1385,7 +1409,7 @@
   ],
   "form": [
    "Pull the handles to your ribs. Squeeze.",
-   "Return; don't rest the weight between reps."
+   "Return until your arms are straight; don't rest the weight."
   ],
   "tips": [
    "Can be done one arm at a time."
@@ -1685,7 +1709,7 @@
   ],
   "form": [
    "Pull your elbow back to your hip, squeeze.",
-   "Let your shoulder reach forward at the end."
+   "Return until your arm is straight and your shoulder reaches forward."
   ],
   "tips": [],
   "avoid": [
@@ -1797,7 +1821,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
-  "why": "Bodyweight row on straps.",
+  "why": "Row with only straps; your hands can turn freely.",
   "setup": [
    "Hold the straps, lean back, body straight.",
    "Walk your feet forward to make it harder."
@@ -1814,9 +1838,9 @@
   "rangeOfMotion": "Arms straight → hands at your chest",
   "tempo": "Up 1 s · Hold 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 0,
+  "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "row-inverted",
+  "figureTemplate": "row-inverted-straps",
   "source": {
    "db": "free-exercise-db",
    "id": "Inverted_Row_with_Straps"
@@ -1848,7 +1872,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Bodyweight pull for your back.",
+  "why": "Bodyweight vertical pull for your lats and biceps.",
   "setup": [
    "Hands a bit wider than your shoulders, palms forward.",
    "Hang with arms straight."
@@ -1861,8 +1885,7 @@
    "Add weight with a belt once you get your reps."
   ],
   "avoid": [
-   "Kicking or swinging.",
-   "Half reps at the top."
+   "Kicking or swinging."
   ],
   "rangeOfMotion": "Arms straight → chin over the bar",
   "tempo": "Up 1 s · Down 3 s",
@@ -1930,8 +1953,7 @@
   ],
   "tips": [],
   "avoid": [
-   "Kicking or swinging.",
-   "Half reps at the top."
+   "Kicking or swinging."
   ],
   "rangeOfMotion": "Arms straight → chin over the bar",
   "tempo": "Up 1 s · Down 3 s",
@@ -1987,8 +2009,7 @@
   ],
   "tips": [],
   "avoid": [
-   "Kicking or swinging.",
-   "Half reps at the top."
+   "Kicking or swinging."
   ],
   "rangeOfMotion": "Arms straight → chin over the bar",
   "tempo": "Up 1 s · Down 3 s",
@@ -2036,7 +2057,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Pulldown with hands close, palms forward.",
+  "why": "Lats with a shoulder-width grip: a change from the wide grip.",
   "setup": [
    "Hands about shoulder-width, palms forward.",
    "Thighs under the pad."
@@ -2047,8 +2068,7 @@
   ],
   "tips": [],
   "avoid": [
-   "Leaning far back.",
-   "Stopping short at the top."
+   "Leaning far back."
   ],
   "rangeOfMotion": "Arms straight up → bar at your upper chest",
   "tempo": "Down 1 s · Up 3 s",
@@ -2101,8 +2121,7 @@
   ],
   "tips": [],
   "avoid": [
-   "Leaning far back.",
-   "Stopping short at the top."
+   "Leaning far back."
   ],
   "rangeOfMotion": "Arms straight up → hands at your upper chest",
   "tempo": "Down 1 s · Up 3 s",
@@ -2219,8 +2238,7 @@
   ],
   "tips": [],
   "avoid": [
-   "Leaning far back.",
-   "Stopping short at the top."
+   "Leaning far back."
   ],
   "rangeOfMotion": "Arms crossed overhead → hands at your shoulders",
   "tempo": "Down 1 s · Up 3 s",
@@ -2259,7 +2277,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Straight-arm pulldown lying on an incline: lats only.",
+  "why": "Lats with no biceps help, from a stretch overhead.",
   "setup": [
    "Incline bench facing away from a high pulley.",
    "Bar overhead, arms almost straight."
@@ -2370,13 +2388,13 @@
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "unsafeFailure": true,
-  "why": "Lats stretched with the arms overhead.",
+  "why": "Stretches the lats and chest with the arms overhead.",
   "setup": [
    "Lie on a flat bench, head at the end.",
    "Bar over your chest, elbows bent."
   ],
   "form": [
-   "Lower the bar behind your head, elbows staying bent.",
+   "Lower the bar behind your head.",
    "Pull it back over your chest."
   ],
   "tips": [
@@ -2433,7 +2451,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
-  "why": "Bodyweight row under a bar.",
+  "why": "No machine needed; easy to make lighter or harder.",
   "setup": [
    "Bar in a rack or Smith at waist height.",
    "Hang under it, body straight, heels down."
@@ -2452,7 +2470,7 @@
   "rangeOfMotion": "Arms straight → chest at the bar",
   "tempo": "Up 1 s · Hold 1 s · Down 3 s",
   "defaultRestSec": 120,
-  "incrementLb": 0,
+  "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "row-inverted",
   "source": {
@@ -2495,14 +2513,14 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Standing one-arm cable row, palm turning up.",
+  "why": "Each side on its own, with a long reach at the front.",
   "setup": [
    "Single handle, low pulley.",
    "Step back into a wide split stance, arm straight."
   ],
   "form": [
    "Pull your elbow back to your side, palm turning up, squeeze.",
-   "Let your shoulder reach forward at the end."
+   "Return until your arm is straight and your shoulder reaches forward."
   ],
   "tips": [],
   "avoid": [
@@ -2514,7 +2532,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "row-cable-standing",
+  "figureTemplate": "row-cable-split",
   "figureAdjust": {
    "oneArm": true
   },
@@ -2551,7 +2569,7 @@
   },
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Rope pulled down to your upper chest, elbows out: upper back.",
+  "why": "Elbows-wide pull from above: aims at the upper back.",
   "setup": [
    "Rope on a high pulley.",
    "Kneel a couple of feet back, arms up in front."
@@ -2583,7 +2601,9 @@
  {
   "id": "one-arm-kettlebell-row",
   "name": "One-Arm Kettlebell Row",
-  "aliases": [],
+  "aliases": [
+   "One-Arm KB Row"
+  ],
   "equipment": "other",
   "loadMode": "perHand",
   "compound": true,
@@ -2610,7 +2630,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "One-arm row with a kettlebell.",
+  "why": "One side at a time; the free hand supports your back.",
   "setup": [
    "Kettlebell in front of your feet.",
    "Hips back, back flat, free hand on your knee."
@@ -2629,9 +2649,11 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "row-db-one-arm",
+  "figureTemplate": "row-bent-free",
   "figureAdjust": {
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": "kn",
+   "equipmentProp": "kb"
   },
   "source": {
    "db": "free-exercise-db",
@@ -2642,7 +2664,8 @@
   "id": "two-arm-kettlebell-row",
   "name": "Two-Arm Kettlebell Row",
   "aliases": [
-   "Alternating Kettlebell Row"
+   "Alternating Kettlebell Row",
+   "KB Row"
   ],
   "equipment": "other",
   "loadMode": "perHand",
@@ -2667,7 +2690,7 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Bent-over row with two kettlebells.",
+  "why": "Both sides at once, no bench needed.",
   "setup": [
    "A kettlebell in each hand.",
    "Hips back, back flat, knees soft."
@@ -2690,7 +2713,7 @@
   "bodyRegion": "upper",
   "figureTemplate": "row-bent-barbell",
   "figureAdjust": {
-   "equipmentProp": "db"
+   "equipmentProp": "kb"
   },
   "source": {
    "db": "free-exercise-db",
@@ -2736,8 +2759,7 @@
    "Feet wide for balance."
   ],
   "form": [
-   "Row one dumbbell to your side, then the other.",
-   "Keep your hips square to the floor."
+   "Row one dumbbell to your side, then the other."
   ],
   "tips": [
    "Balance limits the weight: a supported row builds more back."
@@ -2866,18 +2888,14 @@
    "Bending your elbows.",
    "Crunching your stomach to pull."
   ],
-  "rangeOfMotion": "Arms overhead, bent 90° → hands at your hips",
-  "tempo": "Down 1 s · Up 3 s",
+  "rangeOfMotion": "Bent forward, arms overhead → hands at your hips",
+  "tempo": "Down 1 s · Hold 1 s · Up 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "lat-prayer-standing",
   "source": {
    "url": "https://mennohenselmans.com/lat-prayers/"
-  },
-  "nippard": {
-   "tier": "A",
-   "src": "https://fitnessvolt.com/jeff-nippard-best-and-worst-back-exercises"
   }
  },
  {
@@ -2962,7 +2980,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Lats only, from a full stretch overhead.",
+  "why": "Lats from a full stretch overhead, chest helps.",
   "setup": [
    "Seat so your shoulders line up with the pivot.",
    "Elbows on the pads, arms overhead."
@@ -3220,16 +3238,17 @@
   "tips": [],
   "avoid": [
    "Rounding your back.",
-   "Hips rising as you row."
+   "Hips rising as you row.",
+   "Twisting your body as you row."
   ],
   "rangeOfMotion": "Arm hanging → kettlebell at your hip",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "row-db-one-arm",
+  "figureTemplate": "row-bent-free",
   "figureAdjust": {
-   "oneArm": true
+   "equipmentProp": "kb"
   },
   "source": {
    "url": "https://www.strengthlog.com/gorilla-row/",
@@ -3274,13 +3293,12 @@
    "Arching your lower back."
   ],
   "rangeOfMotion": "Arms past your head → bar at your waist",
-  "tempo": "Down 1 s · Up 3 s",
+  "tempo": "Pull 1 s · Return 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "pullover",
+  "figureTemplate": "pullover-cable",
   "figureAdjust": {
-   "bench": "flat",
    "equipmentProp": "cable"
   },
   "source": {
@@ -3334,7 +3352,10 @@
   "source": {
    "url": "https://learn.athleanx.com/articles/back-for-men/how-to-do-a-straight-arm-pulldown",
    "url2": "https://fitnessvolt.com/cable-straight-arm-pull-down/"
-  }
+  },
+  "stretch": [
+   "back"
+  ]
  },
  {
   "id": "kneeling-lat-pulldown",
@@ -3417,7 +3438,7 @@
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "unsafeFailure": true,
-  "why": "Lats stretched with the arms overhead, one dumbbell.",
+  "why": "Lats and chest stretched overhead; bent arms let you go heavier.",
   "setup": [
    "Shoulders across a flat bench, hips low, feet flat.",
    "One dumbbell in both hands over your chest, elbows bent."
@@ -3431,21 +3452,25 @@
   ],
   "avoid": [
    "Hips rising as you lower.",
-   "Straightening your elbows as you lower."
+   "Straightening your elbows as you lower.",
+   "Dumbbells with loose plates."
   ],
   "rangeOfMotion": "Dumbbell over your chest → behind your head",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "pullover",
+  "figureTemplate": "pullover-cross-bent",
   "figureAdjust": {
-   "bench": "flat",
    "equipmentProp": "db"
   },
   "source": {
    "db": "free-exercise-db",
    "id": "Bent-Arm_Dumbbell_Pullover"
+  },
+  "nippard": {
+   "tier": "A",
+   "src": "https://barbend.com/news/jeff-nippard-ranks-best-and-worst-back-exercises/"
   }
  },
  {
@@ -3476,7 +3501,7 @@
   "isHeavy": false,
   "heavyWhy": "single-joint",
   "unsafeFailure": true,
-  "why": "Lats stretched with the arms overhead, one dumbbell.",
+  "why": "Lats and chest stretched overhead; straight arms make it hard with less weight.",
   "setup": [
    "Shoulders across a flat bench, hips low, feet flat.",
    "One dumbbell in both hands over your chest, arms straight."
@@ -3490,21 +3515,25 @@
   ],
   "avoid": [
    "Hips rising as you lower.",
-   "Bending your elbows to cheat it back up."
+   "Bending your elbows to cheat it back up.",
+   "Dumbbells with loose plates."
   ],
   "rangeOfMotion": "Dumbbell over your chest → behind your head",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "pullover",
+  "figureTemplate": "pullover-cross",
   "figureAdjust": {
-   "bench": "flat",
    "equipmentProp": "db"
   },
   "source": {
    "db": "free-exercise-db",
    "id": "Straight-Arm_Dumbbell_Pullover"
+  },
+  "nippard": {
+   "tier": "A",
+   "src": "https://barbend.com/news/jeff-nippard-ranks-best-and-worst-back-exercises/"
   }
  }
 ]

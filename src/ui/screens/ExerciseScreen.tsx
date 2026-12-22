@@ -60,14 +60,14 @@ function Section({ title, items, tone }: { title: string; items: string[]; tone?
 /** `failWhy`: this exercise takes its last set to failure in this workout (with the reasons). */
 export function ExerciseInfo({ ex, whyOverride, tipsOverride, failWhy }: { ex: Exercise; whyOverride?: string; tipsOverride?: string[]; failWhy?: string[] }) {
   const { finished, settings } = useStore();
-  const rec = computeRecords(finished, ex.id, undefined, ex.measure === "time");
+  const rec = computeRecords(finished, ex.id, undefined, ex.measure === "time", !!ex.assisted);
   const last = lastEntryFor(finished, ex.id);
-  const restSec = ex.defaultRestSec || settings.restDefaultSec;
+  const restSec = settings.restDefaultSec > 0 ? settings.restDefaultSec : ex.defaultRestSec || 120; // the user's default rest first (as added exercises get)
   return (
     <div className="stack" style={{ gap: 16 }}>
       <div className="fig-stage" style={{ padding: "8px 0 0" }}><Figure spec={ex.figure} size={200} timing={tempoTiming(ex.tempo, ex.id)} label={`Animation: ${ex.name}`} /></div>
       <div>
-        <h2 className="title-lg">{ex.name} {ex.isHeavy && <span className="star">★</span>}</h2>
+        <h2 className="title-lg">{ex.name} {ex.isHeavy && <span className="star" role="img" aria-label="key lift">★</span>}</h2>
         <div className="row" style={{ flexWrap: "wrap", gap: 6, marginTop: 10 }}>
           {ex.muscles.map((m) => <span key={m} className="badge p">{m}</span>)}
           {ex.secondaryMuscles.map((m) => <span key={m} className="badge">{m}</span>)}
@@ -78,7 +78,7 @@ export function ExerciseInfo({ ex, whyOverride, tipsOverride, failWhy }: { ex: E
       </div>
       <div>
         <p style={{ fontSize: 16 }}>{whyOverride ?? ex.why}</p>
-        {ex.isHeavy && <p className="muted" style={{ fontSize: 13, marginTop: 4 }}><span className="star">★</span> Key lift: heavy lift.</p>}
+        {ex.isHeavy && <p className="muted" style={{ fontSize: 13, marginTop: 4 }}><span className="star" aria-hidden="true">★</span> Key lift: heavy lift.</p>}
       </div>
       <Section title="Setup" items={ex.setup} />
       <Section title="Form" items={ex.form} />
@@ -102,7 +102,8 @@ export function ExerciseInfo({ ex, whyOverride, tipsOverride, failWhy }: { ex: E
               ["Best est. 1RM", rec.bestE1rm ? fmtNum(Math.round(rec.bestE1rm.value)) : "—", rec.bestE1rm ? `${fmtNum(rec.bestE1rm.weight)} × ${rec.bestE1rm.reps}` : ""],
               ["Best volume", fmtVolume((rec.bestSessionVolume?.value ?? 0) * loadFactor(ex)), rec.bestSessionVolume ? fmtDate(rec.bestSessionVolume.date) : ""],
               ["Last time", last ? setsLine(last.entry.sets) : "—", last ? fmtDate(last.session.date) : ""],
-            ].map(([l, v, s]) => (
+            // Assisted machines: more weight is more help, so no "Heaviest" or estimated max
+            ].filter(([l]) => !ex.assisted || (l !== "Heaviest" && l !== "Best est. 1RM")).map(([l, v, s]) => (
               <div key={l} className="glass" style={{ padding: 12, borderRadius: 16 }}>
                 <div className="eyebrow" style={{ fontSize: 10 }}>{l}</div>
                 <div className="mono" style={{ fontSize: l === "Last time" ? 17 : 20, marginTop: 4, color: "var(--neon-ink)", wordSpacing: l === "Last time" ? "-0.45em" : undefined }}>{v}</div>
@@ -147,6 +148,7 @@ export function ExerciseSheet({ id, onClose, whyOverride, tipsOverride, failWhy 
   return (
     <>
       <Sheet open={!!ex} onClose={onClose} label={ex?.name ?? "Exercise"}>
+        {ex?.archived && <p className="badge" style={{ marginBottom: 8 }}>Hidden from the exercise picker</p>}
         {ex && <ExerciseInfo ex={ex} whyOverride={whyOverride} tipsOverride={tipsOverride} failWhy={failWhy} />}
         {/* Your own exercises can be edited from here (the only way in, v0.1.267) */}
         {ex?.isCustom && <button className="btn btn-ghost btn-block" style={{ marginTop: 16 }} onClick={() => setEditing(true)}><Icon name="note" size={18} /> Edit exercise</button>}
@@ -168,10 +170,10 @@ export function ExerciseScreen({ id, slotId }: { id?: string; slotId?: string })
     <div className="page">
       <div className="spread">
         <button className="icon-btn" onClick={() => back("plan")} aria-label="Back" style={{ marginLeft: -10 }}><Icon name="back" /></button>
-        {ex?.isCustom && <button className="btn btn-ghost" style={{ minHeight: 40 }} onClick={() => setEditing(true)}><Icon name="note" size={18} /> Edit</button>}
+        {ex?.isCustom && <button className="btn btn-ghost" onClick={() => setEditing(true)}><Icon name="note" size={18} /> Edit</button>}
       </div>
       {ex?.archived && <p className="badge" style={{ marginBottom: 8 }}>Hidden from the exercise picker</p>}
-      <ExerciseEditor open={editing} exercise={ex} onClose={() => setEditing(false)} />
+      <ExerciseEditor open={editing} exercise={ex} onClose={() => setEditing(false)} onDeleted={() => back("plan")} />
       {ex ? <ExerciseInfo ex={ex} failWhy={failWhy} /> : <div className="empty">Exercise not found.</div>}
     </div>
   );

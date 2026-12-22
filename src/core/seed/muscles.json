@@ -97,7 +97,7 @@
       "restDays": {
         "value": 2,
         "evidence": "C",
-        "note": "After heavy rows or deadlifts. Lighter work: 1 day."
+        "note": "After heavy rows or deadlifts. Lighter work may need only 1 day, but the app counts 2 after any hard day."
       },
       "failure": {
         "safe": "Machine and cable pulldowns and rows.",
@@ -763,7 +763,7 @@
       "restDays": {
         "value": 2,
         "evidence": "C",
-        "note": "After heavy squats. Machines only: 1 day."
+        "note": "After heavy squats. Machines only may need just 1 day, but the app counts 2 after any hard day."
       },
       "failure": {
         "safe": "Leg press, leg extension, Smith squat with safeties.",
@@ -842,7 +842,7 @@
       "restDays": {
         "value": 2,
         "evidence": "C",
-        "note": "Hinges make it sore for longer. Curls only: 1 day."
+        "note": "Hinges make it sore for longer. Curls only may need just 1 day, but the app counts 2 after any hard day."
       },
       "failure": {
         "safe": "Leg curls.",
@@ -1320,7 +1320,7 @@
       {
         "from": 3,
         "max": 1.1,
-        "why": ""
+        "why": "3+ years training: room for a few more sets"
       }
     ],
     "age": [

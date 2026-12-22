@@ -52,7 +52,7 @@
    "goals": [
     "growth"
    ],
-   "why": "Arm behind the body stretches the long head; grew the upper biceps most in a trial.",
+   "why": "Arm behind the body stretches the biceps; grew the upper biceps more than preacher curls in a trial.",
    "source": {
     "url": "https://pubmed.ncbi.nlm.nih.gov/39809454/",
     "url2": "https://fitnessvolt.com/jeff-nippard-ranks-best-and-worst-bicep-exercises/"
@@ -106,9 +106,7 @@
    "Curl up, stop just before your forearms are upright.",
    "Lower until your arms are almost straight."
   ],
-  "tips": [
-   "Go slowest near the bottom."
-  ],
+  "tips": [],
   "avoid": [
    "Dropping fast at the bottom (hard on the elbows).",
    "Elbows lifting off the pad."
@@ -158,7 +156,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Heavy curl, palms in. Thicker arms.",
+  "why": "Curl with palms in: thicker arms.",
   "setup": [
    "Palms facing in, elbows at your sides."
   ],
@@ -177,6 +175,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "curl-hammer",
+  "figureAdjust": {
+   "grip": "neutral"
+  },
   "preferred": {
    "goals": [
     "growth"
@@ -350,7 +351,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "EZ-bar curl with hands on the inner grips.",
+  "why": "EZ curl with a narrow grip, easy on the wrists.",
   "setup": [
    "Hands on the inner angled grips.",
    "Elbows at your sides."
@@ -400,7 +401,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Straight-bar curl with hands closer than your shoulders.",
+  "why": "A grip change from the regular barbell curl, hands closer.",
   "setup": [
    "Hands a bit inside shoulder-width, palms up.",
    "Elbows at your sides."
@@ -450,7 +451,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Straight-bar curl with hands wider than your shoulders.",
+  "why": "A grip change from the regular barbell curl, hands wider.",
   "setup": [
    "Hands a bit outside shoulder-width, palms up.",
    "Elbows at your sides."
@@ -503,7 +504,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Standing dumbbell curl.",
+  "why": "Simple curl: each arm works on its own.",
   "setup": [
    "A dumbbell in each hand, palms forward.",
    "Elbows at your sides."
@@ -611,16 +612,18 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Dumbbell curl out to the sides.",
+  "why": "Curling out to the sides, palms turning fully up.",
   "setup": [
    "Dumbbells at your sides, palms in.",
    "Elbows close to your body."
   ],
   "form": [
-   "Curl out and up, turning palms up, to shoulder height.",
+   "Upper arms still, curl out and up to shoulder height, palms turning up.",
    "Lower the same way."
   ],
-  "tips": [],
+  "tips": [
+   "At the top, forearms in line with the outside of your shoulders."
+  ],
   "avoid": [
    "Swinging your body.",
    "Elbows moving forward."
@@ -660,16 +663,18 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Seated dumbbell curl out to the sides.",
+  "why": "Seated, so your body can't swing.",
   "setup": [
    "Sit on the end of a bench.",
    "Dumbbells at your sides, palms in."
   ],
   "form": [
-   "Curl out and up, turning palms up, to shoulder height.",
+   "Upper arms still, curl out and up to shoulder height, palms turning up.",
    "Lower the same way."
   ],
-  "tips": [],
+  "tips": [
+   "At the top, forearms in line with the outside of your shoulders."
+  ],
   "avoid": [
    "Leaning back.",
    "Elbows moving forward."
@@ -1096,15 +1101,14 @@
   "why": "Preacher curl with dumbbells: biceps work hardest near the bottom.",
   "setup": [
    "Upper arm flat on a preacher pad or the back of an incline bench, palm up.",
-   "One arm at a time."
+   "One arm or both at once."
   ],
   "form": [
    "Curl up, stop just before your forearm is upright.",
    "Lower until your arm is almost straight."
   ],
   "tips": [
-   "Go slowest near the bottom.",
-   "Angle your body so the arm lies flat, armpit tight on the top of the pad, shoulder back and down."
+   "Armpit tight on the top of the pad."
   ],
   "avoid": [
    "Dropping fast at the bottom.",
@@ -1426,7 +1430,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Cable curl: tension the whole way.",
+  "why": "Bar curl on a cable: a smooth change from free weights.",
   "setup": [
    "Bar on a low pulley, palms up.",
    "Stand close, elbows at your sides."
@@ -1481,7 +1485,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "One-arm cable curl.",
+  "why": "Each arm on its own against a steady cable.",
   "setup": [
    "Handle on a low pulley.",
    "Stand side-on or facing it, elbow at your side."
@@ -1493,7 +1497,7 @@
   "tips": [],
   "avoid": [
    "Swinging your body.",
-   "Elbows moving forward."
+   "Elbow moving forward."
   ],
   "rangeOfMotion": "Arm straight → full curl",
   "tempo": "Up 1 s · Down 3 s",
@@ -1539,7 +1543,7 @@
   "why": "Curl from two high pulleys, arms out at shoulder height.",
   "setup": [
    "Stand between two high pulleys, a handle in each hand.",
-   "Arms out to the sides, level with the floor."
+   "Arms out to the sides, level with the floor, palms up."
   ],
   "form": [
    "Curl your hands to your ears, squeeze."
@@ -1593,14 +1597,14 @@
   ],
   "form": [
    "Curl the bar to your chest.",
-   "Lower until your arms are almost straight."
+   "Lower until your arms are straight."
   ],
   "tips": [],
   "avoid": [
    "Elbows lifting off the floor.",
    "Shrugging your shoulders."
   ],
-  "rangeOfMotion": "Arms almost straight → bar at your chest",
+  "rangeOfMotion": "Arms straight → bar at your chest",
   "tempo": "Up 1 s · Down 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1631,7 +1635,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Lying cable curl with arms pointing up: arms in front of you.",
+  "why": "Lying cable curl with arms pointing up: nothing to swing.",
   "setup": [
    "Lie on a bench in front of a high pulley, head toward it.",
    "Arms straight up over your shoulders, palms up, hands shoulder-width."
@@ -1681,7 +1685,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Hammer curl on a cable with a rope.",
+  "why": "Palms-in curl on a cable: works the arm and forearm.",
   "setup": [
    "Rope on a low pulley, palms facing in.",
    "Elbows at your sides."
@@ -1735,7 +1739,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Hammer curl across your body.",
+  "why": "Palms-in curl across the body: works the arm and forearm.",
   "setup": [
    "Dumbbells at your sides, palms in."
   ],
@@ -1746,7 +1750,8 @@
   "tips": [],
   "avoid": [
    "Swinging your body.",
-   "Elbows moving forward."
+   "Elbows moving forward.",
+   "Turning your palm."
   ],
   "rangeOfMotion": "Arm straight → dumbbell at the other shoulder",
   "tempo": "Up 1 s · Down 3 s",
@@ -1754,6 +1759,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "curl-hammer",
+  "figureAdjust": {
+   "grip": "neutral"
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "Cross_Body_Hammer_Curl"
@@ -1779,11 +1787,12 @@
    }
   ],
   "jobs": {
-   "biceps": "brachialis"
+   "biceps": "brachialis",
+   "forearms": "extensors"
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Curl with palms down: brachialis and forearms.",
+  "why": "Curl with palms down: works the forearms and the muscle under the biceps.",
   "setup": [
    "Palms down, hands shoulder-width.",
    "Elbows at your sides."
@@ -1795,7 +1804,8 @@
   "tips": [],
   "avoid": [
    "Swinging your body.",
-   "Elbows moving forward."
+   "Elbows moving forward.",
+   "Letting your wrists bend."
   ],
   "rangeOfMotion": "Arms straight → full curl",
   "tempo": "Up 1 s · Down 3 s",
@@ -1831,11 +1841,12 @@
    }
   ],
   "jobs": {
-   "biceps": "brachialis"
+   "biceps": "brachialis",
+   "forearms": "extensors"
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Curl with palms down: brachialis and forearms.",
+  "why": "Curl with palms down: works the forearms and the muscle under the biceps.",
   "setup": [
    "Bar on a low pulley, palms down, hands shoulder-width.",
    "Elbows at your sides."
@@ -1847,7 +1858,8 @@
   "tips": [],
   "avoid": [
    "Swinging your body.",
-   "Elbows moving forward."
+   "Elbows moving forward.",
+   "Letting your wrists bend."
   ],
   "rangeOfMotion": "Arms straight → full curl",
   "tempo": "Up 1 s · Down 3 s",
@@ -1883,11 +1895,12 @@
    }
   ],
   "jobs": {
-   "biceps": "brachialis"
+   "biceps": "brachialis",
+   "forearms": "extensors"
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Curl with palms down: brachialis and forearms.",
+  "why": "Curl with palms down: works the forearms and the muscle under the biceps.",
   "setup": [
    "Dumbbells at your sides, palms facing back.",
    "Elbows at your sides."
@@ -1899,7 +1912,8 @@
   "tips": [],
   "avoid": [
    "Swinging your body.",
-   "Elbows moving forward."
+   "Elbows moving forward.",
+   "Letting your wrists bend."
   ],
   "rangeOfMotion": "Arms straight → full curl",
   "tempo": "Up 1 s · Down 3 s",
@@ -1936,11 +1950,12 @@
    }
   ],
   "jobs": {
-   "biceps": "brachialis"
+   "biceps": "brachialis",
+   "forearms": "extensors"
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Curl with palms down: brachialis and forearms.",
+  "why": "Curl with palms down: works the forearms and the muscle under the biceps.",
   "setup": [
    "Upper arms flat on the preacher pad.",
    "EZ bar, palms down, hands shoulder-width."
@@ -1952,7 +1967,8 @@
   "tips": [],
   "avoid": [
    "Elbows lifting off the pad.",
-   "Dropping fast at the bottom."
+   "Dropping fast at the bottom.",
+   "Letting your wrists bend."
   ],
   "rangeOfMotion": "Arms straight → full curl",
   "tempo": "Up 1 s · Down 3 s",
@@ -1996,7 +2012,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Hammer curl on an incline bench, arms behind you.",
+  "why": "Hammer curl with arms behind you: biceps stretched.",
   "setup": [
    "Bench at 45°, back on it.",
    "Arms hanging, palms in."
@@ -2071,7 +2087,8 @@
   "bodyRegion": "upper",
   "figureTemplate": "curl-preacher",
   "figureAdjust": {
-   "equipmentProp": "db"
+   "equipmentProp": "db",
+   "grip": "neutral"
   },
   "source": {
    "db": "free-exercise-db",
@@ -2114,7 +2131,8 @@
   ],
   "form": [
    "Curl up to your shoulders.",
-   "At the top turn your palms down, then lower."
+   "At the top turn your palms down, then lower.",
+   "At the bottom turn your palms up again."
   ],
   "tips": [],
   "avoid": [
@@ -2163,13 +2181,14 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Zottman curl on a preacher pad.",
+  "why": "Zottman curl with the arms braced on a pad: no swinging.",
   "setup": [
    "Upper arms flat on the pad, palms up."
   ],
   "form": [
    "Curl up.",
-   "At the top turn your palms down, then lower."
+   "At the top turn your palms down, then lower.",
+   "At the bottom turn your palms up again."
   ],
   "tips": [],
   "avoid": [
@@ -2274,7 +2293,8 @@
   "tips": [],
   "avoid": [
    "Lifting your shoulders.",
-   "Dumbbells swinging forward."
+   "Dumbbells swinging forward.",
+   "Leaning back."
   ],
   "rangeOfMotion": "Arms straight → dumbbells at your chest",
   "tempo": "Up 1 s · Down 3 s",
@@ -2322,7 +2342,8 @@
   "tips": [],
   "avoid": [
    "Lifting your shoulders.",
-   "Bar leaving your body."
+   "Bar leaving your body.",
+   "Leaning back."
   ],
   "rangeOfMotion": "Bar at your thighs → bar at your chest",
   "tempo": "Up 1 s · Down 3 s",
@@ -2359,7 +2380,7 @@
   "heavyWhy": "single-joint",
   "why": "Spider curl on a cable: arms in front, tension at the bottom too.",
   "setup": [
-   "Chest on a 45° bench facing a low pulley.",
+   "Bar on a low pulley. Chest on a 45° bench facing it.",
    "Bench far enough back that the cable pulls at the bottom."
   ],
   "form": [
@@ -2489,6 +2510,9 @@
   },
   "source": {
    "url": "https://fitnessvolt.com/bayesian-curl/"
-  }
+  },
+  "stretch": [
+   "biceps"
+  ]
  }
 ]

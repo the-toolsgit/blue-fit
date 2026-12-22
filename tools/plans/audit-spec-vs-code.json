@@ -9,7 +9,7 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "docs/APP_SPEC.md must describe exactly what the app does today (it is the base for the native app), and the other docs must not say anything untrue.",
       "proof": "",
@@ -19,7 +19,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.204Z"
     },
     {
       "n": 2,
@@ -94,7 +94,7 @@
     {
       "n": 6,
       "title": "Run the audit",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
       "proof": "",
@@ -104,7 +104,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.245Z"
     },
     {
       "n": 7,

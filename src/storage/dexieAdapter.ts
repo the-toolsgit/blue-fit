@@ -60,7 +60,7 @@ export class DexieAdapter implements StorageAdapter {
       targets: await this.all("targets"), jefitAliases: await this.all("jefitAliases"), settings: await this.getSettings(),
     };
   }
-  async replaceAll(d: AppData) {
+  async replaceAll(d: AppData, _meta?: Record<string, unknown>, opts: { keepRestTimer?: boolean } = {}) {
     await this.db.transaction("rw", [...TABLES.map((t) => this.db[t]), this.db.kv], async () => {
       for (const t of TABLES) await this.db[t].clear();
       await this.db.exercises.bulkPut(d.exercises);
@@ -69,7 +69,7 @@ export class DexieAdapter implements StorageAdapter {
       await this.db.targets.bulkPut(d.targets);
       await this.db.jefitAliases.bulkPut(d.jefitAliases);
       await this.db.kv.put({ key: "settings", value: d.settings });
-      await this.db.kv.delete("meta:restTimer");
+      if (!opts.keepRestTimer) await this.db.kv.delete("meta:restTimer");
     });
   }
 }

@@ -24,6 +24,7 @@
   --neon-ink: #3d9bff; /* accent for text and lines */
   --neon-ink-2: #23e2ff;
   --pink-2: #b14bff;
+  --above: #b14bff; /* "Above target" on the muscle maps: purple in every accent (Pink turns --pink-2 orange) */
   --recovering: #ff3fa8;
   --glow: rgba(61, 155, 255, 0.55);
   --glow-soft: rgba(61, 155, 255, 0.18);
@@ -57,10 +58,10 @@
 }
 
 /* ---------- Accent palettes (Settings → Accent). The line man (--fig, --fig2, his glow) takes the accent too
-   (Nov 24 2026); the BLUE FIT wordmark stays blue. ----------
+   (Nov 24 2026); the BLUE FIT wordmark stays blue, except with the Red accent (it turns red). ----------
    --neon / --neon-2 fill buttons, chips and bars (text on them: --on-neon). --neon-ink / --neon-ink-2 are the
    accent for text and chart lines (the same colors).
-   With the pink accent, PR highlights (--pink) turn gold and "recovering" turns coral so they still stand out. */
+   With the pink accent, PR highlights (--pink) turn gold and "recovering" turns violet so they still stand out. */
 :root[data-accent="pink"] {
   /* #FF8DA1 (Leo, Nov 27 2026; was #FF8FD0) */
   --fig: #ff8da1; --fig2: #8a4c57; --fig-glow: rgba(255, 141, 161, 0.55); --fig-glow-soft: rgba(255, 141, 161, 0.16);
@@ -102,7 +103,7 @@
    gradients (the second color = the first), no background haze. Comes after the accents so it wins. ---------- */
 :root[data-flat] {
   --glow: transparent; --fig-glow: transparent; --fig-glow-soft: transparent;
-  --brand-glow: transparent; --brand-glow-soft: transparent;
+  --brand-glow: transparent; --brand-glow-soft: transparent; --pink-glow: transparent;
   --neon-2: var(--neon); --neon-ink-2: var(--neon-ink);
   --bg-fx-1: transparent; --bg-fx-2: transparent;
 }
@@ -115,6 +116,7 @@
   --surface: rgba(26, 28, 31, 0.85); --surface-solid: #1a1c1f; --surface-2: rgba(40, 43, 47, 0.6);
   --line: #2e3136; --line-strong: #3e4247;
   --ink: #e6e8eb; --muted: #8e949c; --faint: #5a5f66;
+  --field-edge: #62676e; /* text field and stepper outline: 3:1 on a card */
   --bg-fx-1: transparent; --bg-fx-2: transparent; --grid: transparent;
 }
 /* The page: a soft cool-gray glow from the top left fading to near-black (the canvas board). No pattern on the

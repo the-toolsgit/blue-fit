@@ -103,10 +103,10 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Bench press with a wider grip: more chest, shorter path.",
+  "why": "Bench press with a wider grip: less triceps, shorter path.",
   "setup": [
    "Eyes under the bar, shoulder blades pinched back.",
-   "Hands well wider than your shoulders."
+   "Hands wide, up to about 1.5× shoulder width."
   ],
   "form": [
    "Lower the bar to your mid chest.",
@@ -117,7 +117,8 @@
   ],
   "avoid": [
    "Going so wide that your shoulders hurt.",
-   "Bouncing the bar off your chest."
+   "Bouncing the bar off your chest.",
+   "Elbows flared straight out to the sides."
   ],
   "rangeOfMotion": "Arms straight → bar on your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -173,11 +174,13 @@
    "Press up until your arms are straight."
   ],
   "tips": [
-   "A lower incline keeps more of the work on the chest."
+   "A lower incline keeps more of the work on the chest.",
+   "Set the safety bars or use a spotter."
   ],
   "avoid": [
    "Bouncing the bar off your chest.",
-   "Lifting your hips off the bench."
+   "Lifting your hips off the bench.",
+   "Elbows flared straight out to the sides."
   ],
   "rangeOfMotion": "Arms straight → bar on your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -244,10 +247,11 @@
    "Press up until your arms are straight."
   ],
   "tips": [
-   "Have a spotter hand you the bar."
+   "Have a spotter hand you the bar, or set the safety bars."
   ],
   "avoid": [
-   "Bouncing the bar off your chest."
+   "Bouncing the bar off your chest.",
+   "Elbows flared straight out to the sides."
   ],
   "rangeOfMotion": "Arms straight → bar on your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -294,20 +298,22 @@
   "isHeavy": true,
   "heavyWhy": "multi-joint, big muscles, stable",
   "unsafeFailure": true,
-  "why": "Decline press with a wide grip.",
+  "why": "Decline press with a wide grip: shorter path.",
   "setup": [
    "Decline bench, legs hooked in.",
-   "Hands well wider than your shoulders."
+   "Hands wide, up to about 1.5× shoulder width."
   ],
   "form": [
    "Lower the bar to your lower chest.",
    "Press up until your arms are straight."
   ],
   "tips": [
-   "Have a spotter hand you the bar."
+   "Have a spotter hand you the bar, or set the safety bars."
   ],
   "avoid": [
-   "Going so wide that your shoulders hurt."
+   "Going so wide that your shoulders hurt.",
+   "Bouncing the bar off your chest.",
+   "Elbows flared straight out to the sides."
   ],
   "rangeOfMotion": "Arms straight → bar on your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -368,8 +374,7 @@
    "Go as deep as your shoulders allow."
   ],
   "avoid": [
-   "Clanging the dumbbells together at the top.",
-   "Stopping short of the stretch."
+   "Clanging the dumbbells together at the top."
   ],
   "rangeOfMotion": "Arms straight → dumbbells beside your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -484,14 +489,14 @@
    "Hold the bench with your free hand."
   ],
   "form": [
-   "Lower the dumbbell beside your chest.",
+   "Lower the dumbbell beside your chest, elbow angled in a little.",
    "Press up until your arm is straight."
   ],
   "tips": [],
   "avoid": [
    "Twisting your body off the bench."
   ],
-  "rangeOfMotion": "Arms straight → dumbbells beside your chest",
+  "rangeOfMotion": "Arm straight → dumbbell beside your chest",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -499,7 +504,11 @@
   "figureTemplate": "press-flat",
   "figureAdjust": {
    "equipmentProp": "db",
-   "oneArm": true
+   "oneArm": true,
+   "freeHand": [
+    58,
+    82
+   ]
   },
   "source": {
    "db": "free-exercise-db",
@@ -548,7 +557,7 @@
    "Shoulder blades back."
   ],
   "form": [
-   "Lower the dumbbells beside your upper chest.",
+   "Lower the dumbbells beside your upper chest, elbows angled in a little.",
    "Press up until your arms are straight."
   ],
   "tips": [
@@ -684,7 +693,7 @@
    "Decline bench, legs hooked in, dumbbells over your chest."
   ],
   "form": [
-   "Lower the dumbbells beside your lower chest.",
+   "Lower the dumbbells beside your lower chest, elbows angled in a little.",
    "Press up until your arms are straight."
   ],
   "tips": [],
@@ -751,7 +760,8 @@
    "Set the safety stops just below your chest."
   ],
   "avoid": [
-   "Bench placed so the bar hits your neck or belly."
+   "Bench placed so the bar hits your neck or belly.",
+   "Elbows flared straight out to the sides."
   ],
   "rangeOfMotion": "Arms straight → bar on your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -812,7 +822,8 @@
    "Set the safety stops just below your chest."
   ],
   "avoid": [
-   "Bar landing on your neck."
+   "Bar landing on your neck.",
+   "Elbows flared straight out to the sides."
   ],
   "rangeOfMotion": "Arms straight → bar on your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -874,7 +885,8 @@
    "Set the safety stops just below your chest."
   ],
   "avoid": [
-   "Bouncing the bar off your chest."
+   "Bouncing the bar off your chest.",
+   "Elbows flared straight out to the sides."
   ],
   "rangeOfMotion": "Arms straight → bar on your chest",
   "tempo": "Down 3 s · Up 1 s",
@@ -1326,8 +1338,8 @@
    "chest": "mid/lower"
   },
   "isHeavy": true,
-  "heavyWhy": "multi-joint, big muscles, stable",
-  "why": "Standing press with cables: tension the whole way.",
+  "heavyWhy": "multi-joint, big muscles (Leo's call: cable presses ★)",
+  "why": "Standing: balance and your core limit the load, not your chest.",
   "setup": [
    "Pulleys at chest height, step a foot or two forward.",
    "Staggered stance, elbows bent about 90°."
@@ -1440,7 +1452,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
-  "why": "Push-up with wide hands: more chest.",
+  "why": "Push-up with wide hands: shorter range, less triceps.",
   "setup": [
    "Hands well wider than your shoulders, body straight."
   ],
@@ -1501,16 +1513,16 @@
    "Feet back, body straight."
   ],
   "form": [
-   "Lower your chest to the bar.",
+   "Lower your chest to your hands.",
    "Push up until your arms are straight."
   ],
   "tips": [
-   "Lower the bar to make it harder."
+   "Lower hands = harder."
   ],
   "avoid": [
    "Hips sagging."
   ],
-  "rangeOfMotion": "Arms straight → chest at the bar",
+  "rangeOfMotion": "Arms straight → chest at your hands",
   "tempo": "Down 3 s · Up 1 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -1688,7 +1700,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "dip",
+  "figureTemplate": "dip-chest",
   "source": {
    "db": "free-exercise-db",
    "id": "Dips_-_Chest_Version"
@@ -1722,6 +1734,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
+  "unsafeFailure": true,
   "why": "Chest stretched wide, no triceps.",
   "setup": [
    "Lie flat, press the dumbbells up over your chest, palms facing in, elbows slightly bent."
@@ -1776,6 +1789,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
+  "unsafeFailure": true,
   "why": "Upper chest stretched wide.",
   "setup": [
    "Bench at 30°. Press the dumbbells up over your upper chest, palms facing in, elbows slightly bent."
@@ -1795,6 +1809,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "fly-lying",
+  "figureAdjust": {
+   "bench": "incline"
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "Incline_Dumbbell_Flyes"
@@ -1823,6 +1840,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
+  "unsafeFailure": true,
   "why": "Lower chest stretched wide.",
   "setup": [
    "Decline bench, legs hooked in. Press the dumbbells up over your chest, palms facing in, elbows slightly bent."
@@ -1833,7 +1851,8 @@
   ],
   "tips": [],
   "avoid": [
-   "Bending the elbows into a press."
+   "Bending the elbows into a press.",
+   "Going so deep your shoulders hurt."
   ],
   "rangeOfMotion": "Hands over your chest → arms wide",
   "tempo": "Down 3 s · Up 1 s",
@@ -1841,6 +1860,9 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "fly-lying",
+  "figureAdjust": {
+   "bench": "decline"
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "Decline_Dumbbell_Flyes"
@@ -1869,6 +1891,7 @@
   ],
   "isHeavy": false,
   "heavyWhy": "single-joint",
+  "unsafeFailure": true,
   "why": "Fly one side at a time.",
   "setup": [
    "Lie flat, hold the bench with your free hand.",
@@ -1880,7 +1903,9 @@
   ],
   "tips": [],
   "avoid": [
-   "Twisting your body off the bench."
+   "Twisting your body off the bench.",
+   "Bending the elbow into a press.",
+   "Going so deep your shoulder hurts."
   ],
   "rangeOfMotion": "Hand over your chest → arm wide",
   "tempo": "Down 3 s · Up 1 s",
@@ -1888,6 +1913,13 @@
   "incrementLb": 5,
   "bodyRegion": "upper",
   "figureTemplate": "fly-lying",
+  "figureAdjust": {
+   "oneArm": true,
+   "freeHand": [
+    58,
+    82
+   ]
+  },
   "source": {
    "db": "free-exercise-db",
    "id": "One-Arm_Flat_Bench_Dumbbell_Flye"
@@ -1899,7 +1931,8 @@
   "aliases": [
    "Butterfly",
    "Pec Deck Fly",
-   "Machine Fly"
+   "Machine Fly",
+   "Pec Fly"
   ],
   "equipment": "machine",
   "loadMode": "total",
@@ -2026,7 +2059,7 @@
    "Arms down and out, palms forward."
   ],
   "form": [
-   "Bring your hands up and together in front of your face and squeeze.",
+   "Bring your hands up and together in front of your upper chest and squeeze.",
    "Lower back out and down."
   ],
   "tips": [],
@@ -2034,7 +2067,7 @@
    "Shrugging your shoulders up.",
    "Bending the elbows into a press."
   ],
-  "rangeOfMotion": "Arms low and wide → hands together at face height",
+  "rangeOfMotion": "Arms low and wide → hands together at upper-chest height",
   "tempo": "In 1 s · Hold 1 s · Out 3 s",
   "defaultRestSec": 120,
   "incrementLb": 5,
@@ -2189,7 +2222,8 @@
   "bodyRegion": "upper",
   "figureTemplate": "fly-lying",
   "figureAdjust": {
-   "equipmentProp": "cable"
+   "equipmentProp": "cable",
+   "bench": "incline"
   },
   "source": {
    "db": "free-exercise-db",
@@ -2266,18 +2300,22 @@
   "aliases": [],
   "equipment": "cable",
   "loadMode": "total",
-  "compound": false,
+  "compound": true,
   "volume": [
    {
     "group": "chest",
     "weight": 1
+   },
+   {
+    "group": "triceps",
+    "weight": 0.5
    }
   ],
   "jobs": {
    "chest": "mid/lower"
   },
-  "isHeavy": false,
-  "heavyWhy": "single-joint",
+  "isHeavy": true,
+  "heavyWhy": "multi-joint, big muscles, stable",
   "why": "One-arm cable move across the body: chest fully squeezed.",
   "setup": [
    "Back to a high-ish pulley, handle in one hand.",
@@ -2325,6 +2363,10 @@
    },
    {
     "group": "frontDelts",
+    "weight": 0.5
+   },
+   {
+    "group": "triceps",
     "weight": 0.5
    }
   ],

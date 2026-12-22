@@ -32,6 +32,10 @@ function Readout({ p, fmt, unit }: { p?: ChartPoint; fmt: (n: number) => string;
   );
 }
 
+/** VoiceOver: every point, not just "chart" (the readout above follows a finger only) */
+const chartLabel = (kind: string, points: ChartPoint[], fmt: (n: number) => string, unit?: string) =>
+  `${kind}${unit ? ` (${unit})` : ""}: ${points.map((p) => `${p.label} ${fmt(p.value)}`).join(", ")}`;
+
 export function LineChart({ points, height = 150, fmt = shortNum, unit, band }: { points: ChartPoint[]; height?: number; fmt?: (n: number) => string; unit?: string; band?: { min: number | null; max: number | null } }) {
   const id = useId().replace(/:/g, "");
   const H = height;
@@ -49,7 +53,7 @@ export function LineChart({ points, height = 150, fmt = shortNum, unit, band }: 
   return (
     <div>
       <Readout p={i != null ? points[i] : points[points.length - 1]} fmt={fmt} unit={unit} />
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", touchAction: "pan-y" }} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={clear} role="img" aria-label="Line chart">
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", touchAction: "pan-y" }} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={clear} role="img" aria-label={chartLabel("Line chart", points, fmt, unit)}>
         <defs>
           <linearGradient id={`a${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--neon)" stopOpacity=".35" /><stop offset="1" stopColor="var(--neon)" stopOpacity="0" /></linearGradient>
           <linearGradient id={`l${id}`}><stop offset="0" stopColor="var(--neon-ink)" /><stop offset="1" stopColor="var(--neon-ink-2)" /></linearGradient>
@@ -81,7 +85,7 @@ export function BarChart({ points, height = 140, fmt = shortNum, unit, band, hig
   return (
     <div>
       <Readout p={i != null ? points[i] : points[n - 1]} fmt={fmt} unit={unit} />
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", touchAction: "pan-y" }} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={clear} role="img" aria-label="Bar chart">
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", touchAction: "pan-y" }} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={clear} role="img" aria-label={chartLabel("Bar chart", points, fmt, unit)}>
         <defs><linearGradient id={`b${id}`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="var(--neon)" /><stop offset="1" stopColor="var(--neon-2)" /></linearGradient></defs>
         {[0, hi / 2, hi].map((t, k) => (
           <g key={k}><line x1={PL} x2={W - PR} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeDasharray={k ? "2 4" : undefined} />

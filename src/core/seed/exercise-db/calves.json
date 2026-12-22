@@ -26,7 +26,7 @@
   "heavyWhy": "calf raise: very heavy loads in a short range (Leo's call: ★)",
   "why": "Upper calves (knees straight).",
   "setup": [
-   "Shoulders under the pads, balls of your feet on the edge, knees straight."
+   "Shoulders under the pads, balls of your feet on the edge, knees straight, not locked."
   ],
   "form": [
    "Lower your heels all the way, pause.",
@@ -86,7 +86,7 @@
   "heavyWhy": "calf raise: very heavy loads in a short range (Leo's call: ★)",
   "why": "Lower calves (knees bent).",
   "setup": [
-   "Knees bent, pad on your thighs.",
+   "Knees bent 90°, pad on your lower thighs.",
    "Balls of your feet on the edge."
   ],
   "form": [
@@ -280,7 +280,7 @@
   "why": "Calf raise on the leg press: easy to load heavy.",
   "setup": [
    "Sit in the leg press, balls of your feet on the low edge.",
-   "Legs straight, safeties set."
+   "Legs straight, knees not locked, safeties set."
   ],
   "form": [
    "Let your toes come back all the way, pause.",
@@ -289,7 +289,8 @@
   "tips": [],
   "avoid": [
    "Bending your knees.",
-   "Feet slipping off the edge."
+   "Feet slipping off the edge.",
+   "Locking your knees."
   ],
   "rangeOfMotion": "Toes back → toes pressed away",
   "tempo": "Down 3 s · Hold 2 s · Up 1 s",
@@ -338,7 +339,7 @@
   "why": "Standing calf raise with the Smith bar.",
   "setup": [
    "Bar on your upper back.",
-   "Balls of your feet on a block, knees straight."
+   "Balls of your feet on a block, knees straight, not locked."
   ],
   "form": [
    "Lower your heels all the way, pause.",
@@ -386,7 +387,7 @@
   "why": "Standing calf raise with a bar on your back.",
   "setup": [
    "Bar on your upper back, in a rack.",
-   "Balls of your feet on a plate, knees straight."
+   "Balls of your feet on a plate, knees straight, not locked."
   ],
   "form": [
    "Lower your heels all the way, pause.",
@@ -429,7 +430,7 @@
   "heavyWhy": "calf raise: very heavy loads in a short range (Leo's call: ★)",
   "why": "Calf raise that rocks back onto your heels between reps.",
   "setup": [
-   "Bar on your upper back, feet flat on the floor."
+   "Bar on your upper back, in a rack, feet flat on the floor."
   ],
   "form": [
    "Rock back onto your heels, toes up, pause.",
@@ -437,7 +438,8 @@
   ],
   "tips": [],
   "avoid": [
-   "Bending your knees."
+   "Bending your knees.",
+   "Losing balance."
   ],
   "rangeOfMotion": "Toes up → all the way up",
   "tempo": "Down 3 s · Hold 2 s · Up 1 s",
@@ -477,7 +479,7 @@
   "why": "Calf raise holding dumbbells.",
   "setup": [
    "A dumbbell in each hand.",
-   "Balls of your feet on a step, knees straight."
+   "Balls of your feet on a step, knees straight, not locked."
   ],
   "form": [
    "Lower your heels all the way, pause.",
@@ -528,7 +530,7 @@
   "heavyWhy": "calf raise: very heavy loads in a short range (Leo's call: ★)",
   "why": "One leg at a time on a step.",
   "setup": [
-   "Ball of one foot on a step, knee straight.",
+   "Ball of one foot on a step, knee straight, not locked.",
    "Dumbbell in the same-side hand, other hand on a wall."
   ],
   "form": [
@@ -593,7 +595,10 @@
   "source": {
    "db": "free-exercise-db",
    "id": "Calf_Raise_On_A_Dumbbell"
-  }
+  },
+  "stretch": [
+   "calves"
+  ]
  },
  {
   "id": "donkey-calf-raises",
@@ -619,10 +624,10 @@
   ],
   "isHeavy": true,
   "heavyWhy": "calf raise: very heavy loads in a short range (Leo's call: ★)",
-  "why": "Bent over at the hips: big stretch on the upper calf.",
+  "why": "Straight knees stretch the upper calf; load on your hips, not your spine.",
   "setup": [
    "Hips under the pad, bent forward, hands on the handles.",
-   "Balls of your feet on the block, knees straight."
+   "Balls of your feet on the block, knees straight, not locked."
   ],
   "form": [
    "Lower your heels all the way, pause.",

@@ -32,7 +32,7 @@
    "Open back to the stretch."
   ],
   "tips": [
-   "The wide part does the most. Don't cut it short."
+   "The wide part may matter most. Don't cut it short."
   ],
   "avoid": [
    "Letting the weights slam.",
@@ -122,10 +122,15 @@
    {
     "group": "adductors",
     "weight": 1
+   },
+   {
+    "group": "abs",
+    "weight": 0.5
    }
   ],
   "jobs": {
-   "adductors": "adduction"
+   "adductors": "adduction",
+   "abs": "obliques"
   },
   "isHeavy": false,
   "heavyWhy": "bodyweight only",
@@ -135,7 +140,8 @@
    "Top leg on a bench (knee easier, ankle harder), bottom leg under it."
   ],
   "form": [
-   "Lift your hips by pressing the top leg into the bench."
+   "Lift your hips by pressing the top leg into the bench, bottom leg up to meet it.",
+   "Lower until the bottom leg touches the floor."
   ],
   "tips": [
    "Shown to cut groin problems in soccer players."
@@ -154,7 +160,7 @@
    "goals": [
     "growth"
    ],
-   "why": "Grew the inner thigh about 18% in 8 weeks in a trial, and cuts groin injuries.",
+   "why": "Adductor thickness up about 18% in one 8-week trial (not in another); cuts groin injuries.",
    "source": {
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9180184/",
     "url2": "https://doi.org/10.1136/bjsports-2017-098937"
@@ -177,7 +183,7 @@
   "isHeavy": false,
   "heavyWhy": "a hold, not a lift",
   "measure": "time",
-  "defaultRestSec": 120,
+  "defaultRestSec": 60,
   "incrementLb": 5,
   "tips": [
    "Too hard: bench under the knee instead of the ankle."

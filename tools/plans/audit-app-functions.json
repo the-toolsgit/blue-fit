@@ -9,7 +9,7 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "Every screen and flow shows and stores what core computes, with no dead ends, wrong numbers or lost input. Areas built from every file in src/ui/screens and src/ui/components plus the spec §3 headings.",
       "proof": "",
@@ -19,7 +19,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.322Z"
     },
     {
       "n": 2,
@@ -158,7 +158,7 @@
     {
       "n": 9,
       "title": "Run the audit",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
       "proof": "",
@@ -168,7 +168,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:45:05.358Z"
     },
     {
       "n": 10,

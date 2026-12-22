@@ -9,7 +9,7 @@ import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSens
 import { vibrate } from "../device";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addSlot, clearDay, insertSlot, moveSlot, removeSlot, renameDay, swapSlotExercise, toggleSlotSuperset, updateSlot, validateRoutine,
 } from "../../core/routineEdit";
@@ -49,11 +49,11 @@ function SlotRow({ slot, ex, index, groupStart, groupEnd, onOpen, onDelete, onFi
       {slot.supersetGroup && <div aria-hidden style={{ position: "absolute", left: 2, top: groupStart ? 16 : 0, bottom: groupEnd ? 16 : 0, width: 3, borderRadius: 3, background: "var(--neon-2)", boxShadow: "0 0 10px var(--neon-2)" }} />}
       {sw.button}
       <div className="row" style={{ gap: 0, ...sw.slide }}>
-        <button className="list-row grow" onClick={() => (sw.dx ? sw.setDx(0) : onOpen())} {...attributes} {...listeners} aria-roledescription="Exercise. Press and hold to move it.">
+        <button className="list-row grow" onClick={() => (sw.dx ? sw.setDx(0) : onOpen())} {...attributes} {...listeners}>
           <span className="mono muted" style={{ width: 16, fontSize: 13 }}>{index + 1}</span>
           <FigureTap name={ex?.name ?? "this exercise"} onTap={() => (sw.dx ? sw.setDx(0) : onFigure())}><Figure spec={ex?.figure} size={44} still className="thin" /></FigureTap>
           <span className="grow" style={{ minWidth: 0 }}>
-            <span style={{ display: "block", fontWeight: 600 }}>{ex?.name ?? slot.exerciseId} {ex?.isHeavy && <span className="star">★</span>}<FailFlame why={fail} /></span>
+            <span style={{ display: "block", fontWeight: 600 }}>{ex?.name ?? slot.exerciseId} {ex?.isHeavy && <span className="star" role="img" aria-label="key lift">★</span>}<FailFlame why={fail} /></span>
             <span className="muted" style={{ fontSize: 12 }}>{isSpotlightSlot(slot) ? <span className="spot-ink">Spotlight (3 sets in weeks 1–3) · </span> : null}{slot.supersetGroup && groupStart ? `Superset ${slot.supersetGroup} · ` : ""}{slot.notes ? `${slot.notes} · ` : ""}rest {fmtRest(slot.restSec)}</span>
           </span>
           <span className="mono" style={{ whiteSpace: "nowrap" }}>{slot.sets} × {repRange(slot.repMin, slot.repMax, ex?.measure === "time")}{slot.dropSet && !slot.supersetGroup && <span className="drop-tag">+drop</span>}</span>
@@ -111,7 +111,14 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
   useEffect(() => { if (draft && id) try { sessionStorage.setItem(draftKey(id), JSON.stringify(draft)); } catch { /* ignore */ } }, [draft, id]);
   useEffect(() => { if (id) try { sessionStorage.setItem(draftKey(id) + "-targets", JSON.stringify(tdraft)); } catch { /* ignore */ } }, [tdraft, id]);
   useEffect(() => { if (id && answers) try { sessionStorage.setItem(draftKey(id) + "-answers", JSON.stringify(answers)); } catch { /* ignore */ } }, [answers, id]);
-  const weekFail = useWeekFailure(draft ?? undefined, tdraft);
+  const weekFail = useWeekFailure(draft ?? undefined, tdraft, false, answers?.goal);
+  // Left any other way than Cancel / Save / Done (the tab bar): the draft is dropped, so a later visit starts from the
+  // saved plan (a reload keeps it: no unmount runs)
+  // Undo on the "Exercise removed" toast still works after Save (the editor is gone by then): it goes to the saved plan
+  const alive = useRef(true), latestRoutines = useRef(routines);
+  latestRoutines.current = routines;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => () => { if (id) try { for (const k of [draftKey(id), draftKey(id) + "-targets", draftKey(id) + "-answers"]) sessionStorage.removeItem(k); } catch { /* ignore */ } }, [id]);
   if (!draft || !original) return <div className="page"><div className="empty">Plan not found.</div></div>;
 
   const days = [...draft.days].sort((a, b) => mondayFirst(a.weekday) - mondayFirst(b.weekday));
@@ -144,8 +151,9 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
     // Database exercises the plan uses get a full copy on the phone, so backups stay complete (§5.26)
     for (const ex of new Set(draft.days.flatMap((d) => d.slots.map((s) => s.exerciseId)))) { const e = exMap.get(ex); if (e) ensureSaved(e); }
     // A Spotlight plan that's current and has no workouts yet starts its week 1 today (the day it's saved)
-    const fresh = draft.spotlight && draft.isCurrent && !finished.some((x) => x.routineId === draft.id) ? { spotlight: { ...draft.spotlight, start: localDate(new Date()) } } : {};
-    saveRoutine({ ...draft, ...fresh, name: draft.name.trim(), days: draft.days.map((d) => ({ ...d, title: d.title.trim() })), targets: tdraft });
+    const fresh = draft.spotlight && original.isCurrent && !finished.some((x) => x.routineId === draft.id) ? { spotlight: { ...draft.spotlight, start: localDate(new Date()) } } : {};
+    // isCurrent as saved now (Make current may have changed it since the draft was taken)
+    saveRoutine({ ...draft, ...fresh, isCurrent: original.isCurrent, name: draft.name.trim(), days: draft.days.map((d) => ({ ...d, title: d.title.trim() })), targets: tdraft });
     if (answers) {
       // The goal and eating answers update the training profile (the other numbers stay as they were)
       const p = settings.profile;
@@ -165,7 +173,11 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
     const at = day.slots.findIndex((x) => x.id === s.id), dayId = day.id;
     editDraft(removeSlot(draft, day.id, s.id));
     // Undo puts back only this exercise (later edits stay)
-    toast({ kind: "info", title: "Exercise removed", body: exMap.get(s.exerciseId)?.name, action: { label: "Undo", run: () => setDraft((d) => d && insertSlot(d, dayId, s, at)) } });
+    toast({ kind: "info", title: "Exercise removed", body: exMap.get(s.exerciseId)?.name, action: { label: "Undo", run: () => {
+      if (alive.current) return setDraft((d) => d && insertSlot(d, dayId, s, at));
+      const saved = latestRoutines.current.find((r) => r.id === draft.id);
+      if (saved && !saved.days.some((d) => d.slots.some((x) => x.id === s.id))) saveRoutine(insertSlot(saved, dayId, s, at));
+    } } });
   };
 
   const allSets = draft.days.reduce((a, d) => a + d.slots.reduce((b, s) => b + s.sets, 0), 0);
@@ -177,8 +189,8 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
       <div className="spread">
         <span className="eyebrow" style={{ color: "var(--neon-2)" }}>Editing plan</span>
         <div className="row" style={{ gap: 6 }}>
-          <button className="btn btn-ghost" style={{ minHeight: 40, padding: "0 12px" }} onClick={() => (dirty ? setConfirm("cancel") : cancel())}>Cancel</button>
-          <button className="btn btn-primary" style={{ minHeight: 40, padding: "0 14px" }} onClick={dirty ? save : leave}><Icon name="check" size={18} /> {dirty ? "Save" : "Done"}</button>
+          <button className="hit btn btn-ghost" style={{ minHeight: 40, padding: "0 12px" }} onClick={() => (dirty ? setConfirm("cancel") : cancel())}>Cancel</button>
+          <button className="hit btn btn-primary" style={{ minHeight: 40, padding: "0 14px" }} onClick={dirty ? save : leave}><Icon name="check" size={18} /> {dirty ? "Save" : "Done"}</button>
         </div>
       </div>
       <input className="title-lg" aria-label="Plan name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
@@ -232,14 +244,14 @@ export function PlanEditorScreen({ id, onExit, initialDayId }: { id?: string; on
           </div>
           <div className="spread" style={{ margin: "6px 4px 0" }}>
             <p className="muted" style={{ fontSize: 12 }}>Tap an exercise to change it. Press and hold to move it. Swipe left to delete.</p>
-            <button className="btn btn-quiet" style={{ color: "var(--bad)", fontSize: 13, minHeight: 36, padding: 0, whiteSpace: "nowrap" }} onClick={() => setConfirm("deleteDay")} disabled={!day.slots.length}><Icon name="trash" size={16} /> Delete day</button>
+            <button className="hit btn btn-quiet" style={{ color: "var(--bad)", fontSize: 13, minHeight: 36, padding: 0, whiteSpace: "nowrap" }} onClick={() => setConfirm("deleteDay")} disabled={!day.slots.length}><Icon name="trash" size={16} /> Delete day</button>
           </div>
           
         </>
       )}
 
 <h2 className="section-title">Plan overview</h2>
-      <WeekInsight routine={draft} exMap={exMap} targets={tdraft} weekFail={weekFail} edit={{ targets: tdraft, onEdit: editTarget, onEditAll: (ts) => ts.forEach(editTarget) }} />
+      <WeekInsight routine={draft} exMap={exMap} targets={tdraft} weekFail={weekFail} goal={answers?.goal} edit={{ targets: tdraft, onEdit: editTarget, onEditAll: (ts) => ts.forEach(editTarget) }} />
 
 
       <Dock>

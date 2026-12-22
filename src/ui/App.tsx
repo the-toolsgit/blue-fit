@@ -40,7 +40,8 @@ const Loading = () => (
 let swReg: ServiceWorkerRegistration | null = null;
 /** Manual check (Settings). Resolves true if a new version was found. */
 async function checkForUpdate(): Promise<boolean> {
-  if (!swReg) return false;
+  // No registered worker: nothing was checked, so say "Couldn't check", not "up to date"
+  if (!swReg) throw new Error("No service worker");
   await swReg.update();
   return !!(swReg.waiting || swReg.installing);
 }
@@ -81,10 +82,16 @@ function useToday(): string {
 
 export function App() {
   const route = useRoute();
+  // VoiceOver reads the page title on a screen change
+  useEffect(() => {
+    const names: Record<string, string> = { workout: "Workout", summary: "Workout summary", edit: "Edit workout", exercise: "Exercise", "plan-edit": "Edit plan" };
+    const n = names[route[0]] ?? TABS.find((t) => t.id === route[0])?.label;
+    document.title = n ? `${n} · Blue Fit` : "Blue Fit";
+  }, [route]);
   const today = useToday();
   const [splash, setSplash] = useState(true); // once per launch
   const endSplash = useCallback(() => setSplash(false), []);
-  const { ready, settings, toast } = useStore();
+  const { ready, settings, toast, flush } = useStore();
   // iPhone home-screen apps resume without reloading, so check for a new version on launch, whenever the app
   // comes back to the foreground, and every 30 minutes while open.
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
@@ -110,7 +117,7 @@ export function App() {
   }, [ready, settings.accent, settings.glow]);
 
   useEffect(() => {
-    if (needRefresh) toast({ kind: "info", title: "Update ready", body: "Open Settings → Update app, or it applies next launch." });
+    if (needRefresh) toast({ kind: "info", title: "Update ready", body: "Open Settings → Update app to get it." });
   }, [needRefresh, toast]);
 
   // Compact tab bar: icons only once you scroll down; it stays compact until you're back at the top of the page,
@@ -187,7 +194,7 @@ export function App() {
   else if (name === "plan-edit") screen = <PlanEditorScreen id={id} />;
   else if (name === "history") screen = <HistoryScreen key={today} />;
   else if (name === "progress") screen = <ProgressScreen key={today} />;
-  else if (name === "settings") screen = <SettingsScreen onUpdate={needRefresh ? () => updateServiceWorker(true) : undefined} onCheck={checkForUpdate} />;
+  else if (name === "settings") screen = <SettingsScreen onUpdate={needRefresh ? async () => { await flush(); await updateServiceWorker(true); } : undefined} onCheck={checkForUpdate} />;
   else screen = <TodayScreen key={today} />;
 
   return (

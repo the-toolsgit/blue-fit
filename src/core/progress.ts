@@ -23,17 +23,25 @@ export interface ExercisePoint { date: string; sessionId: string; e1rm: number; 
 /** One point per session that has done non-warm-up sets of the exercise, oldest first. */
 /** `time` (holds): no est. 1RM; the point is the longest hold (seconds in `e1rm`, so the chart shows seconds). */
 /** `factor`: 2 for per-side / per-hand lifts, so volume is the whole load (like tonnage). Sets without a weight
- *  (bodyweight only) count as 0 added load; a session with only those has its most reps in `e1rm` (Nov 22 2026). */
-export function exerciseSeries(sessions: Session[], exerciseId: string, time = false, factor = 1): ExercisePoint[] {
+ *  (bodyweight only) count as 0 added load; a series with no weight anywhere has its most reps in `e1rm` (Nov 22 2026).
+ *  Reps or est. 1RM is decided for the whole series, not per session: a weighted series leaves out sessions logged
+ *  with no weight (no est. 1RM without a weight, §5.4), so a reps count is never drawn as a weight.
+ *  `assisted`: the weight is help, so there is no est. 1RM (`e1rm` 0) and the best set is the least help, then most reps. */
+export function exerciseSeries(sessions: Session[], exerciseId: string, time = false, factor = 1, assisted = false): ExercisePoint[] {
   const out: ExercisePoint[] = [];
-  for (const s of [...sessions].filter((x) => x.status === "finished").sort((a, b) => (a.startedAt < b.startedAt ? -1 : 1))) {
-    const sets = s.entries.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets)
-      .filter((x) => x.done && countsForLoad(x.type) && x.reps != null && x.reps > 0);
-    if (!sets.length) continue;
-    const loaded = sets.some((x) => (x.weight ?? 0) > 0);
+  const per = [...sessions].filter((x) => x.status === "finished").sort((a, b) => (a.startedAt < b.startedAt ? -1 : 1))
+    .map((s) => ({ s, sets: s.entries.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets)
+      .filter((x) => x.done && countsForLoad(x.type) && x.reps != null && x.reps > 0) }))
+    .filter((p) => p.sets.length > 0);
+  const loaded = !time && per.some((p) => p.sets.some((x) => (x.weight ?? 0) > 0));
+  for (const { s, sets } of per) {
+    if (loaded && !sets.some((x) => (x.weight ?? 0) > 0)) continue;
     let e1rm = 0, best = { weight: 0, reps: 0 };
-    for (const x of sets) {
-      const v = time || !loaded ? x.reps! : epley(x.weight ?? 0, x.reps!);
+    if (assisted && loaded) {
+      const b = sets.reduce((b, x) => ((x.weight ?? 0) < (b.weight ?? 0) || ((x.weight ?? 0) === (b.weight ?? 0) && x.reps! > b.reps!) ? x : b));
+      best = { weight: b.weight ?? 0, reps: b.reps! };
+    } else for (const x of sets) {
+      const v = !loaded ? x.reps! : epley(x.weight ?? 0, x.reps!);
       if (v > e1rm) { e1rm = v; best = { weight: x.weight ?? 0, reps: x.reps! }; }
     }
     out.push({ date: s.date, sessionId: s.id, e1rm, best, volume: entryVolume(sets, time) * factor, sets: sets.length });
@@ -59,7 +67,11 @@ export const UPDOWN_DAYS = 14;
 export function lastChanges(sessions: Session[], exercises: Exercise[], today?: string): LastChange[] {
   const done = [...sessions].filter((x) => x.status === "finished").sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1));
   const out: LastChange[] = [];
+  // Only exercises with a workout in the shown window are worth the walk (most of the catalog was never done)
+  const since = today ? addDays(today, -UPDOWN_DAYS) : null;
+  const recent = new Set(done.filter((s) => !since || s.date >= since).flatMap((s) => s.entries.map((e) => e.exerciseId)));
   for (const ex of exercises) {
+    if (!recent.has(ex.id)) continue;
     const time = ex.measure === "time";
     const tops: { date: string; weight: number; reps: number; maxReps: number; e1rm: number }[] = [];
     for (const s of done) {
@@ -104,8 +116,11 @@ export function weeklyTotals(sessions: Session[], exMap: Map<string, Exercise>, 
   const list = inRange(sessions, from);
   const first = from ? weekStart(from, startDay) : list.length ? weekStart(list.reduce((a, s) => (s.date < a ? s.date : a), list[0].date), startDay) : weekStart(today, startDay);
   const out: WeekTotals[] = [];
+  // Grouped by week once (weeks × workouts was slow on "All")
+  const byWeek = new Map<string, Session[]>();
+  for (const s of list) { const w = weekStart(s.date, startDay); const l = byWeek.get(w); if (l) l.push(s); else byWeek.set(w, [s]); }
   for (let w = first; w <= weekStart(today, startDay); w = addDays(w, 7)) {
-    const wk = list.filter((s) => weekStart(s.date, startDay) === w);
+    const wk = byWeek.get(w) ?? [];
     out.push({ weekStart: w, tonnage: tonnage(wk, exMap), sets: sessionsVolume(wk, exMap), workouts: wk.length });
   }
   return out;

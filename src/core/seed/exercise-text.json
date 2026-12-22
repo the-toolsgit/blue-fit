@@ -2,7 +2,7 @@
   "_about": "Plain-language exercise texts (Nov 16 2026). Applied over exercises.json by buildSeed, so `npm run seed` keeps them. Tempo: the first movement the lifter makes comes first; lifting 1 s, lowering 3 s.",
   "t-bar-reverse-row": {
     "why": "Heavy row for your lats.",
-    "setup": ["Chest on the pad, feet flat, arms straight."],
+    "setup": ["Chest on the pad, feet flat, palms up, arms straight."],
     "form": ["Shoulders back first, then elbows to your hips.", "Hold at the top.", "Lower until your arms are straight and shoulder blades spread."],
     "tips": ["Elbows close: more lats. Elbows wide: more upper back."],
     "avoid": ["Chest lifting off the pad.", "Shrugging instead of pulling back."],
@@ -19,7 +19,7 @@
     "tempo": "Down 1 s · Up 3 s · Hold 1 s"
   },
   "single-arm-db-row": {
-    "why": "Lower lats.",
+    "why": "One arm at a time, braced on a bench, for a long pull and stretch.",
     "setup": ["Hand and knee on a bench, back flat.", "Dumbbell hangs below your shoulder."],
     "form": ["Pull your elbow back to your hip, not your chest.", "Lower until your shoulder blade spreads forward."],
     "tips": [],
@@ -34,7 +34,7 @@
     "tips": ["A rope lets your hands go past your hips."],
     "avoid": ["Bending your elbows.", "Swinging your body."],
     "rangeOfMotion": "Arms up → hands at your thighs",
-    "tempo": "Down 1 s · Up 3 s"
+    "tempo": "Down 1 s · Hold 1 s · Up 3 s"
   },
   "db-incline-curl": {
     "why": "Arms hang behind you: biceps stretched.",
@@ -49,7 +49,7 @@
     "why": "Biceps work hardest near the bottom.",
     "setup": ["Armpits at the top of the pad, upper arms flat on it.", "EZ bar if a straight bar hurts your wrists."],
     "form": ["Curl up, stop just before your forearms are upright.", "Lower until your arms are almost straight."],
-    "tips": ["Go slowest near the bottom."],
+    "tips": [],
     "avoid": ["Dropping fast at the bottom (hard on the elbows).", "Elbows lifting off the pad."],
     "rangeOfMotion": "Arms almost straight → forearms almost upright",
     "tempo": "Up 1 s · Down 3 s"
@@ -65,7 +65,7 @@
   },
   "cable-lateral-raise": {
     "why": "Side delts, loaded the whole way.",
-    "setup": ["Pulley low, cable in front of you.", "Stand tall, free hand on the machine."],
+    "setup": ["Pulley low, cable in front of you.", "Stand tall, free hand on the machine, elbow slightly bent."],
     "form": ["Start with your hand across your body (stretch).", "Raise out to shoulder height, elbow leading.", "Lower all the way back across."],
     "tips": ["Push your hand out wide, not up."],
     "avoid": ["Shrugging.", "Swinging your body."],
@@ -75,10 +75,10 @@
   "lateral-shrug-hybrid": {
     "why": "Heavy traps: small side raise plus a shrug.",
     "setup": ["Heavy dumbbells at your sides. Straps if your grip fails first."],
-    "form": ["Raise your arms out a little while shrugging up to your ears.", "Hold at the top."],
+    "form": ["Raise your arms out to about 30–45° while shrugging up to your ears.", "Hold at the top."],
     "tips": ["Shoulders to ears matters, not arm height."],
     "avoid": ["Turning it into a light side raise.", "Dropping the weight fast."],
-    "rangeOfMotion": "Arms at your sides → small raise with a full shrug",
+    "rangeOfMotion": "Arms at your sides → about 45° with a full shrug",
     "tempo": "Up 1 s · Hold 1 s · Down 3 s"
   },
   "barbell-shrug": {
@@ -100,8 +100,8 @@
     "tempo": "Up 1 s · Hold 1 s · Down 3 s"
   },
   "machine-reverse-fly": {
-    "why": "Rear delts.",
-    "setup": ["Chest on the pad, handles at shoulder height.", "Elbows slightly bent."],
+    "why": "Rear delts in a fixed path.",
+    "setup": ["Chest on the pad, handles at shoulder height, palms facing in if the handles allow.", "Elbows slightly bent."],
     "form": ["Open your arms back until in line with your body."],
     "tips": ["Don't squeeze your shoulder blades hard together."],
     "avoid": ["Swinging your body.", "Going past your body."],
@@ -127,7 +127,7 @@
     "tempo": "Up 1 s · Hold 1 s · Down 3 s"
   },
   "prone-leg-curl": {
-    "why": "Hamstrings with knees fully bent.",
+    "why": "Leg curl when no seated machine is around; hips stay straight, so less stretch than seated.",
     "setup": ["Face down, knees just past the pad edge.", "Pad just above your heels."],
     "form": ["Curl your heels to your butt, hold.", "Lower until almost straight."],
     "tips": [],
@@ -139,14 +139,14 @@
     "why": "Inner thighs.",
     "setup": ["Sit tall, pads inside your knees.", "Start as wide as you can control."],
     "form": ["Squeeze your legs together, hold.", "Open back to the stretch."],
-    "tips": ["The wide part does the most. Don't cut it short."],
+    "tips": ["The wide part may matter most. Don't cut it short."],
     "avoid": ["Letting the weights slam.", "Rocking your body."],
     "rangeOfMotion": "Legs wide → legs together",
     "tempo": "In 1 s · Hold 1 s · Out 3 s"
   },
   "standing-calf-raise": {
     "why": "Upper calves (knees straight).",
-    "setup": ["Balls of your feet on the edge, knees straight."],
+    "setup": ["Shoulders under the pads, balls of your feet on the edge, knees straight, not locked."],
     "form": ["Lower your heels all the way, pause.", "Rise as high as you can."],
     "tips": ["The pause at the bottom matters most."],
     "avoid": ["Bouncing.", "Bending your knees."],
@@ -155,7 +155,7 @@
   },
   "wide-grip-lat-pulldown": {
     "why": "Heavy pulldown for your back.",
-    "setup": ["Hands a bit wider than your shoulders.", "Thighs under the pad, lean back a little."],
+    "setup": ["Hands about twice shoulder-width.", "Thighs under the pad, lean back a little."],
     "form": ["Pull the bar to your upper chest.", "Go up until your arms are straight and shoulders rise (stretch)."],
     "tips": [],
     "avoid": ["Leaning far back.", "Pulling behind your neck."],
@@ -166,13 +166,13 @@
     "why": "Heavy row for your back.",
     "setup": ["Neutral handle, feet on the plate, knees slightly bent."],
     "form": ["Row to your lower ribs, squeeze.", "Let your arms go straight and shoulder blades spread."],
-    "tips": ["A small forward lean at the stretch is fine."],
+    "tips": ["A small forward lean at the stretch is fine, back flat."],
     "avoid": ["Leaning back or throwing it with your lower back.", "Shrugging at the end."],
     "rangeOfMotion": "Arms straight → handle at your lower ribs",
     "tempo": "Pull 1 s · Hold 1 s · Return 3 s"
   },
   "ez-bar-incline-tricep-extension": {
-    "why": "Triceps (long head) stretched.",
+    "why": "Arms back overhead stretch the triceps more.",
     "setup": ["Bench at 30–45°.", "Arms straight up, tilted slightly back."],
     "form": ["Bend only your elbows, lower the bar behind your head.", "Straighten back up."],
     "tips": [],
@@ -195,7 +195,7 @@
     "form": ["Push down until straight and squeeze.", "Forearms come up just past level."],
     "tips": ["The straight-arm squeeze is the point."],
     "avoid": ["Elbows moving forward.", "Leaning over the bar."],
-    "rangeOfMotion": "Forearms level → arms straight",
+    "rangeOfMotion": "Forearms just past level → arms straight",
     "tempo": "Down 1 s · Up 3 s"
   },
   "rope-face-pull": {
@@ -209,7 +209,7 @@
   },
   "lean-away-lateral-raise": {
     "why": "Leaning away gives a longer range of motion.",
-    "setup": ["Pulley low. Hold the machine, lean away 15–30°.", "Handle in the other hand."],
+    "setup": ["Pulley low. Hold the machine, lean away 15–30°.", "Handle in the other hand, elbow slightly bent."],
     "form": ["Start with your hand across your body.", "Raise to shoulder height, lower."],
     "tips": ["Start each rep from a full stop."],
     "avoid": ["Swinging.", "Changing how far you lean."],
@@ -218,10 +218,10 @@
   },
   "all-the-way-up-lateral-raise": {
     "why": "Side delts to shoulder height, then traps above.",
-    "setup": ["Lighter dumbbells than a normal side raise."],
+    "setup": ["Stand tall, dumbbells at your sides, elbows slightly bent.", "Lighter dumbbells than a normal side raise."],
     "form": ["Raise out to the sides, past shoulder height, almost overhead."],
     "tips": [],
-    "avoid": ["Swinging the weight up."],
+    "avoid": ["Swinging the weight up.", "Raising into a pinch in your shoulder."],
     "rangeOfMotion": "Arms at your sides → almost overhead",
     "tempo": "Up 1 s · Down 3 s"
   },
@@ -237,15 +237,15 @@
   "single-arm-cable-reverse-fly": {
     "why": "Rear delt, one arm.",
     "setup": ["Pulley at shoulder height.", "Far hand on the handle, across your body."],
-    "form": ["Swing out and back at shoulder height, elbow slightly bent.", "Return across."],
+    "form": ["Sweep out and back at shoulder height, elbow slightly bent.", "Return across."],
     "tips": ["Shoulder down, body still."],
     "avoid": ["Turning your body."],
     "rangeOfMotion": "Arm across your body → in line with your body",
     "tempo": "Out 1 s · In 3 s"
   },
   "rope-overhead-tricep-extension": {
-    "why": "Triceps (long head) stretched overhead.",
-    "setup": ["Face away from the cable.", "Rope behind your head, elbows in close to your ears."],
+    "why": "Arms overhead stretch the triceps more.",
+    "setup": ["Pulley low or mid, face away.", "Rope behind your head, elbows in close to your ears."],
     "form": ["Straighten your arms overhead.", "Lower into a deep stretch."],
     "tips": [],
     "avoid": ["Elbows moving or flaring out.", "Cutting the stretch short."],
@@ -253,7 +253,7 @@
     "tempo": "Up 1 s · Down 3 s"
   },
   "db-hammer-curl": {
-    "why": "Heavy curl, palms in. Thicker arms.",
+    "why": "Curl with palms in: thicker arms.",
     "setup": ["Palms facing in, elbows at your sides."],
     "form": ["Curl one arm at a time to your shoulder.", "Lower all the way."],
     "tips": ["Add weight at 10 clean reps on every set."],
@@ -263,16 +263,16 @@
   },
   "leg-press": {
     "why": "Heavy press for your quads.",
-    "setup": ["Feet low on the platform, shoulder width (more quads)."],
+    "setup": ["Back flat on the pad.", "Feet shoulder width, low on the platform (more quads)."],
     "form": ["Lower until your knees are at about 90°.", "Push back up."],
     "tips": [],
-    "avoid": ["Going so deep your lower back rounds.", "Locking your knees hard."],
+    "avoid": ["Going so deep your lower back rounds.", "Locking your knees hard.", "Heels lifting off the platform."],
     "rangeOfMotion": "Legs almost straight → knees at 90°",
     "tempo": "Down 3 s · Up 1 s"
   },
   "seated-leg-curl": {
     "why": "Hamstrings with a big stretch.",
-    "setup": ["Lap pad tight, knees lined up with the pivot."],
+    "setup": ["Lap pad tight, knees lined up with the pivot.", "Lower pad just above your heels."],
     "form": ["Curl all the way, hold."],
     "tips": ["Lean forward for a bigger stretch."],
     "avoid": ["Letting the weight yank your legs straight."],
@@ -281,7 +281,7 @@
   },
   "seated-calf-raise": {
     "why": "Lower calves (knees bent).",
-    "setup": ["Knees bent, pad on your thighs."],
+    "setup": ["Knees bent 90°, pad on your lower thighs.", "Balls of your feet on the edge."],
     "form": ["Lower your heels all the way, pause.", "Rise as high as you can."],
     "tips": [],
     "avoid": ["Bouncing."],

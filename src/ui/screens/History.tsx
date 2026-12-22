@@ -33,7 +33,7 @@ function StreakCard() {
   const hot = st.current > 0;
   return (
     <section className="glass edge" style={{ padding: 16, display: "grid", gridTemplateColumns: "auto 1fr", gap: 16, alignItems: "center" }}>
-      <button onClick={toggle} aria-label={frozen ? "Streak frozen. Tap to unfreeze." : "Tap to freeze the streak"} style={{ display: "grid", justifyItems: "center", minWidth: 74 }}>
+      <button onClick={toggle} aria-label={`Streak ${st.current} weeks${frozen ? ", frozen. Tap to unfreeze." : ". Tap to freeze the streak"}`} style={{ display: "grid", justifyItems: "center", minWidth: 74 }}>
         {/* Frozen: ice flame. Otherwise it fills up as this week's planned days get logged */}
         {/* Same 30 px box either way, so the flame doesn't move when (un)freezing; the ice svg has 3.75 px of snow room on top */}
         <span style={{ display: "block", height: 30, lineHeight: 0 }}>
@@ -44,7 +44,7 @@ function StreakCard() {
         <span className="eyebrow" style={{ fontSize: 9, marginTop: 4, color: frozen ? "#5AB8FF" : undefined }}>{frozen ? "frozen" : "streak"}</span>
       </button>
       <div>
-        <div className="spread"><span className="eyebrow" style={{ fontSize: 10 }}>This week</span><span className="mono" style={{ fontSize: 13 }}>{st.thisWeek.daysLogged}/{planned} days</span></div>
+        <div className="spread"><span className="eyebrow" style={{ fontSize: 10 }}>This week</span><span className="mono" style={{ fontSize: 13 }}>{planned ? `${Math.min(st.thisWeek.daysLogged, planned)}/${planned}` : st.thisWeek.daysLogged} days</span></div>
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.max(1, days.length)},1fr)`, gap: 5, marginTop: 8 }}>
           {days.map((d) => {
             const done = doneDayIds.has(d.id);
@@ -58,7 +58,7 @@ function StreakCard() {
           })}
         </div>
         <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>
-          {st.thisWeek.complete ? "Week complete. Streak +1." : `Log all ${planned} days to ${st.current ? "keep" : "start"} the streak.`} Best: {st.best} wk.
+          {!planned ? "No training days in the plan, so no week counts yet." : st.thisWeek.complete ? "Week complete. Streak +1." : `Log all ${planned} days to ${st.current ? "keep" : "start"} the streak.`} Best: {st.best} wk.
         </p>
       </div>
     </section>
@@ -104,7 +104,7 @@ function Calendar({ onPickDay }: { onPickDay: (date: string, ids: string[]) => v
           const skip = !l && !mark && skipped.has(c);
           const cls = ["cal-d", l ? "on" : "", mark ? "mark" : "", skip ? "skip" : "", c === today ? "today" : "", c.slice(0, 7) !== month.slice(0, 7) ? "out" : ""].join(" ");
           return (
-            <button key={c} className={cls} disabled={!l && !skip} onClick={() => l ? onPickDay(c, l.sessionIds) : skip && setTip(c)} aria-label={`${fmtDate(c)}${l ? `: ${l.sessionIds.length} workout, ${l.sets} sets` : skipped.has(c) ? ": skipped" : ""}`}
+            <button key={c} className={cls} disabled={!l && !skip} onClick={() => l ? onPickDay(c, l.sessionIds) : skip && setTip(c)} aria-label={`${fmtDate(c)}${l ? `: ${l.sessionIds.length} workout${l.sessionIds.length === 1 ? "" : "s"}, ${l.sets} sets` : skipped.has(c) ? ": skipped" : ""}${mark ? (mark === "ice" ? ", streak frozen" : ", streak week") : ""}`}
               style={l ? { background: `linear-gradient(140deg, color-mix(in srgb, var(--neon) ${Math.round(k * 100)}%, transparent), color-mix(in srgb, var(--neon-2) ${Math.round(k * 85)}%, transparent))`, color: k > 0.6 ? "var(--on-neon)" : undefined, fontWeight: 700, boxShadow: k > 0.5 ? `0 0 ${Math.round(16 * k)}px -3px var(--glow)` : undefined } : undefined}>
               {mark ? <><span className="cal-flame"><StreakFlame kind={mark} size={38} /></span></> : Number(c.slice(8))}
               {tip === c && <span className={"cal-tip" + (i % 7 === 0 ? " l" : i % 7 === 6 ? " r" : "")} role="status">Skipped</span>}

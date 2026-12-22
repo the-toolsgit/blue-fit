@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { EQUIPMENT_LABEL, MUSCLE_GROUPS, muscleLabel, type Equipment, type Exercise, type MuscleGroup } from "../../core/types";
 import { useStore } from "../store";
-import { isTopPick, tierPoints } from "../../core/catalog";
+import { exerciseSearchText, isTopPick, tierPoints } from "../../core/catalog";
 import { swapOptions } from "../../core/generator";
 import { Figure } from "./Figure";
 import { EquipmentIcon, MuscleIcon } from "./FilterIcons";
@@ -56,13 +56,18 @@ export function ExercisePicker({ open, title, onClose, onPick, onPickMany, exclu
   const swaps = useMemo(() => (same && swapFor ? new Set(swapOptions(swapFor, exercises, goal ?? "growth", new Set()).map((e) => e.id)) : null), [same, swapFor, exercises, goal]);
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
+    const words = queryWords(q);
+    const nameOf = new Map(exercises.map((e) => [e.id, fold(e.name)]));
+    // Relevance (with a search): exact name, name starts with it, every word in the name, then alias / muscle matches
+    const rank = (e: Exercise) => { const n = nameOf.get(e.id)!, qq = words.join(" "); return n === qq ? 0 : n.startsWith(qq) ? 1 : words.every((w) => hit(n, w)) ? 2 : 3; };
     return exercises
       .filter((e) => !e.archived && e.id !== exclude)
       .filter((e) => !swaps || swaps.has(e.id))
       .filter((e) => !groups.length || e.volume.some((v) => groups.includes(v.group)))
       .filter((e) => !eqs.length || eqs.includes(e.equipment))
-      .filter((e) => !term || [e.name, ...e.aliases, ...e.muscles, ...e.secondaryMuscles].join(" ").toLowerCase().includes(term))
+      .filter((e) => !term || (() => { const t = fold(exerciseSearchText(e)); return words.every((w) => hit(t, w)); })())
       .sort((a, b) => {
+        if (term) { const ra = rank(a), rb = rank(b); if (ra !== rb) return ra - rb; }
         // with a muscle chosen: its top picks for the training goal first, then direct work for it; no muscle: A–Z
         if (groups.length) {
           const ta = top(a), tb = top(b);
@@ -98,9 +103,9 @@ export function ExercisePicker({ open, title, onClose, onPick, onPickMany, exclu
       <div style={{ marginTop: 6 }}>
         {(more ? list : list.slice(0, 60)).map((e) => (
           <button key={e.id} className={"list-row" + (onPickMany ? " filter-row" + (isOn(e) ? " on" : "") : "")} aria-pressed={onPickMany ? isOn(e) : undefined} onClick={() => tap(e)}>
-            <FigureTap name={e.name} onTap={() => setHowTo(e.id)}><Figure spec={e.figure} size={40} still className="thin" /></FigureTap>
+            <FigureTap name={e.name} onTap={() => setHowTo(e.id)}><Figure spec={e.figure} size={44} still className="thin" /></FigureTap>
             <span className="grow">
-              <span style={{ display: "block", fontWeight: 600 }}>{e.name} {e.isHeavy && <span className="star">★</span>}{top(e) && <span className="badge p" style={{ marginLeft: 6, verticalAlign: 2 }}>Top pick</span>}</span>
+              <span style={{ display: "block", fontWeight: 600 }}>{e.name} {e.isHeavy && <span className="star" role="img" aria-label="key lift">★</span>}{top(e) && <span className="badge p" style={{ marginLeft: 6, verticalAlign: 2 }}>Top pick</span>}</span>
               <span className="muted" style={{ fontSize: 13 }}>{e.muscles.join(", ")} · {EQUIPMENT_LABEL[e.equipment]}</span>
             </span>
             {onPickMany ? <span className="filter-box">{isOn(e) && <Icon name="check" size={18} />}</span> : <Icon name="plus" size={20} />}
@@ -132,6 +137,14 @@ export function ExercisePicker({ open, title, onClose, onPick, onPickMany, exclu
     </Sheet>
   );
 }
+
+/** Search text folded: lower case, no apostrophes, hyphens and other marks as spaces. */
+const fold = (s: string) => s.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const SHORT: Record<string, string> = { db: "dumbbell", bb: "barbell", kb: "kettlebell", ez: "ez bar" };
+/** Query words: shorthand spelled out (DB, BB, KB, EZ), a plural "s" dropped ("curls", "rdls"). */
+const queryWords = (q: string) => fold(q).split(" ").filter(Boolean).map((w) => SHORT[w] ?? (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w));
+/** A word is found in the text, also across spaces ("pullup" in "pull up") */
+const hit = (t: string, w: string) => t.includes(w) || t.replace(/ /g, "").includes(w.replace(/ /g, ""));
 
 const toggle = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 

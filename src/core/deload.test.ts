@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSeed } from "./seed";
-import { deloadActive, deloadReference, deloadSets, deloadSuggestion, deloadWeek, deloadWeight, endDeload, stallCheck } from "./deload";
+import { deloadActive, deloadReference, deloadSets, deloadSuggestion, deloadWeek, deloadWeight, endDeload, stallCheck, startDeload } from "./deload";
 import { createSessionFromDay, lastEntryFor } from "./session";
 import { DEFAULT_SETTINGS, type LoggedSet, type Session, type Settings } from "./types";
 import { addDays } from "./util";
@@ -48,6 +48,22 @@ describe("deload window", () => {
     expect(deloadActive(s, "2026-11-21")).toBe(false);
     expect(endDeload(s, "2026-11-17").deload).toEqual({ start: "2026-11-14", end: "2026-11-16" });
     expect(endDeload(S({ deload: { start: "2026-11-17", end: "2026-11-20" } }), "2026-11-17").deload).toBeNull();
+  });
+  it("ending a deload on its first day brings the previous deload and Not now back", () => {
+    const before = S({ deload: { start: "2026-11-30", end: "2026-12-06" }, deloadDismissedAt: "2026-12-10" });
+    const on = startDeload(before, "2026-12-19"); // Sat = week start (6)
+    expect(on.deload).toEqual({ start: "2026-12-19", end: "2026-12-25" });
+    expect(on.deloadDismissedAt).toBeNull();
+    const off = endDeload(on, "2026-12-19");
+    expect(off.deload).toEqual(before.deload);
+    expect(off.deloadDismissedAt).toBe("2026-12-10");
+    expect(deloadReference(off, [sess("2026-08-01", "leg-press", [set(100, 10)])])).toBe("2026-12-10");
+    // ended after it ran: ends yesterday
+    expect(endDeload(on, "2026-12-21").deload).toEqual({ start: "2026-12-19", end: "2026-12-20" });
+  });
+  it("deloadWeight never goes to 0 for a weight under one step", () => {
+    expect(deloadWeight(2, 5)).toBe(2);
+    expect(deloadWeight(0, 5)).toBe(0);
   });
   it("reference day: latest of first logged workout, deload end+1, Not now; none without workouts", () => {
     const first = [sess("2026-09-01", "leg-press", [set(100, 10)])];

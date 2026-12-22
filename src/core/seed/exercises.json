@@ -198,6 +198,7 @@
     "equipment": "dumbbell",
     "loadMode": "perHand",
     "isHeavy": true,
+    "unsafeFailure": true,
     "compound": true,
     "bodyRegion": "upper",
     "why": "Lower lats. The elbow travels toward the hip in an arc.",
@@ -992,7 +993,7 @@
     ],
     "secondaryMuscles": [
       "Adductors",
-      "Glutes (minimal)"
+      "Glutes"
     ],
     "volume": [
       {
@@ -1078,9 +1079,7 @@
     "muscles": [
       "Quads"
     ],
-    "secondaryMuscles": [
-      "Rectus femoris"
-    ],
+    "secondaryMuscles": [],
     "volume": [
       {
         "group": "quads",
@@ -1602,6 +1601,7 @@
     "equipment": "fixedBar",
     "loadMode": "total",
     "isHeavy": false,
+    "unsafeFailure": true,
     "compound": false,
     "bodyRegion": "upper",
     "why": "Long head of the triceps stretched with the arms angled back.",
@@ -1824,10 +1824,12 @@
       "Cable Rope Face Pull"
     ],
     "muscles": [
-      "Rear delts",
-      "Mid traps"
+      "Rear delts"
     ],
-    "secondaryMuscles": [],
+    "secondaryMuscles": [
+      "Mid traps",
+      "Upper back"
+    ],
     "volume": [
       {
         "group": "rearDelts",
@@ -2021,10 +2023,11 @@
       "All the way up lateral raise"
     ],
     "muscles": [
-      "Side delts",
+      "Side delts"
+    ],
+    "secondaryMuscles": [
       "Upper traps"
     ],
-    "secondaryMuscles": [],
     "volume": [
       {
         "group": "sideDelts",
@@ -2304,12 +2307,11 @@
       "Dumbbell Alternating Hammer Curl"
     ],
     "muscles": [
+      "Biceps",
       "Brachialis",
       "Brachioradialis"
     ],
-    "secondaryMuscles": [
-      "Biceps"
-    ],
+    "secondaryMuscles": [],
     "volume": [
       {
         "group": "biceps",
@@ -2374,7 +2376,7 @@
     ],
     "secondaryMuscles": [
       "Adductors",
-      "Glutes (minimal)"
+      "Glutes"
     ],
     "volume": [
       {

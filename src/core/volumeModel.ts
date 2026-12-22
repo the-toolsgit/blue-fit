@@ -38,7 +38,9 @@ export function modelTarget(group: MuscleGroup, p: TrainingProfile, priority: Pr
   }
   if (goal !== "maintain" && (p.phase === "cutting" || p.phase === "bulking")) { rec *= R.phase[p.phase].max; why.push(R.phase[p.phase].why); }
   max *= rec;
-  if (max > 0 && min > max - 2) min = Math.max(0, max - 2);
+  // Maintain: the 60+ minimum (×1.5, Bickel 2011) is the floor that keeps size, so the ceiling makes room for it
+  // instead of cutting it back; other goals keep the floor under the ceiling
+  if (max > 0 && min > max - 2) { if (goal === "maintain") max = min + 2; else min = Math.max(0, max - 2); }
   // Normal and Priority split the goal's range in two, no overlap (Leo, Nov 21 2026): Normal the lower half, Priority
   // the upper half (more weekly sets grow more muscle, with smaller gains as you add more: Schoenfeld 2017, Pelland 2024;
   // the halfway split is *judgment*). Maintain keeps one range.
@@ -46,8 +48,11 @@ export function modelTarget(group: MuscleGroup, p: TrainingProfile, priority: Pr
   if (goal !== "maintain" && priority === "priority") { min = mid; why.push(R.priority.why); }
   else if (goal !== "maintain") { max = mid; why.push("Normal: lower half of the range"); }
 
-  const lo = Math.max(0, Math.round(min));
-  const hi = Math.max(lo + 2, Math.round(max));
+  // At least 2 sets wide. Normal widens downwards (its top stays at the midpoint), so it never overlaps Priority,
+  // which starts at the midpoint and widens upwards
+  const normalHalf = goal !== "maintain" && priority !== "priority";
+  let lo = Math.max(0, Math.round(min)), hi = Math.round(max);
+  if (hi < lo + 2) { if (normalHalf) lo = Math.max(0, hi - 2); else hi = lo + 2; }
   // A minimum of 0 means "not tracked": the muscle gets no target (no green "in target" with no work)
   return { group, min: lo, max: hi, why: lo === 0 ? [...why, "Optional: not tracked unless you set a minimum"] : why };
 }

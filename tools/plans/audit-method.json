@@ -9,97 +9,97 @@
     {
       "n": 1,
       "title": "Independent review of all these plans",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Done once on 21 Dec 2026 (38 findings, applied). Leo reads, approves, and each plan is locked. Any later change to a locked plan needs his words.",
-      "proof": "",
+      "proof": "docs/audits/BRIEF.md; pinned commit ccf78d5",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.007Z"
     },
     {
       "n": 2,
       "title": "One brief per audit: docs/audits/BRIEF.md",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Each auditor gets only: the goal, the expectations, the scope (files/areas), what counts as evidence, the output format, and the pinned commit. Never our conclusions, earlier findings or \"we think X is broken\". Output: findings (exercise id + field for JSON data, file:line for code, what is wrong, what is expected, source) plus a coverage ledger: every file, screen, spec section or exercise id it looked at, marked pass/fail.",
-      "proof": "",
+      "proof": "docs/audits/BRIEF.md; pinned commit ccf78d5",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.080Z"
     },
     {
       "n": 3,
       "title": "What \"correct\" means, in this order",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "1) Leo's recorded decisions (spec lines that say Leo, agreed with Leo, or *judgment*; CLAUDE.md rules): these are requirements. 2) Published evidence for everything else, ranked: meta-analysis/systematic review > RCT > position stand (ACSM/NSCA) > anatomy textbook > recognised coach > blog. Every source: URL plus a quote or page. 3) Apple's rules for iPhone/App Store. A finding that goes against a recorded Leo decision is listed apart, never as a defect. App rules stay universal, never shaped to pass Leo's own plan; the plan data is the source only for the content of his own plan. Citations already in the code (e.g. core/failure.ts) are checked to say what the code claims. A finding with no source for its expectation is not a finding.",
-      "proof": "",
+      "proof": "docs/audits/BRIEF.md; pinned commit ccf78d5",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.172Z"
     },
     {
       "n": 4,
       "title": "Independence",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Auditor and verifier are separate fresh agents, same model (latest Opus), same tools, web search on. The verifier sees findings, ledger and code, not the auditor's reasoning. For training logic and the exercise library the auditor first writes the expected rules from research WITHOUT opening the code, saves them, then reads the code; the verifier gets both. Nothing is fixed during an audit.",
-      "proof": "",
+      "proof": "docs/audits/BRIEF.md; pinned commit ccf78d5",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.259Z"
     },
     {
       "n": 5,
       "title": "Pinned commit and what may run",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Every audit records the commit it ran on; the verifier checks out the same one. Audits may run npm run build, a local preview and scripts/figure-sheet.ts on that commit to measure; this is not the pre-merge checks.",
-      "proof": "",
+      "proof": "docs/audits/BRIEF.md; pinned commit ccf78d5",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.342Z"
     },
     {
       "n": 6,
       "title": "Where results go",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "docs/audits/<plan>.md, committed (the repo is public: no personal data in them). Privacy and data-safety weaknesses go in docs/audits/private/ (git-ignored) until fixed.",
-      "proof": "",
+      "proof": "docs/audits/BRIEF.md; pinned commit ccf78d5",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.421Z"
     },
     {
       "n": 7,
       "title": "Order",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "All read-only audits may run at the same time on one pinned commit. Fixes go one audit at a time: 1 privacy, 2 data safety, 3 spec vs code, 4 app functions, 5 training logic, 6 exercise library (uses audit 5's locked rules), 7 iPhone feel, 8 speed and code health, 9 licences.",
       "proof": "",
@@ -109,12 +109,12 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.456Z"
     },
     {
       "n": 8,
       "title": "Who owns what (no overlap)",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "Training logic: the numbers core computes are right. App functions: the UI shows and stores what core computes. Data safety: updates and migrations never lose data; iPhone feel: the experience during an update. Spec vs code: the spec is right and platform-neutral; speed and code health: the architecture rules in code. Training logic owns the failure rule; the library audit applies it per exercise.",
       "proof": "",
@@ -124,12 +124,12 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.495Z"
     },
     {
       "n": 9,
       "title": "Record progress here",
-      "status": "next",
+      "status": "ongoing",
       "note": "",
       "what": "Every step of every audit is marked on this page as it moves (ongoing, done with proof, waiting on Leo). Whoever implements reads the plan first and before calling a step done.",
       "proof": "",
@@ -139,7 +139,7 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T02:44:57.532Z"
     }
   ],
   "locked": true,

@@ -66,8 +66,11 @@ export function weeklyStreak(sessions: Session[], routine: Routine | undefined, 
   const thisWeek = weekStatus(finished, thisWs, planned, startDay);
   if (!finished.length) return { current: 0, best: 0, thisWeek, weeks: [] };
   const first = weekStart(finished.reduce((a, s) => (s.date < a ? s.date : a), finished[0].date), startDay);
+  // Workouts grouped by week once (weeks × workouts was slow over years of history)
+  const byWeek = new Map<string, Session[]>();
+  for (const s of finished) { const w = weekStart(s.date, startDay); const l = byWeek.get(w); if (l) l.push(s); else byWeek.set(w, [s]); }
   const weeks: WeekStatus[] = [];
-  for (let w = first; w <= thisWs; w = addDays(w, 7)) weeks.push(w === thisWs ? thisWeek : weekStatus(finished, w, planned, startDay));
+  for (let w = first; w <= thisWs; w = addDays(w, 7)) weeks.push(w === thisWs ? thisWeek : weekStatus(byWeek.get(w) ?? [], w, planned, startDay));
   let best = 0, run = 0;
   for (const w of weeks) {
     if (w.complete) run++;

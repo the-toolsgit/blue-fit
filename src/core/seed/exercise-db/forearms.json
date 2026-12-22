@@ -21,7 +21,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Builds the forearm flexors (palm side).",
+  "why": "Builds the palm side of the forearm.",
   "setup": [
    "Sit, forearms on your thighs or a bench, palms up.",
    "Wrists just past the edge."
@@ -75,7 +75,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Builds the forearm flexors (palm side).",
+  "why": "Builds the palm side of the forearm.",
   "setup": [
    "Sit, forearms on your thighs or a bench, palms up.",
    "Wrists just past the edge."
@@ -127,7 +127,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Builds the forearm flexors (palm side).",
+  "why": "Builds the palm side of the forearm.",
   "setup": [
    "Bar on a low pulley. Sit facing it, forearms on your thighs, palms up.",
    "Wrists just past your knees."
@@ -179,7 +179,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Builds the forearm flexors (palm side).",
+  "why": "Builds the palm side of the forearm.",
   "setup": [
    "Stand, bar behind your hips, arms straight, palms facing back."
   ],
@@ -282,7 +282,7 @@
   "why": "Trains turning the palm down.",
   "setup": [
    "Forearm on a bench, hand past the edge, elbow still.",
-   "Hold a light dumbbell by one end, palm up."
+   "Hold a light dumbbell by one end, weight sticking out past your thumb, palm up."
   ],
   "form": [
    "Turn your hand until your thumb points up, lifting the weight.",
@@ -292,8 +292,7 @@
    "Holding the dumbbell by the end makes it harder; in the middle it is almost no load."
   ],
   "avoid": [
-   "Moving the elbow.",
-   "Going heavy."
+   "Moving the elbow."
   ],
   "rangeOfMotion": "Palm up → thumb up",
   "tempo": "Turn 1 s · Back 3 s",
@@ -329,7 +328,7 @@
   "why": "Trains turning the palm up.",
   "setup": [
    "Forearm on a bench, hand past the edge, elbow still.",
-   "Hold a light dumbbell by one end, palm down."
+   "Hold a light dumbbell by one end, weight sticking out past your thumb, palm down."
   ],
   "form": [
    "Turn your hand until your thumb points up, lifting the weight.",
@@ -339,8 +338,7 @@
    "Holding the dumbbell by the end makes it harder; in the middle it is almost no load."
   ],
   "avoid": [
-   "Moving the elbow.",
-   "Going heavy."
+   "Moving the elbow."
   ],
   "rangeOfMotion": "Palm down → thumb up",
   "tempo": "Turn 1 s · Back 3 s",
@@ -374,7 +372,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Builds the forearm extensors (back of the forearm).",
+  "why": "Builds the back of the forearm.",
   "setup": [
    "Sit, forearms on your thighs or a bench, palms down.",
    "Wrists just past the edge."
@@ -396,15 +394,6 @@
   "figureTemplate": "wrist-curl",
   "figureAdjust": {
    "equipmentProp": "bar"
-  },
-  "preferred": {
-   "goals": [
-    "growth"
-   ],
-   "why": "Extensor pick (seated or standing): pair it with wrist curls so both sides of the forearm grow.",
-   "source": {
-    "url": "https://builtwithscience.com/fitness-tips/forearm-exercises/"
-   }
   },
   "source": {
    "db": "free-exercise-db",
@@ -437,7 +426,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Builds the forearm extensors (back of the forearm).",
+  "why": "Builds the back of the forearm.",
   "setup": [
    "Sit, forearms on your thighs or a bench, palms down.",
    "Wrists just past the edge."
@@ -488,7 +477,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Builds the forearm extensors (back of the forearm).",
+  "why": "Builds the back of the forearm.",
   "setup": [
    "Bar on a low pulley. Sit facing it, forearms on your thighs, palms down.",
    "Wrists just past your knees."
@@ -539,7 +528,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Roll a weight up on a rope: both sides of the forearm.",
+  "why": "Roll a weight up on a rope; roll both ways for both sides of the forearm.",
   "setup": [
    "Stand, roller in both hands, palms down, arms straight out in front."
   ],
@@ -549,7 +538,7 @@
   ],
   "tips": [
    "One rep = all the way up and back down.",
-   "Palms up works the other side more."
+   "Top of the roller toward you works the back of the forearm; away from you, the palm side."
   ],
   "avoid": [
    "Dropping your arms.",
@@ -588,7 +577,7 @@
   },
   "isHeavy": false,
   "heavyWhy": "single-joint",
-  "why": "Wrist extension standing, bar in front of your thighs.",
+  "why": "Builds the back of the forearm.",
   "setup": [
    "Stand, bar against your thighs, palms down, arms straight."
   ],
@@ -609,15 +598,24 @@
   "source": {
    "url": "https://training.fit/exercise/reverse-standing-wrist-curl/",
    "url2": "https://fitnessvolt.com/barbell-reverse-wrist-curl-guide/"
+  },
+  "preferred": {
+   "goals": [
+    "growth"
+   ],
+   "why": "Extensor pick: pair it with wrist curls so both sides of the forearm grow.",
+   "source": {
+    "url": "https://builtwithscience.com/fitness-tips/forearm-exercises/"
+   }
   }
  },
  {
   "loadMode": "perHand",
-  "compound": false,
+  "compound": true,
   "isHeavy": false,
   "heavyWhy": "a hold, not a lift",
   "measure": "time",
-  "defaultRestSec": 120,
+  "defaultRestSec": 60,
   "incrementLb": 5,
   "tips": [],
   "avoid": [
@@ -647,7 +645,7 @@
    "traps": "shrug"
   },
   "stretch": [],
-  "why": "Walk holding heavy weights: grip and upper traps.",
+  "why": "Walk holding heavy weights: grip and the muscles on top of your shoulders.",
   "setup": [
    "A heavy dumbbell in each hand at your sides, clear path ahead."
   ],
@@ -655,7 +653,7 @@
    "Stand tall, shoulders back, and walk with short steps.",
    "Hold on for the time, then set the weights down."
   ],
-  "rangeOfMotion": "Standing, weights at your sides, held",
+  "rangeOfMotion": "Walking, weights at your sides, held",
   "tempo": "Hold 30–60 s",
   "bodyRegion": "upper",
   "figureTemplate": "carry",

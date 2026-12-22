@@ -78,12 +78,21 @@ export function Sheet({ open, onClose, children, label, floating, tall }: { open
     const unlock = lockScroll();
     return () => { window.removeEventListener("keydown", k); unlock(); };
   }, [open]);
+  // VoiceOver: focus moves into the sheet when it opens (unless a field in it took focus) and back when it closes
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null, el = sheet.current;
+    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    return () => { if (prev?.isConnected && prev.tagName === "BUTTON") prev.focus({ preventScroll: true }); };
+  }, [open]);
   if (!open) return null;
   return createPortal(
     <>
       <div ref={backdrop} className="sheet-backdrop" onClick={floating ? () => closeRef.current() : undefined} />
-      <div ref={sheet} className={"sheet" + (floating ? " sheet-float" : "") + (tall ? " sheet-tall" : "")} role="dialog" aria-modal="true" aria-label={label}>
+      <div ref={sheet} className={"sheet" + (floating ? " sheet-float" : "") + (tall ? " sheet-tall" : "")} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
         {!floating && <div className="sheet-grip-area" aria-hidden="true"><div className="sheet-grip" /></div>}
+        {/* No visible X (Leo's choice): VoiceOver gets a Close button instead of the swipe down */}
+        <button type="button" className="sr-only" onClick={() => closeRef.current()}>Close</button>
         {children}
       </div>
     </>,

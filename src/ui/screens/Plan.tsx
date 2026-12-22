@@ -1,4 +1,4 @@
-import { slotSetsOn, SPOTLIGHT_GROUPS, SPOTLIGHT_WEEKS, spotlightActive, spotlightWeek } from "../../core/spotlight";
+import { slotSetsOn, SPOTLIGHT_GROUPS, SPOTLIGHT_WEEKS, spotlightActive, spotlightView, spotlightWeek } from "../../core/spotlight";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { muscleLabel, type MuscleGroup } from "../../core/types";
 // A normal import (not lazy): a lazy list showed about 0.3 s after the rest of the screen the first time
@@ -6,7 +6,7 @@ import { SortableDayList } from "../components/SortableDayList";
 import { draftKey, newPlanKey } from "../planDraft";
 import { SlotSheet } from "../components/SlotSheet";
 import { useKeptState } from "../keptState";
-import { deloadActive, deloadWeek, endDeload } from "../../core/deload";
+import { deloadActive, deloadWeek, endDeload, startDeload } from "../../core/deload";
 import { localDate, WEEKDAY_SHORT } from "../../core/util";
 import { DELOAD_RULE } from "../components/DeloadBanner";
 import { addDay, addSlot, clearDay, copyName, duplicateRoutine, moveSlot, newRoutine, insertSlot, removeSlot, renameDay, routineUsed, setCurrent, swapSlotExercise, toggleSlotSuperset, updateSlot } from "../../core/routineEdit";
@@ -59,7 +59,9 @@ export function PlanScreen() {
   const [sel, setSel] = useKeptState("plan-day", `w${settings.weekStartDay}`);
   // For Undo after a remove: the plans as they are when Undo is tapped
   const latest = useRef(routines); latest.current = routines;
-  if (!routine) return <div className="page"><div className="empty">No routine.</div></div>;
+  const newPlan = () => { const r = newRoutine(routines.map((x) => x.name), new Date(), freshTargets(completeProfile(settings.profile))); saveRoutine(r); try { sessionStorage.setItem(newPlanKey(r.id), "1"); } catch { /* ignore */ } setManage(false); go(`plan-edit/${r.id}`); };
+  // No plan at all (e.g. a backup with none): not a dead end
+  if (!routine) return <div className="page"><div className="empty">No plan yet.<button className="btn btn-primary" onClick={newPlan}><Icon name="plus" size={18} /> New plan</button></div></div>;
   const chips = [
     ...[1, 2, 3, 4, 5, 6, 0].map((w) => ({ key: `w${w}`, label: SHORT[w], weekday: w as number | null, day: routine.days.find((d) => d.weekday === w) })),
     ...routine.days.filter((d) => d.weekday == null && d.slots.length).map((d) => ({ key: d.id, label: d.title, weekday: null as number | null, day: d as typeof d | undefined })),
@@ -73,7 +75,9 @@ export function PlanScreen() {
   /** A swap, removal, addition or set change: saved, and a notice when it breaks the plan check (a muscle over or
    *  under its target, an angle left short) that was fine before */
   const saveEdit = (next: Routine) => {
-    const lines = editImpact(routine, next, exMap, targets);
+    // A Spotlight plan: judged as it is this week, with the Spotlight muscles' own range (as its Plan check)
+    const sv = routine.spotlight ? spotlightView(routine, targets, exMap, today, finished) : null;
+    const lines = sv ? editImpact(sv.routine, spotlightView(next, targets, exMap, today, finished)?.routine ?? next, exMap, sv.targets) : editImpact(routine, next, exMap, targets);
     saveRoutine(next);
     if (lines.length) toast({ kind: "warn", title: "That change breaks the plan check", body: lines.join(" · ") });
   };
@@ -98,7 +102,7 @@ export function PlanScreen() {
       {/* Plans menu: drops down right under the header row (not a bottom sheet) */}
       <div className="spread plans-anchor">
         <span className="eyebrow">Current plan</span>
-        <button className="btn btn-ghost" style={{ minHeight: 40, padding: "0 12px" }} aria-expanded={manage} onClick={() => setManage((v) => !v)}>Plans <span style={{ display: "inline-flex", transform: `rotate(${manage ? -90 : 90}deg)`, transition: "transform .2s" }}><Icon name="chevron" size={14} /></span></button>
+        <button className="hit btn btn-ghost" style={{ minHeight: 40, padding: "0 12px" }} aria-expanded={manage} onClick={() => setManage((v) => !v)}>Plans <span style={{ display: "inline-flex", transform: `rotate(${manage ? -90 : 90}deg)`, transition: "transform .2s" }}><Icon name="chevron" size={14} /></span></button>
         {manage && (
           <>
             <div className="plans-backdrop" onClick={() => setManage(false)} />
@@ -109,7 +113,7 @@ export function PlanScreen() {
                     <div className="spread">
                       <div>
                         <b style={{ font: "700 19px var(--display)", textTransform: "uppercase" }}>{r.name}</b>
-                        <div className="muted" style={{ fontSize: 12 }}>{r.days.filter((d) => d.slots.length).length} days · {r.days.reduce((a, d) => a + d.slots.reduce((b, x) => b + x.sets, 0), 0)} sets/week</div>
+                        <div className="muted" style={{ fontSize: 12 }}>{r.days.filter((d) => d.slots.length).length} days · {(() => { const w = spotlightWeek(r, today, finished); return r.days.reduce((a, d) => a + d.slots.reduce((b, x) => b + slotSetsOn(x, w), 0), 0); })()} sets/week</div>
                       </div>
                       {r.isCurrent && <span className="badge p">Current</span>}
                     </div>
@@ -122,7 +126,7 @@ export function PlanScreen() {
                   </div>
                 ))}
               </div>
-              <button className="btn btn-ghost btn-block plans-new" onClick={() => { const r = newRoutine(routines.map((x) => x.name), new Date(), freshTargets(completeProfile(settings.profile))); saveRoutine(r); try { sessionStorage.setItem(newPlanKey(r.id), "1"); } catch { /* ignore */ } setManage(false); go(`plan-edit/${r.id}`); }}><Icon name="plus" size={18} /> New plan</button>
+              <button className="btn btn-ghost btn-block plans-new" onClick={newPlan}><Icon name="plus" size={18} /> New plan</button>
             </div>
           </>
         )}
@@ -194,8 +198,8 @@ export function PlanScreen() {
           <div className="muted" style={{ fontSize: 12 }}>{DELOAD_RULE}</div>
         </div>
         {deloading
-          ? <button className="btn btn-ghost" style={{ minHeight: 40, padding: "0 12px", fontSize: 14 }} onClick={() => { saveSettings(endDeload(settings, today)); toast({ kind: "info", title: "Deload ended", body: "Back to your normal plan." }); }}>End</button>
-          : <button className="btn btn-ghost" style={{ minHeight: 40, padding: "0 12px", fontSize: 14 }} onClick={() => setConfirmDeload(true)}>Start</button>}
+          ? <button className="hit btn btn-ghost" style={{ minHeight: 40, padding: "0 12px", fontSize: 14 }} onClick={() => { saveSettings(endDeload(settings, today)); toast({ kind: "info", title: "Deload ended", body: "Back to your normal plan." }); }}>End</button>
+          : <button className="hit btn btn-ghost" style={{ minHeight: 40, padding: "0 12px", fontSize: 14 }} onClick={() => setConfirmDeload(true)}>Start</button>}
       </section>
       <SlotSheet slot={slot} day={day} ex={slot ? exMap.get(slot.exerciseId) : undefined} goal={settings.profile?.goal} failWhy={day && slot ? weekFail.get(day.id)?.get(slot.id) : undefined}
         restDefault={settings.restDefaultSec} onPatch={(p) => setSlot(p)} onClose={() => setSlotId(null)}
@@ -220,7 +224,7 @@ export function PlanScreen() {
         onClose={() => setDelDay(false)} onConfirm={() => { if (day) saveEdit(clearDay(routine, day.id)); }} />
       <Confirm open={confirmDeload} title="Start a deload week?" confirm="Start deload"
         body={<>{DELOAD_RULE} It lasts until {fmtDate(deloadWeek(today, settings.weekStartDay).end, { weekday: "long" })}, then your normal plan comes back.</>}
-        onClose={() => setConfirmDeload(false)} onConfirm={() => saveSettings({ ...settings, deload: deloadWeek(today, settings.weekStartDay), deloadDismissedAt: null })} />
+        onClose={() => setConfirmDeload(false)} onConfirm={() => saveSettings(startDeload(settings, today))} />
       <Confirm open={!!del} title={`Delete ${del?.name ?? "plan"}?`} danger confirm="Delete"
         body={del && routineUsed(del.id, sessions) ? "Workouts you did with it stay in history." : "This can't be undone."}
         onClose={() => setDel(null)} onConfirm={() => del && deleteRoutine(del.id)} />
@@ -235,14 +239,16 @@ function InlineText({ as: Tag, className, textClass, style, label, value, onSave
 }) {
   const [v, setV] = useState(value);
   const [focus, setFocus] = useState(false);
+  // Escape cancels: the blur it triggers runs before React re-renders, so it must not save the typed text
+  const cancelled = useRef(false);
   useEffect(() => { if (!focus) setV(value); }, [value, focus]);
-  const commit = () => { const t = v.trim(); if (t && t !== value) onSave(t); else setV(value); };
+  const commit = () => { const t = v.trim(); if (!cancelled.current && t && t !== value) onSave(t); else setV(value); cancelled.current = false; };
   return (
     <Tag className={className + " inline-edit"} style={style}>
       <span aria-hidden className={textClass} style={{ visibility: focus ? "hidden" : undefined }}>{v || "\u00a0"}</span>
       <input aria-label={label} value={v} enterKeyHint="done" autoCapitalize="characters" spellCheck={false}
         onChange={(e) => setV(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => { setFocus(false); commit(); }}
-        onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setV(value); e.currentTarget.blur(); } }} />
+        onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { cancelled.current = true; setV(value); e.currentTarget.blur(); } }} />
     </Tag>
   );
 }

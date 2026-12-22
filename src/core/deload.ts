@@ -39,10 +39,19 @@ export function deloadWeek(today: string, weekStartDay: number): { start: string
 }
 export const deloadActive = (s: Settings, today: string) => !!s.deload && s.deload.start <= today && today <= s.deload.end;
 
-/** End an active deload early (it then ended yesterday, or is removed if it started today). */
+/** Start a deload this week (Deload this week / Plan's Deload week). Keeps what it replaces, for endDeload. */
+export function startDeload(s: Settings, today: string): Settings {
+  return { ...s, deload: deloadWeek(today, s.weekStartDay), deloadDismissedAt: null, deloadBefore: { deload: s.deload ?? null, dismissedAt: s.deloadDismissedAt ?? null } };
+}
+
+/** End an active deload early: it then ended yesterday. Ended before it ran (today is its first day or earlier): it
+ *  never happened, so the previous deload and "Not now" come back (spec §5.16: the reference is the day after the
+ *  last deload ended). */
 export function endDeload(s: Settings, today: string): Settings {
   if (!s.deload) return s;
-  return { ...s, deload: s.deload.start >= today ? null : { ...s.deload, end: addDays(today, -1) } };
+  if (s.deload.start < today) return { ...s, deload: { ...s.deload, end: addDays(today, -1) }, deloadBefore: null };
+  const b = s.deloadBefore;
+  return { ...s, deload: b?.deload ?? null, deloadDismissedAt: b ? b.dismissedAt : s.deloadDismissedAt ?? null, deloadBefore: null };
 }
 
 /** First logged (finished) workout date, or null if none yet. */

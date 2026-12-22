@@ -22,7 +22,8 @@ export function SummaryScreen({ id }: { id?: string }) {
   const s = sessions.find((x) => x.id === id);
   const [del, setDel] = useState(false);
   const fresh = !!s?.finishedAt && Date.now() - Date.parse(s.finishedAt) < 10 * 60_000;
-  const sum = useMemo(() => (s ? summarize(s, exMap, finished) : null), [s, exMap, finished]);
+  // PRs are judged against earlier workouts only (a past workout viewed later keeps the PRs it set then)
+  const sum = useMemo(() => (s ? summarize(s, exMap, finished.filter((x) => x.date < s.date || (x.date === s.date && x.startedAt < s.startedAt))) : null), [s, exMap, finished]);
   if (!s || !sum) return <div className="page"><div className="empty">Workout not found.<button className="btn btn-ghost" onClick={() => go("history")}>History</button></div></div>;
   // Sets left undone show as a red part after the blue (done) part.
   const skip = s ? skippedVolume(s, exMap) : {};
@@ -63,7 +64,7 @@ export function SummaryScreen({ id }: { id?: string }) {
           <Lifted id={lifted.thing.id} size={118} label={lifted.thing.name} />
           <div className="grow">
             <div className="eyebrow" style={{ fontSize: 10 }}>You lifted</div>
-            <div style={{ font: "800 24px/1.05 var(--display)", textTransform: "uppercase", color: "var(--neon-ink)" }}>{lifted.label}</div>
+            <div style={{ font: "700 24px/1.05 var(--display)", textTransform: "uppercase", color: "var(--neon-ink)" }}>{lifted.label}</div>
             <div style={{ fontSize: 13, marginTop: 4, fontStyle: "italic" }}>{lifted.thing.quip}</div>
             <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{fmtVolume(sum.tonnage)} {settings.units} · {lifted.count === 1 ? "about" : "each about"} {Math.round(toUnit(lifted.thing.lb, settings.units)).toLocaleString("en-US")} {settings.units}</div>
           </div>
@@ -74,8 +75,8 @@ export function SummaryScreen({ id }: { id?: string }) {
         <>
           <h2 className="section-title" style={{ color: "var(--pink)" }}>Personal records</h2>
           <div className="glass" style={{ padding: 6, borderColor: "color-mix(in srgb,var(--pink) 40%,transparent)", boxShadow: "0 0 40px -18px var(--pink-glow)" }}>
-            {sum.prs.map((p) => (
-              <div key={p.exerciseId} className="list-row">
+            {sum.prs.map((p, i) => (
+              <div key={p.exerciseId + i} className="list-row">
                 <span style={{ color: "var(--pink)" }}><Icon name="trophy" /></span>
                 <span className="grow"><b>{exMap.get(p.exerciseId)?.name}</b><br /><span className="muted" style={{ fontSize: 13 }}>{p.kinds.map((k) => PR_LABEL[k]).join(" · ")}</span></span>
               </div>

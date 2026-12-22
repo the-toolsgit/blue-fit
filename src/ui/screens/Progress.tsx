@@ -13,7 +13,8 @@ import { ExerciseProgress } from "../components/ExerciseProgress";
 import { Figure } from "../components/Figure";
 import { Icon } from "../components/Icon";
 import { MuscleMap, RECOVERY_COLOR, STAGE_STYLE, type VolumeStage } from "../components/MuscleMap";
-import { spotlightView } from "../../core/spotlight";
+import { spotlightActive, spotlightRecoveryGroups, spotlightView, spotlightWeek } from "../../core/spotlight";
+import { reducedMotion } from "../device";
 import { fmtVolume, loadSuffix } from "../format";
 import { useStore } from "../store";
 
@@ -38,11 +39,16 @@ export function ProgressScreen() {
     setSwipeDir(dir === 1 ? "next" : "prev");
   };
   const [muscle, setMuscle] = useKeptState<MuscleGroup>("progress-muscle", "back");
-  // "This week" by default; the last choice is remembered on this phone
+  // "4 weeks" by default; the last choice is kept while the app is open
   const from = rangeStart(range, today, sd);
   const weeks = useMemo(() => weeklyTotals(finished, exMap, from, today, sd), [finished, exMap, from, today, sd]);
-  const rec = useMemo(() => recoveryStatus(finished, exMap, today, settings.profile, routine?.spotlight?.groups), [finished, exMap, today, settings.profile, routine]);
-  const tmap = new Map(targets.map((t) => [t.group, t]));
+  const rec = useMemo(() => recoveryStatus(finished, exMap, today, settings.profile, spotlightRecoveryGroups(routine, today, finished)), [finished, exMap, today, settings.profile, routine]);
+  // A Spotlight plan during its block: the targets as the Plan check judges them (Spotlight muscles' own range, the
+  // others' ceiling raised by the Spotlight half sets); the Spotlight stage only while the block runs (weeks 1–6)
+  const sv = useMemo(() => (routine?.spotlight && spotlightActive(spotlightWeek(routine, today, finished)) ? spotlightView(routine, targets, exMap, today, finished) : null), [routine, targets, exMap, today, finished]);
+  const tmap = new Map((sv?.targets ?? targets).map((t) => [t.group, t]));
+  /** A skipped muscle (Skip, or a target accepted below) has no target here */
+  const live = (t: (typeof targets)[number] | undefined) => (t && !t.off && !t.acceptedBelow ? t : undefined);
   const workouts = inRange(finished, from).length;
   const totalTon = weeks.reduce((a, w) => a + w.tonnage, 0);
   const logged = useMemo(() => {
@@ -51,7 +57,8 @@ export function ProgressScreen() {
     return exercises.filter((e) => last.has(e.id)).sort((a, b) => (last.get(b.id)! > last.get(a.id)! ? 1 : -1));
   }, [finished, exercises]);
   const [exId, setExId] = useKeptState<string | null>("progress-exercise", null);
-  const ex = exMap.get(exId ?? logged[0]?.id ?? "");
+  // (a remembered exercise that's no longer logged falls back to the latest one)
+  const ex = logged.find((e) => e.id === exId) ?? logged[0];
   const exIdx = Math.max(0, logged.findIndex((e) => e.id === ex?.id));
   const [exDir, setExDir] = useState<"next" | "prev" | null>(null);
   // Up / down: last workout vs the one before, per exercise (biggest change first)
@@ -69,7 +76,7 @@ export function ProgressScreen() {
   const [udPick, setUd] = useKeptState<"up" | "down">("progress-updown", "up");
   const ud = udPick === "up" && !ups.length && downs.length ? "down" : udPick === "down" && !downs.length && ups.length ? "up" : udPick;
   const exSection = useRef<HTMLHeadingElement>(null);
-  const openEx = (id: string) => { setExDir(null); setExId(id); exSection.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const openEx = (id: string) => { setExDir(null); setExId(id); exSection.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }); };
   const stepEx = (d: 1 | -1) => { const n = logged[exIdx + d]; if (n) { setExDir(d === 1 ? "next" : "prev"); setExId(n.id); } };
 
   // This week vs targets: an earlier plan's workouts don't count (a plan switched mid-week; Leo, Dec 10 2026)
@@ -79,16 +86,16 @@ export function ProgressScreen() {
   }, [finished, exMap, routine, today, sd]);
   // This week's sets against each muscle's target, in clear steps (no target: any sets count as started)
   // Active Spotlight block only: its muscles show in the Spotlight color once trained (their sets run above the usual range)
-  const spot = useMemo(() => (routine?.spotlight ? spotlightView(routine, targets, exMap, today, finished)?.groups ?? [] : []), [routine, targets, exMap, today, finished]);
+  const spot = sv?.groups ?? [];
   const stage = Object.fromEntries(MUSCLE_GROUPS.map((m) => {
-    const n = thisWeek[m.id] ?? 0, t = tmap.get(m.id), min = t && !t.off ? t.min : null, max = t && !t.off ? t.max : null;
+    const n = thisWeek[m.id] ?? 0, t = live(tmap.get(m.id)), min = t ? t.min : null, max = t ? t.max : null;
     const st: VolumeStage = n <= 0 ? "none" : spot.includes(m.id) ? "spotlight" : max != null && n > max ? "above" : min != null && n >= min ? "target" : min != null && n >= min / 2 ? "half" : "started";
     return [m.id, st];
   })) as Record<MuscleGroup, VolumeStage>;
   // Spotlight takes Above's place; both show (smaller) only when a muscle outside the block is above too
   const legend = (Object.keys(STAGE_STYLE) as VolumeStage[]).filter((k) => k !== "none" && (k !== "spotlight" || spot.length > 0) && (k !== "above" || !spot.length || Object.values(stage).includes("above")));
   const recMap = Object.fromEntries(MUSCLE_GROUPS.map((m) => [m.id, rec[m.id].status])) as Record<MuscleGroup, Recovery>;
-  const t = tmap.get(muscle);
+  const t = live(tmap.get(muscle));
 
   if (!finished.length) {
     return (
@@ -121,7 +128,7 @@ export function ProgressScreen() {
         <div style={{ marginTop: 10 }}>
           <MuscleMap stage={mapMode === "volume" ? stage : undefined} recovery={mapMode === "recovery" ? recMap : undefined} selected={sel} onSelect={(g) => { setSwipeDir(null); setSel(sel === g ? null : g); }} />
         </div>
-        <div className="map-caption row" style={{ minHeight: 48, gap: 0, alignItems: "center", marginTop: 6, textAlign: "center", fontSize: 14, touchAction: "pan-y" }}
+        <div className="map-caption row" aria-live="polite" style={{ minHeight: 48, gap: 0, alignItems: "center", marginTop: 6, textAlign: "center", fontSize: 14, touchAction: "pan-y" }}
           onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
           onPointerUp={(e) => {
             const s0 = swipe.current; swipe.current = null;
@@ -134,7 +141,7 @@ export function ProgressScreen() {
           <div key={sel ?? "none"} className={`grow${sel && swipeDir ? ` swipe-in-${swipeDir}` : ""}`}>
           {sel ? (
             mapMode === "volume"
-              ? <><b>{muscleLabel(sel)}</b> · <span className="mono">{fmtNum(thisWeek[sel] ?? 0)}</span> sets this week <span className="muted">· target {formatTarget(tmap.get(sel))}</span></>
+              ? <><b>{muscleLabel(sel)}</b> · <span className="mono">{fmtNum(thisWeek[sel] ?? 0)}</span> sets this week <span className="muted">· {live(tmap.get(sel)) ? `target ${formatTarget(tmap.get(sel))}` : "skipped"}</span></>
               : <><b>{muscleLabel(sel)}</b> · <span style={{ color: RECOVERY_COLOR[rec[sel].status] }}>{REC_LABEL[rec[sel].status]}</span> <span className="muted">· {recNote(rec[sel])}</span></>
           ) : mapMode === "volume"
             ? <span className="row" style={{ justifyContent: "space-evenly", gap: legend.length > 4 ? "4px 10px" : 7, fontSize: 11, flexWrap: legend.length > 4 ? "wrap" : "nowrap", width: "100%", maxWidth: 320, margin: "0 auto" }}>{legend.map((k) => <span key={k} className="row" style={{ gap: 5 }}><i style={{ width: 10, height: 10, borderRadius: 3, border: `1px solid ${STAGE_STYLE[k].color}`, background: STAGE_STYLE[k].fill ? STAGE_STYLE[k].color : "transparent", opacity: k === "started" ? 0.6 : 1, boxShadow: STAGE_STYLE[k].fill >= 0.7 ? `0 0 6px ${STAGE_STYLE[k].color}` : undefined }} />{STAGE_STYLE[k].label}</span>)}</span>
@@ -149,8 +156,8 @@ export function ProgressScreen() {
         <div className="chips-scroll" style={{ marginBottom: 8 }}>
           {MUSCLE_GROUPS.map((m) => <button key={m.id} className="chip" aria-pressed={muscle === m.id} onClick={() => setMuscle(m.id)}>{m.label}</button>)}
         </div>
-        <BarChart key={muscle + range} points={weeks.map((w) => ({ label: weekLabel(w.weekStart), value: w.sets[muscle] }))} unit="sets" band={t ? { min: t.min, max: t.max } : undefined} highlightLast />
-        <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>Green band = target {formatTarget(t)} sets a week.</p>
+        <BarChart key={muscle + range} points={weeks.map((w) => ({ label: weekLabel(w.weekStart), value: w.weekStart === weekStart(today, sd) ? thisWeek[muscle] ?? 0 : w.sets[muscle] }))} unit="sets" band={t && t.min != null ? { min: t.min, max: t.max } : undefined} highlightLast />
+        <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>{t && t.min != null ? `Green band = target ${formatTarget(t)} sets a week.` : "No target for this muscle (skipped or not set)."}</p>
       </section>
 
       <h2 className="section-title">Weekly volume</h2>
@@ -166,7 +173,7 @@ export function ProgressScreen() {
             <select className="input" aria-label="Exercise" value={ex?.id ?? ""} onChange={(e) => { setExDir(null); setExId(e.target.value); }}>
               {logged.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
-            <span className="ex-step-count">{exIdx + 1} / {logged.length}</span>
+            <span className="ex-step-count">{logged.length ? exIdx + 1 : 0} / {logged.length}</span>
           </div>
           <button className="ex-step-btn" aria-label="Next exercise" disabled={exIdx >= logged.length - 1} onClick={() => stepEx(1)}><Icon name="chevron" size={20} /></button>
         </div>

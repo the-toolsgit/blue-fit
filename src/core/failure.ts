@@ -18,8 +18,6 @@ import { slotSetsOn, spotlightView } from "./spotlight";
 /** Mass gain and endurance use it. Strength and maintain don't. No profile yet counts as mass gain. */
 export const failureApplies = (goal: Goal | undefined) => { const g = goal ?? "growth"; return g === "growth" || g === "endurance"; };
 
-/** Never to failure: free weight over the face, free-weight compound row (also covered by the rule below). */
-export const UNSAFE_FAILURE = new Set(["ez-bar-incline-tricep-extension", "single-arm-db-row"]);
 /** A failed rep is harmless: the stack/carriage stops it (Smith: safety stops assumed set) or you just let go/step down. */
 const SAFE_TO_FAIL = new Set(["machine", "plateMachine", "cable", "smith", "bodyweight"]);
 /** Arm muscles: a move whose direct muscles are only these is still one joint (e.g. hammer curl: biceps + forearms). */
@@ -37,12 +35,13 @@ export function isolationMove(ex: Exercise): boolean {
 /**
  * Safe to take to failure (Nov 17 2026, agreed with Leo): a failed rep must be harmless. Machines, plate-loaded
  * machines, cables, the Smith machine and bodyweight moves: yes. Free weights (barbell, dumbbell, fixed bar, other):
- * only isolation moves. ★ doesn't matter. Never the unsafe list.
+ * only isolation moves. ★ doesn't matter. Never an exercise flagged unsafeFailure.
  * Basis: coaches keep heavy free-weight compounds 1–2 reps short (risk of a failed rep, bigger fatigue cost) and use
  * failure on machines, cables and isolation work (expert consensus; no injury study compares them).
  */
 export function failureEligible(ex: Exercise | undefined): boolean {
-  if (!ex || ex.unsafeFailure || ex.measure === "time" || UNSAFE_FAILURE.has(ex.id)) return false;
+  // "Not safe to fail" is data only (`unsafeFailure`: seed, database and phone copies; Dec 22 2026)
+  if (!ex || ex.unsafeFailure || ex.measure === "time") return false;
   if (SAFE_TO_FAIL.has(ex.equipment)) return true;
   return isolationMove(ex);
 }
@@ -60,6 +59,9 @@ export function failureBudget(p: ProfileDraft | null | undefined): { sets: numbe
 }
 /** A muscle trained again within this many days doesn't get a failure set (*judgment*, from the recovery research). */
 export const FAILURE_GAP_DAYS = 2;
+/** No app pick (test or auto) when the rep target tops out at this or fewer (*judgment*): failure adds little on heavy
+ *  sets (Lasevicius et al., PubMed 31895290: no extra gain from failure at 80% 1RM) and a failed heavy rep costs the most. */
+export const FAILURE_MIN_TOP_REPS = 5;
 /** …or was trained directly this many days before (*judgment*: normal sets 0–2 reps short are mostly recovered by 48 h). */
 export const FAILURE_BEFORE_DAYS = 1;
 
@@ -161,7 +163,8 @@ export function planFailure(day: RoutineDay, date: string, c0: FailureContext): 
   const easyWeek = !!c.spot && c.spot.week === 1;
   if (!failureApplies(p?.goal) || deloadActive(c.settings, date)) return [];
   const label = (g: MuscleGroup) => muscleLabel(g).toLowerCase();
-  const manual: FailurePick[] = day.slots.filter((s) => s.toFailure === true && c.exMap.has(s.exerciseId))
+  // A manual On counts only on an exercise that is safe to fail (a hold, or one turned unsafe since, is left out)
+  const manual: FailurePick[] = day.slots.filter((s) => s.toFailure === true && failureEligible(c.exMap.get(s.exerciseId)))
     .map((s) => ({ slotId: s.id, why: [MANUAL_WHY], manual: true }));
   // Auto-adjust off (Settings → Workout adjustments): only failure the user turned on
   if (c.settings.autoAdjust === false) return manual;
@@ -184,7 +187,7 @@ export function planFailure(day: RoutineDay, date: string, c0: FailureContext): 
   // tests take priority over the app's other picks (Edit plan choices always stay).
   const tests: FailurePick[] = [];
   day.slots.forEach((slot) => {
-    if (slot.toFailure !== undefined || tests.length >= left) return;
+    if (slot.toFailure !== undefined || tests.length >= left || (slot.repMax ?? slot.repMin) <= FAILURE_MIN_TOP_REPS) return;
     const ex = c.exMap.get(slot.exerciseId);
     const g = mainMuscle(ex);
     if (!g || !failureEligible(ex)) return;
@@ -199,7 +202,7 @@ export function planFailure(day: RoutineDay, date: string, c0: FailureContext): 
   const tested = new Set(tests.map((t) => t.slotId));
   day.slots.forEach((slot, index) => {
     // A planned drop set is already the hard set: no other failure pick there (a weight test still goes first)
-    if (slot.toFailure !== undefined || tested.has(slot.id) || hasDrop(slot)) return;
+    if (slot.toFailure !== undefined || tested.has(slot.id) || hasDrop(slot) || (slot.repMax ?? slot.repMin) <= FAILURE_MIN_TOP_REPS) return;
     const ex = c.exMap.get(slot.exerciseId);
     const g = mainMuscle(ex);
     if (!g || !failureEligible(ex)) return;

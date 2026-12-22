@@ -1,13 +1,18 @@
 import { isSpotlightSlot, supersetOk } from "./spotlight";
 // Plan (routine) editing. Pure functions: every operation returns a new Routine.
 import type { Exercise, Routine, RoutineDay, Session, Slot, VolumeTarget } from "./types";
-import { uid, WEEKDAY_LONG } from "./util";
+import { uid, WEEKDAY_LONG, clone } from "./util";
 import { dropEligible } from "./dropSet";
+import { failureEligible } from "./failure";
 
 export const NEW_SLOT = { sets: 3, repMin: 10, repMax: 12 };
 /** Holds (sets in seconds): 20–60 s (*judgment*, coaching) */
 export const HOLD_SLOT = { sets: 3, repMin: 20, repMax: 60 };
 const WD = WEEKDAY_LONG;
+/** A superset group id not used yet: A–Z, then A2, B2… (never runs out, so linking always works) */
+export function freeGroup(used: Set<string | undefined>): string {
+  for (let n = 1; ; n++) for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") { const g = n === 1 ? c : c + n; if (!used.has(g)) return g; }
+}
 
 const mapDay = (r: Routine, dayId: string, f: (d: RoutineDay) => RoutineDay): Routine => ({ ...r, days: r.days.map((d) => (d.id === dayId ? f(d) : d)) });
 const move = <T>(a: T[], from: number, to: number): T[] => {
@@ -44,7 +49,8 @@ export function setDayWeekday(r: Routine, dayId: string, weekday: number | null)
 
 export function addSlot(r: Routine, dayId: string, ex: Exercise, restSec: number): { routine: Routine; slotId: string } {
   const id = "slot-" + uid().slice(0, 8);
-  const slot: Slot = { id, exerciseId: ex.id, ...(ex.measure === "time" ? HOLD_SLOT : NEW_SLOT), restSec: ex.defaultRestSec || restSec };
+  // Rest is the user's pick (Nov 21 2026, Leo): the default rest passed in; the exercise's own rest only without one
+  const slot: Slot = { id, exerciseId: ex.id, ...(ex.measure === "time" ? HOLD_SLOT : NEW_SLOT), restSec: restSec > 0 ? restSec : ex.defaultRestSec || 120 };
   return { routine: mapDay(r, dayId, (d) => ({ ...d, slots: [...d.slots, slot] })), slotId: id };
 }
 export const removeSlot = (r: Routine, dayId: string, slotId: string): Routine =>
@@ -67,10 +73,12 @@ export function orderSlotsLike(r: Routine, dayId: string, slotIds: string[]): Ro
   return mapDay(r, dayId, (d) => ({ ...d, slots: regroup(slots) }));
 }
 /** Swap the exercise in a slot. Day-specific text overrides are dropped (they described the old exercise), and so is
- *  the drop set when the new exercise can't take one (barbell, plate-loaded, assisted…). */
+ *  the drop set when the new exercise can't take one (barbell, plate-loaded, assisted…), and a manual "last set to
+ *  failure" On when the new exercise isn't safe to fail. A hold's 20–60 s becomes the usual rep range for a rep exercise. */
 export const swapSlotExercise = (r: Routine, dayId: string, slotId: string, ex: Exercise, exMap?: Map<string, Exercise>): Routine =>
   mapDay(r, dayId, (d) => {
-    let slots = d.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: ex.id, whyOverride: undefined, tipsOverride: undefined, ...(ex.measure === "time" ? { repMin: HOLD_SLOT.repMin, repMax: HOLD_SLOT.repMax } : {}), ...(s.dropSet && !dropEligible(ex) ? { dropSet: undefined } : {}) } : s));
+    const fromHold = (s: Slot) => ex.measure !== "time" && s.repMin === HOLD_SLOT.repMin && s.repMax === HOLD_SLOT.repMax;
+    let slots = d.slots.map((s) => (s.id === slotId ? { ...s, exerciseId: ex.id, whyOverride: undefined, tipsOverride: undefined, ...(ex.measure === "time" ? { repMin: HOLD_SLOT.repMin, repMax: HOLD_SLOT.repMax } : fromHold(s) ? { repMin: NEW_SLOT.repMin, repMax: NEW_SLOT.repMax } : {}), ...(s.dropSet && !dropEligible(ex) ? { dropSet: undefined } : {}), ...(s.toFailure === true && !failureEligible(ex) ? { toFailure: undefined } : {}) } : s));
     // A Spotlight plan's supersets share one gym spot (Leo, Dec 7 2026): one that no longer does comes apart
     const me = slots.find((s) => s.id === slotId);
     const mate = me?.supersetGroup ? slots.find((s) => s !== me && s.supersetGroup === me.supersetGroup) : undefined;
@@ -90,7 +98,7 @@ export function toggleSlotSuperset(r: Routine, dayId: string, slotId: string): R
       return { ...d, slots: cleanupSolo(d.slots.map((s, k) => (k > i && s.supersetGroup === g ? { ...s, supersetGroup: undefined } : s))) };
     }
     const used = new Set(d.slots.map((s) => s.supersetGroup).filter(Boolean));
-    const g = a.supersetGroup ?? b.supersetGroup ?? "ABCDEFGHIJ".split("").find((c) => !used.has(c))!;
+    const g = a.supersetGroup ?? b.supersetGroup ?? freeGroup(used);
     return { ...d, slots: d.slots.map((s, k) => (k === i || k === i + 1 || (b.supersetGroup && s.supersetGroup === b.supersetGroup) ? { ...s, supersetGroup: g } : s)) };
   });
 }
@@ -112,8 +120,8 @@ function cleanupSolo(slots: Slot[]): Slot[] {
 /** Copy a routine with new ids for the routine, days and slots. The copy is not current. */
 export function duplicateRoutine(r: Routine, name: string, now: Date): Routine {
   return {
-    ...structuredClone(r), id: "routine-" + uid().slice(0, 8), name, isCurrent: false, createdAt: now.toISOString(),
-    days: r.days.map((d) => ({ ...structuredClone(d), id: "day-" + uid().slice(0, 8), slots: d.slots.map((s) => ({ ...structuredClone(s), id: (isSpotlightSlot(s) ? "slot-spot-" : "slot-") + uid().slice(0, 8) })) })),
+    ...clone(r), id: "routine-" + uid().slice(0, 8), name, isCurrent: false, createdAt: now.toISOString(),
+    days: r.days.map((d) => ({ ...clone(d), id: "day-" + uid().slice(0, 8), slots: d.slots.map((s) => ({ ...clone(s), id: (isSpotlightSlot(s) ? "slot-spot-" : "slot-") + uid().slice(0, 8) })) })),
   };
 }
 /** A new empty plan, not current: one empty day per weekday (Mon–Sun) so the editor has a chip for each to fill.
@@ -150,7 +158,8 @@ export function validateRoutine(r: Routine): RoutineIssue[] {
     }
     for (const s of d.slots) {
       if (s.sets < 1) out.push({ dayId: d.id, slotId: s.id, message: "Every exercise needs at least 1 set." });
-      if (s.repMin < 1 || s.repMax < s.repMin) out.push({ dayId: d.id, slotId: s.id, message: "Rep range: the max must be at least the min." });
+      if (s.repMin < 1) out.push({ dayId: d.id, slotId: s.id, message: "Rep range: the min must be at least 1." });
+      else if (s.repMax < s.repMin) out.push({ dayId: d.id, slotId: s.id, message: "Rep range: the max must be at least the min." });
     }
   }
   return out;

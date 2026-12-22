@@ -1,7 +1,7 @@
 // Joins the exercise database (built-in) with the exercises saved on the phone. Plan: docs/plans/app-reads-exercise-db.md.
 // Phone exercises win on name, text, volume, figure; for the app's own (not custom) exercises the tags always come
 // from the database. Database-only exercises are listed for picking; picking one saves a full copy on the phone.
-import type { Exercise, Goal } from "./types";
+import { muscleLabel, type Exercise, type Goal } from "./types";
 
 /** Fields the database owns for the app's own exercises (the user can't edit them). */
 const TAGS = ["jobs", "stretch", "compound", "unsafeFailure", "heavyWhy", "measure", "formerIds", "preferred", "assisted", "nippard"] as const;
@@ -22,6 +22,9 @@ export function mergeCatalog(phone: Exercise[], db: Exercise[]): Catalog {
     if (!d) return p;
     const out: Exercise = { ...p };
     for (const k of TAGS) if (d[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = d[k];
+    // Search finds the database's aliases too (phone ones first, no repeats)
+    const extraAliases = d.aliases.filter((a) => !p.aliases.some((x) => x.toLowerCase() === a.toLowerCase()));
+    if (extraAliases.length) out.aliases = [...p.aliases, ...extraAliases];
     return out;
   });
   const phoneIds = new Set(phone.map((e) => e.id));
@@ -34,6 +37,12 @@ export function mergeCatalog(phone: Exercise[], db: Exercise[]): Catalog {
   for (const e of db) for (const old of e.formerIds ?? []) if (!exMap.has(old)) exMap.set(old, exMap.get(e.id)!);
   return { exercises, exMap, phoneIds };
 }
+
+/** The text a search looks in: name, aliases, the muscle names, and the muscle-group labels from the volume rows, so
+ *  "back" or "lats" finds an exercise whichever vocabulary its muscle names use (phone copies use the plan's finer
+ *  names, database entries the group labels). */
+export const exerciseSearchText = (e: Exercise): string =>
+  [e.name, ...e.aliases, ...e.muscles, ...e.secondaryMuscles, ...e.volume.map((v) => muscleLabel(v.group))].join(" ").toLowerCase();
 
 /** Top pick for this goal: strength has its own list; growth, endurance, maintenance (and no profile) use growth. */
 export const isTopPick = (e: Exercise, goal: Goal | undefined): boolean =>

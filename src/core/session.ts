@@ -7,6 +7,7 @@ import { localDate, uid } from "./util";
 import { deloadAssist, deloadSets, deloadWeight } from "./deload";
 import { failureEligible, mainMuscle, MANUAL_WHY, TEST_WHY } from "./failure";
 import { dropWeight, hasDrop } from "./dropSet";
+import { freeGroup, HOLD_SLOT, NEW_SLOT } from "./routineEdit";
 import { countsForLoad, countsForVolume, sessionsVolume, tonnage, type GroupTotals } from "./volume";
 
 const byNewest = (a: Session, b: Session) => (b.startedAt > a.startedAt ? 1 : b.startedAt < a.startedAt ? -1 : 0);
@@ -213,12 +214,15 @@ export function swapEntry(s: Session, entryId: string, ex: Exercise, history: Se
   return mapEntry(s, entryId, (e) => {
     const time = ex.measure === "time"; // a hold gets a seconds range
     // A deload workout pre-fills the new exercise at deload weight too
-    const fresh = buildEntry(ex, history, { sets: e.sets.filter((x) => x.type === "working" || x.type === "failure").length || 1, restSec: e.restSec, repMin: time ? 20 : e.repMin, repMax: time ? 60 : e.repMax, deload: s.deload });
+    // A hold swapped for a rep exercise doesn't keep its seconds as reps (20–60 s → the new-exercise rep range)
+    const fromHold = !time && e.repMin === HOLD_SLOT.repMin && e.repMax === HOLD_SLOT.repMax;
+    const reps = time ? { repMin: HOLD_SLOT.repMin, repMax: HOLD_SLOT.repMax } : fromHold ? { repMin: NEW_SLOT.repMin, repMax: NEW_SLOT.repMax } : { repMin: e.repMin, repMax: e.repMax };
+    const fresh = buildEntry(ex, history, { sets: e.sets.filter((x) => x.type === "working" || x.type === "failure").length || 1, restSec: e.restSec, ...reps, deload: s.deload });
     // A swap to a move that isn't safe to take to failure drops the flame; the weight test belonged to the old
     // exercise (its last workout), so it doesn't carry over
     const why = e.failWhy?.filter((w) => w !== TEST_WHY);
     const keep = e.toFailure && failureEligible(ex) && (!e.failWhy?.length || !!why?.length);
-    return { ...e, ...(time ? { repMin: 20, repMax: 60 } : {}), exerciseId: ex.id, swappedFromId: e.swappedFromId ?? e.exerciseId, notes: fresh.notes, sets: fresh.sets, toFailure: keep || undefined, failWhy: keep ? why : undefined };
+    return { ...e, ...(time || fromHold ? reps : {}), exerciseId: ex.id, swappedFromId: e.swappedFromId ?? e.exerciseId, notes: fresh.notes, sets: fresh.sets, toFailure: keep || undefined, failWhy: keep ? why : undefined };
   });
 }
 
@@ -234,7 +238,7 @@ export function toggleSupersetWithNext(s: Session, entryId: string): Session {
     return { ...s, entries: cleanupSolo(entries) };
   }
   const used = new Set(s.entries.map((e) => e.supersetGroup).filter(Boolean));
-  const g = a.supersetGroup ?? b.supersetGroup ?? "ABCDEFGHIJ".split("").find((c) => !used.has(c))!;
+  const g = a.supersetGroup ?? b.supersetGroup ?? freeGroup(used);
   const entries = s.entries.map((e, k) => (k === i || k === i + 1 || (b.supersetGroup && e.supersetGroup === b.supersetGroup) ? { ...e, supersetGroup: g } : e));
   return { ...s, entries };
 }
@@ -289,11 +293,13 @@ export const isRecorded = (x: LoggedSet) => x.done && (x.reps ?? 0) > 0;
  * (`planned`: working sets per exercise from the plan day; otherwise done + skipped before the edit is used as the
  * plan), skipped = planned − recorded, never below 0. Exercises outside the plan never get skipped sets. */
 export function reconcileSkipped(before: Session, after: Session, planned?: Record<string, number>): Session {
-  const done = (x: Session, id: string) => x.entries.filter((e) => e.exerciseId === id).reduce((a, e) => a + e.sets.filter((y) => isRecorded(y) && countsForVolume(y.type)).length, 0);
+  // A swapped-in exercise's sets count for the planned one it replaced (Change exercise keeps the sets)
+  const done = (x: Session, id: string) => x.entries.filter((e) => e.exerciseId === id || e.swappedFromId === id).reduce((a, e) => a + e.sets.filter((y) => isRecorded(y) && countsForVolume(y.type)).length, 0);
   const skipBefore = (id: string) => before.skipped?.find((k) => k.exerciseId === id)?.sets ?? 0;
   const ids = new Set([...(before.skipped ?? []).map((k) => k.exerciseId), ...Object.keys(planned ?? {}), ...before.entries.filter((e) => e.slotId).map((e) => e.exerciseId)]);
   const skipped = [...ids]
-    .map((id) => ({ exerciseId: id, sets: Math.max(0, (planned?.[id] ?? done(before, id) + skipBefore(id)) - done(after, id)) }))
+    // With the plan day given, an exercise outside it (changed or added) gets no skipped sets
+    .map((id) => ({ exerciseId: id, sets: Math.max(0, (planned ? planned[id] ?? 0 : done(before, id) + skipBefore(id)) - done(after, id)) }))
     .filter((k) => k.sets > 0);
   const { skipped: _drop, ...rest } = after;
   return skipped.length ? { ...after, skipped } : rest;
@@ -333,10 +339,13 @@ export interface SessionSummary {
 }
 
 export function summarize(s: Session, exercises: Map<string, Exercise>, history: Session[]): SessionSummary {
-  const prs = s.entries
+  // One result per exercise, all its entries' sets in order: an exercise done twice in a workout is judged on both,
+  // so the second time is measured against the first too
+  const ids = [...new Set(s.entries.map((e) => e.exerciseId))];
+  const prs = ids
     // Assisted machines: more weight = more help, so no PRs (spec §5.4)
-    .filter((e) => !exercises.get(e.exerciseId)?.assisted)
-    .map((e) => ({ exerciseId: e.exerciseId, kinds: prsForEntry(history, s.id, e.exerciseId, e.sets, s.date, exercises.get(e.exerciseId)?.measure === "time") }))
+    .filter((id) => !exercises.get(id)?.assisted)
+    .map((id) => ({ exerciseId: id, kinds: prsForEntry(history, s.id, id, s.entries.filter((e) => e.exerciseId === id).flatMap((e) => e.sets), s.date, exercises.get(id)?.measure === "time") }))
     .filter((p) => p.kinds.length);
   return {
     durationMin: durationMin(s),

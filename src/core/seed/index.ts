@@ -1,5 +1,6 @@
 // Seed data, extracted from the plan page (see scripts/extract-plan.mjs). Built-in exercises added later (not in the
 // plan page) live in extra-exercises.json so `npm run seed` keeps them.
+import { clone } from "../util";
 import exercises from "./exercises.json";
 import extraExercises from "./extra-exercises.json";
 import routine from "./routine-leo-v3-1.json";
@@ -20,14 +21,14 @@ export const withRuleText = (r: Routine): Routine =>
 export function buildSeed(): AppData {
   // Plain-language how-to texts override the extracted ones (kept in their own file so `npm run seed` doesn't undo them)
   const text = plainText as unknown as Record<string, Partial<Exercise>>;
-  const ex = (structuredClone([...exercises, ...extraExercises]) as unknown as Exercise[]).map((e) => ({ ...e, ...(text[e.id] ?? {}) }))
+  const ex = (clone([...exercises, ...extraExercises]) as unknown as Exercise[]).map((e) => ({ ...e, ...(text[e.id] ?? {}) }))
     .map((e) => (JOB_TAGS[e.id] ? { ...e, ...JOB_TAGS[e.id] } : e));
   return {
     exercises: ex,
-    routines: [withRuleText(structuredClone(routine) as Routine)],
+    routines: [withRuleText(clone(routine) as Routine)],
     sessions: [],
-    targets: structuredClone(targets) as VolumeTarget[],
-    settings: structuredClone(DEFAULT_SETTINGS),
+    targets: clone(targets) as VolumeTarget[],
+    settings: clone(DEFAULT_SETTINGS),
     jefitAliases: ex.flatMap((e) => e.aliases.map((a) => ({ jefitName: a, exerciseId: e.id }))),
   };
 }
