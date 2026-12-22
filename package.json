@@ -1,7 +1,7 @@
 {
   "name": "blue-fit",
   "private": true,
-  "version": "0.1.324",
+  "version": "0.1.325",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -12,7 +12,8 @@
     "typecheck": "tsc -b",
     "seed": "node scripts/extract-plan.mjs",
     "icons": "tsx scripts/make-icons.ts",
-    "lint": "oxlint -A all -D react-hooks/rules-of-hooks --react-plugin src"
+    "lint": "oxlint -A all -D react-hooks/rules-of-hooks --react-plugin src",
+    "plans": "node tools/plan-state.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blue Fit plans</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Blue Fit plans (copied from the REACTIV plans page, Leo, 21 Dec 2026): every plan, step by step, with what each step
+  changed. Data: the block below, written by tools/plan-state.mjs; the page re-reads itself every 2 seconds.
+-->
+<style>
+  :root { --bg:#0e1116; --card:#161b22; --card2:#0f141a; --line:#262d36; --text:#e6edf3; --dim:#8b949e;
+          --next:#4b5563; --ongoing:#f59e0b; --done:#22c55e; --replaced:#a78bfa; --dropped:#6b7280; --waiting:#3b82f6;
+          --unproven:#ef4444; --old:#64748b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  a { color:inherit; }
+  header { padding:20px 28px 12px; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 6px; font-size:22px; }
+  .sub { color:var(--dim); font-size:13px; }
+  .counts { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .count { padding:6px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line); cursor:pointer; font-size:13px; }
+  .count.on { border-color:var(--text); }
+  .count b { font-size:16px; margin-right:4px; }
+  .count.time { padding:8px 12px; } .count.time.first { margin-left:auto; }
+  body.one .counts { display:none; }
+  .live { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--done); margin:0 6px 0 4px; animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  @keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  @keyframes ring { 0% { box-shadow:0 0 0 0 rgba(245,158,11,.55); } 100% { box-shadow:0 0 0 12px rgba(245,158,11,0); } }
+  @keyframes shimmer { from { background-position:-200px 0; } to { background-position:200px 0; } }
+  main { padding:20px 28px 60px; }
+  .empty { color:var(--dim); padding:40px 0; text-align:center; }
+
+  /* the list of plans */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px; }
+  .plan { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:grid;
+          grid-template-columns:76px 1fr; gap:14px; align-items:center; text-decoration:none; color:inherit;
+          animation:rise .45s ease both; transition:border-color .15s, transform .15s; }
+  .plan:hover { border-color:var(--dim); transform:translateY(-2px); }
+  .donut { width:76px; height:76px; }
+  .donut circle { fill:none; stroke-width:8; }
+  .donut .bg { stroke:#232a33; }
+  .donut .fg { stroke:var(--done); stroke-linecap:round; transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1); transform:rotate(-90deg); transform-origin:50% 50%; }
+  .donut text { fill:var(--text); font-size:17px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+  .plan .t { font-weight:650; font-size:16px; margin-bottom:4px; }
+  .plan .now { font-size:13px; color:var(--dim); margin-top:6px; }
+  .badge { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; padding:3px 8px; border-radius:6px; text-transform:uppercase; }
+  .s-next { background:var(--next); color:#fff; } .s-ongoing { background:var(--ongoing); color:#111; }
+  .s-done { background:var(--done); color:#052e16; } .s-replaced { background:var(--replaced); color:#1e1033; }
+  .s-dropped { background:var(--dropped); color:#fff; } .s-waiting { background:var(--waiting); color:#fff; }
+  .s-unproven { background:var(--unproven); color:#fff; } .s-old { background:var(--old); color:#fff; }
+  .s-unchecked { background:#a16207; color:#fff; }
+  .problems { color:#fca5a5; font-size:13px; margin-top:8px; }
+
+  /* one plan, full page */
+  body.one header { display:none; }
+  body.one main { padding:0; }
+  .hero { position:sticky; top:0; z-index:5; background:rgba(14,17,22,.96); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); padding:14px 28px; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back:hover { color:var(--text); }
+  .hero-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px; }
+  .hero h2 { margin:0; font-size:22px; }
+  .stats { display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font-size:12px; color:var(--dim); min-width:84px; }
+  .stat b { display:block; font-size:18px; color:var(--text); }
+  .bar { height:10px; border-radius:6px; background:#232a33; margin-top:12px; overflow:hidden; display:flex; }
+  .bar span { height:100%; transition:width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .bar .b-done { background:var(--done); } .bar .b-replaced { background:var(--replaced); } .bar .b-dropped { background:var(--dropped); }
+  .bar .b-ongoing { background:linear-gradient(90deg, var(--ongoing) 0%, #fcd34d 50%, var(--ongoing) 100%); background-size:200px 100%; animation:shimmer 1.4s linear infinite; }
+  .body { display:grid; grid-template-columns:1fr 300px; gap:24px; padding:22px 28px 60px; align-items:start; }
+  .quote { border-left:3px solid var(--waiting); background:var(--card2); padding:10px 14px; border-radius:0 8px 8px 0; color:#c9d1d9; font-size:14px; white-space:pre-wrap; margin-bottom:18px; }
+  .quote small { display:block; color:var(--dim); margin-bottom:4px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+  .timeline { position:relative; padding-left:44px; }
+  .timeline::before { content:""; position:absolute; left:17px; top:6px; bottom:6px; width:2px; background:var(--line); }
+  .step { position:relative; margin-bottom:14px; animation:rise .45s ease both; }
+  .node { position:absolute; left:-44px; top:12px; width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+          font-weight:800; font-size:14px; background:var(--next); color:#fff; border:3px solid var(--bg); }
+  .node.done { background:var(--done); color:#052e16; } .node.replaced { background:var(--replaced); color:#1e1033; }
+  .node.dropped { background:var(--dropped); } .node.waiting { background:var(--waiting); }
+  .node.ongoing { background:var(--ongoing); color:#111; animation:ring 1.6s ease-out infinite; }
+  .node.unproven { background:var(--unproven); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; cursor:pointer; transition:border-color .15s; }
+  .card:hover { border-color:#3a4350; }
+  .step.ongoing .card { border-color:rgba(245,158,11,.6); }
+  .step.dropped .card .st { text-decoration:line-through; color:var(--dim); }
+  .head { display:flex; align-items:center; gap:10px; }
+  .st { font-weight:650; font-size:15px; }
+  .head .badge { margin-left:auto; }
+  .note { color:var(--dim); font-size:13px; margin-top:4px; }
+  .what { margin-top:8px; font-size:14px; color:#c9d1d9; white-space:pre-wrap; }
+  .details { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:12px; }
+  .box { background:var(--card2); border-radius:8px; padding:10px 12px; }
+  .box h4 { margin:0 0 6px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  .box ul { margin:0; padding-left:16px; font-size:13px; }
+  .box li { margin:2px 0; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; }
+  .foot { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:13px; color:var(--dim); }
+  .foot a { color:#79c0ff; }
+  .collapsed .details, .collapsed .what, .collapsed .foot { display:none; }
+  .side { position:sticky; top:150px; display:grid; gap:12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .panel h3 { margin:0 0 8px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  .legend div { display:flex; align-items:center; gap:8px; font-size:13px; margin:4px 0; }
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .totals div { display:flex; justify-content:space-between; font-size:13px; margin:4px 0; }
+  .totals b { font-size:15px; }
+  @media (max-width: 1000px) { .body { grid-template-columns:1fr; } .side { position:static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Blue Fit plans</h1>
+  <div class="sub">Every plan we made, are building or built, step by step. <span class="live"></span>Live</div>
+  <div class="counts" id="counts"></div>
+</header>
+<main id="main"></main>
+<script id="plans-data" type="application/json">[{"name":"audit-method","title":"How every audit runs (read first)","order":0,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Independent review of all these plans","status":"next","note":"","what":"Before any audit runs, a fresh agent reviews every plan on this page: is each goal clear, is anything missing, overlapping or biased. Fixes go in while they are drafts. Then Leo approves and each plan is locked.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"One brief per audit","status":"next","note":"","what":"Each auditor gets only: the goal, the expectations, the scope (files/areas), what counts as evidence, and the output format. Never our conclusions, earlier findings or \"we think X is broken\". Brief template saved in docs/audits/BRIEF.md.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"What \"correct\" means","status":"next","note":"","what":"Expectations come from: Leo's rules (CLAUDE.md, docs/APP_SPEC.md), published research and anatomy for training facts (never derived from Leo's own plan), Apple's rules for iPhone/App Store. A finding with no source for the expectation is not a finding.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Independence","status":"next","note":"","what":"Auditor and verifier are separate fresh agents. The verifier sees the findings and the code, not the auditor's reasoning. Nothing is fixed during an audit (read-only).","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Order","status":"next","note":"","what":"1 privacy, 2 data safety, 3 spec vs code, 4 app functions, 5 training logic, 6 exercise library, 7 iPhone feel, 8 speed and code health. Privacy and data first: highest risk, cheapest to check. Audits with no shared files can run at the same time.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Record progress here","status":"next","note":"","what":"Every step of every audit is marked on this page as it moves (ongoing, done with proof, waiting on Leo). Whoever implements reads the plan first and before calling a step done.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-privacy","title":"Audit 1: privacy of the public repo","order":1,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"The repo is public. Nothing personal may be in it now or in its git history: body measurements, body weight, health notes, docs/source/, Leo's backups or workout data, personal emails.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Current files","status":"next","note":"","what":"Every tracked file, including seed JSON, tests, fixtures, docs and screenshots.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Whole git history","status":"next","note":"","what":"Every commit and every deleted file (git log -p --all), branches and tags.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Built site","status":"next","note":"","what":"What GitHub Pages serves (dist): no personal data bundled.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"If something is found","status":"next","note":"","what":"Leo decides: rewrite history (force push) or accept. Nothing is rewritten without his yes.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":10,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-data-safety","title":"Audit 2: data safety","order":2,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"Workouts live only on the phone. No update, import or bug may ever lose or corrupt them.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Export then import","status":"next","note":"","what":"Round-trip loses nothing: every field of sessions, plans, profile, notes, custom exercises, settings.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Older data still opens","status":"next","note":"","what":"Every past data version and migration (core/migrations.ts) still loads; old backups import.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Updates","status":"next","note":"","what":"A new version (service worker update) never wipes or resets IndexedDB; what happens mid-workout during an update.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Bad input","status":"next","note":"","what":"A broken or foreign backup file is refused cleanly, never half-imported over good data.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Storage loss on iPhone","status":"next","note":"","what":"What Safari can evict, whether persistent storage is asked for, and whether Leo is reminded to export.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":10,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":11,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-spec-vs-code","title":"Audit 3: spec matches the app","order":3,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"docs/APP_SPEC.md must describe exactly what the app does today, since it is the base for the native app.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Spec to code","status":"next","note":"","what":"Every statement in the spec is checked against the code that does it: wrong, outdated or missing in code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Code to spec","status":"next","note":"","what":"Every behavior, screen, setting and rule in the code is in the spec.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Platform-neutral","status":"next","note":"","what":"The spec describes behavior, not web-only details, so Swift/Kotlin can be built from it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-app-functions","title":"Audit 4: every app function works as intended","order":4,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"Every screen and flow does what it should, with no dead ends, wrong numbers or lost input.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Today and starting a workout","status":"next","note":"","what":"Today screen, rest days, plan day picking, start/resume.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Workout","status":"next","note":"","what":"Logging sets, warm-ups, drop sets, failure sets, swaps, notes, timers, rest, finish/discard, plate math, kg/lb.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Summary and History","status":"next","note":"","what":"Summary numbers, records, calendar (done, missed, moved), editing past workouts.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Plan, Plan editor, Plan wizard","status":"next","note":"","what":"Building and editing plans, Spotlight, deloads, targets per muscle, generator output.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Progress","status":"next","note":"","what":"Charts, volume per muscle, recovery map, records, 1RM.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Exercise screen and Settings","status":"next","note":"","what":"Exercise detail, custom exercises, all settings, import/export.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Edge cases","status":"next","note":"","what":"Empty states, first launch, very long plans, missed weeks, time zones and midnight, units switch.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":10,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":11,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":12,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":13,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-training-logic","title":"Audit 5: training logic is correct","order":5,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"Every number the app gives (sets, volume, progression, recovery, 1RM, PRs, deloads, failure picks, Spotlight) matches published research and anatomy. Universal rules, never derived from Leo's own plan.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Volume counting","status":"next","note":"","what":"Direct/indirect weights, warm-ups, drop sets, weekly targets per muscle.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Progression and 1RM","status":"next","note":"","what":"When to add weight or reps, increments, 1RM formulas, records.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Recovery","status":"next","note":"","what":"Hard-day lines, recovery times per muscle, Spotlight exception.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Spotlight and deloads","status":"next","note":"","what":"Set counts per week, when deloads trigger, what they change.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Failure and effort","status":"next","note":"","what":"Which sets go to failure, unsafe-failure lifts, effort/RIR guidance.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Generator and time estimate","status":"next","note":"","what":"Plans it builds are balanced and fit the time given.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":10,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":11,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":12,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-exercise-library","title":"Audit 6: the exercise library","order":6,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"Every exercise (about 400 in src/core/seed/library.json and exercise-db/) is correctly categorized, explained, animated and flagged, and the library has the exercises people look for.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Categories","status":"next","note":"","what":"Primary and secondary muscles, volume weights, equipment, load mode, compound, body region, movement.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Text","status":"next","note":"","what":"why, setup, form, tips, avoid, range of motion, tempo: correct, and short for the phone without dropping important info.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Animation","status":"next","note":"","what":"Each figure moves like the real exercise: start/end positions, joints, equipment, side.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"KEY flag (★)","status":"next","note":"","what":"isHeavy and its reason are right for every exercise, by one universal rule.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"FAILURE flag","status":"next","note":"","what":"unsafeFailure is set on every lift where a failed rep is dangerous, and only those.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Defaults","status":"next","note":"","what":"Rest time, weight increment, reps vs time, per exercise.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Duplicates and names","status":"next","note":"","what":"No duplicates; common names and aliases findable in search.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Missing exercises","status":"next","note":"","what":"Compare with what people search for and what common gym apps and gyms offer; list what is missing, by muscle.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":10,"title":"Batches","status":"next","note":"","what":"Run by muscle group (one agent per exercise-db file) so each agent can check every exercise closely.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":11,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":12,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":13,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":14,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":15,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-iphone-feel","title":"Audit 7: iPhone feel and accessibility","order":7,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"On an iPhone the app is easy, smooth and readable, and follows Leo's look rules.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Taps and layout","status":"next","note":"","what":"44px+ targets, actions at the bottom, safe areas, keyboard covering inputs, no layout jumps.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Motion","status":"next","note":"","what":"Animations smooth; prefers-reduced-motion respected everywhere.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Readability","status":"next","note":"","what":"Contrast of the neon look, font sizes, Dynamic Type.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Screen reader","status":"next","note":"","what":"VoiceOver labels on icons and controls.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Offline and updates","status":"next","note":"","what":"Works with no signal in the gym; updates arrive without losing the current workout.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":10,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":11,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"audit-speed-code-health","title":"Audit 8: speed and code health","order":8,"hisWords":"We have some tokens to burn so I want to do everything we can do to improve this app. I'm thinking of a full audit of the apps functionalities, also an audit of all exercises making sure they are correctly categorized, explained, animated, have the correct instructions. Making sure we have all the exercises people look for and all correctly categorized also under our KEY and FAILURE flags. Obviously I want the audits to be accurate, idependent and unbias. The agents running them have to be given the goals, expectations and then check in the code independently that everything is as it should be.","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"The app loads fast and the code stays easy to move to a native app.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Speed","status":"next","note":"","what":"Load time, bundle size, slow screens, IndexedDB queries.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Architecture rules","status":"next","note":"","what":"core/ stays framework-free; screens use only StorageAdapter; plan and library are data.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Dead code and packages","status":"next","note":"","what":"Unused code and files, outdated or unsafe packages.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Tests","status":"next","note":"","what":"Important logic with no tests; tests that check nothing.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Run the audit","status":"next","note":"","what":"One fresh agent per area below, read-only, given only this plan's goal and expectations (the brief from audit-method step 2), never earlier findings or our guesses. Every finding: file:line, what is wrong, what is expected and the source for it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Verify the findings","status":"next","note":"","what":"A second fresh agent, given only the findings and the code, confirms or rejects each one. Rejected or unproven findings are dropped. Result: docs/audits/\u003cthis plan>.md","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":8,"title":"Leo picks what to fix","status":"next","note":"","what":"Leo sees the confirmed findings, shortest form, and says which to fix. Status \"waiting\" until he answers.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":9,"title":"Fix plan, reviewed","status":"next","note":"","what":"The picked fixes become one plan on this page; an independent agent reviews it before any code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":10,"title":"Build, review, push","status":"next","note":"","what":"Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]},{"name":"roadmap-real-app","title":"Roadmap (later): Blue Fit as a real App Store app","order":9,"hisWords":"Also keep in mind in the roadmap that soon we will move this to google console services to be a real app (or at least i think we will I'm not sure if that's what we will have to do), since we will transform it to be an ios app on the app store. Which means also that we will have to create logins and payment pages and separate functionalities in between paid and free. But that's for later","source":"chat 21 Dec 2026","started":"2026-12-21T12:00:00.000Z","steps":[{"n":1,"title":"Goal and expectations","status":"next","note":"","what":"Not now. Kept here so audits and fixes do not block it. Nothing below is decided yet.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":2,"title":"Choose how to ship to iOS","status":"next","note":"","what":"Wrap the web app (e.g. Capacitor) or build native from APP_SPEC. Leo decides.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":3,"title":"Choose the backend","status":"next","note":"","what":"Leo mentioned Google services; which one (and whether needed) is decided then.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":4,"title":"Make the repo private","status":"next","note":"","what":"Before any backend keys, payments or user data code.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":5,"title":"Accounts and login","status":"next","note":"","what":"Sign-in, and moving phone-only data to the account without losing it.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":6,"title":"Free vs paid","status":"next","note":"","what":"Which features are free and which paid; payments and the paywall pages.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"},{"n":7,"title":"Privacy policy and App Store listing","status":"next","note":"","what":"Privacy policy, data use labels, screenshots, review.","proof":"","pr":"","files":[],"features":[],"tests":[],"docs":[],"changes":[],"at":"2026-12-21T12:00:00.000Z"}]}]</script>
+<script>
+const WORD = { next:'Next', ongoing:'In progress', done:'Done', replaced:'Replaced', dropped:'Dropped', waiting:'Waiting on you', unproven:'Not proven', unchecked:'Not checked here' };
+const OLD_TIP = 'Marked before the 11 Dec 2026 rules: kept as it was, not proven again';
+const PR_URL = 'https://github.com/the-toolsgit/blue-fit/commit/';
+let last = '', drawnAt = 0, plansNow = [], filter = 'all';
+const open = {}; // which step cards he opened or closed by hand, by plan and step
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const when = (iso) => iso ? new Date(iso).toLocaleString('en-US', { timeZone:'America/Los_Angeles', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : '';
+const finished = (s) => ['done', 'replaced', 'dropped'].includes(s.status);
+const count = (p, st) => p.steps.filter((s) => s.status === st).length;
+const total = (p, list) => new Set(p.steps.flatMap((s) => s[list] || [])).size;
+/** What the checker found for a step; a finished step with no verdict counts as not proven (nothing stored is trusted). */
+function verdictOf(p, s) { return p.verify && p.verify.steps ? p.verify.steps[s.n] : null; }
+function proven(p, s) { const v = verdictOf(p, s); return v ? v.ok : true; }
+/** The state a step shows: a claim the checker could not prove shows "Not proven". */
+function stateOf(p, s) { return proven(p, s) ? s.status : 'unproven'; }
+/** The plan's state, worked out here (the same rule as planOverall in scripts/tools/verify-records.mjs). */
+function overallOf(p) {
+  const st = p.steps;
+  if (!st.length) return 'next';
+  if (st.some((s) => !proven(p, s)) || (p.verify && (p.verify.planProblems || []).length)) return 'unproven';
+  // A claim the checker could not check on this machine is never shown as passed.
+  if (p.verify && (p.verify.unchecked || []).length && st.some(finished)) return 'unchecked';
+  if (st.every(finished)) {
+    // Done only when approved with at least one step really done; a plan finished before the 11 Dec rules keeps its done.
+    const done = st.filter((s) => s.status === 'done');
+    if (!done.length) return 'dropped';
+    return p.locked || done.every((s) => (verdictOf(p, s) || {}).grandfathered) ? 'done' : 'unproven';
+  }
+  if (st.some((s) => s.status === 'ongoing')) return 'ongoing';
+  if (st.some((s) => s.status === 'waiting')) return 'waiting';
+  return st.some((s) => s.status === 'done' || builtOf(s)) ? 'ongoing' : 'next';
+}
+/** A step built and proven on its branch, its plan not approved yet (a batch still being added to): shown as built, never as "Next" (his words, 12 Dec 2026: "i don't see them"). */
+function builtOf(s) { return s.status === 'next' && Boolean(s.proof); }
+const oldBadge = (p) => p.verify && p.verify.grandfathered ? `<span class="badge s-old" title="${OLD_TIP}">Grandfathered</span>` : '';
+function nowStep(p) {
+  return p.steps.find((s) => s.status === 'ongoing') ?? p.steps.find((s) => s.status === 'waiting') ?? p.steps.find((s) => s.status === 'next' && !builtOf(s)) ?? [...p.steps].reverse().find(builtOf);
+}
+
+function donut(p) {
+  const pct = p.steps.length ? Math.round(100 * p.steps.filter(finished).length / p.steps.length) : 0;
+  const C = 2 * Math.PI * 30;
+  return `<svg class="donut" viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="30"/>
+    <circle class="fg" cx="38" cy="38" r="30" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C * (1 - pct / 100)}"/>
+    <text x="38" y="38">${pct}%</text></svg>`;
+}
+
+// TIME FILTERS (his ask, 12 Dec 2026: "all the way to the right, add time filters: Today, This week, This month. If none
+// are clicked then it will just show all of them with no time restrictions"): what was worked on in that time, by its last
+// change, on his Pacific calendar (a week starts on Monday). A click on the one that is on turns it off.
+const TIMES = [['day', 'Today'], ['week', 'This week'], ['month', 'This month']];
+let time = null;
+function inTime(iso, span, now = new Date()) {
+  if (!span) return true;
+  if (!iso) return false;
+  const day = (d) => new Intl.DateTimeFormat('en-CA', { timeZone:'America/Los_Angeles', year:'numeric', month:'2-digit', day:'2-digit' }).format(d);
+  const today = day(now), first = new Date(today + 'T12:00:00Z');
+  if (span === 'week') first.setUTCDate(first.getUTCDate() - (first.getUTCDay() + 6) % 7);
+  if (span === 'month') first.setUTCDate(1);
+  return day(new Date(iso)) >= first.toISOString().slice(0, 10);
+}
+const timeTabs = () => TIMES.map(([k, label], i) => `<span class="count time ${i ? '' : 'first'} ${time === k ? 'on' : ''}" data-t="${k}">${label}</span>`).join('');
+// End of the time filters.
+/** When anything in a plan last changed. */
+const lastChange = (p) => [p.started, ...p.steps.map((s) => s.at)].filter(Boolean).sort().pop();
+
+/** The status tabs (his ask, 11 Dec 2026: "allow me to filter plans status just like we do in reviews"): each plan's
+ * state as the checker reads it (overallOf), counted; a tab shows only the plans in that state. */
+function renderCounts(all) {
+  const plans = all.filter((p) => inTime(lastChange(p), time));
+  const n = (k) => plans.filter((p) => overallOf(p) === k).length;
+  const tabs = [['all', 'All', plans.length], ['ongoing', 'In progress', n('ongoing')], ['waiting', 'Waiting on you', n('waiting')], ['next', 'Next', n('next')], ['unproven', 'Not proven', n('unproven')], ['done', 'Done', n('done')], ['dropped', 'Dropped', n('dropped')]].filter(([k, , c]) => k === 'all' || c > 0 || filter === k);
+  document.getElementById('counts').innerHTML = tabs.map(([k, label, c]) =>
+    `<span class="count ${filter === k ? 'on' : ''}" data-k="${k}"><b>${c}</b>${label}</span>`).join('') + timeTabs();
+  document.querySelectorAll('.count').forEach((el) => el.onclick = () => { if (el.dataset.t) time = time === el.dataset.t ? null : el.dataset.t; else filter = el.dataset.k; renderList(all); });
+}
+
+function renderList(plans) {
+  document.body.classList.remove('one');
+  renderCounts(plans);
+  const main = document.getElementById('main');
+  if (!plans.length) { main.innerHTML = '<div class="empty">No plans yet.</div>'; return; }
+  const shown = plans.filter((p) => inTime(lastChange(p), time) && (filter === 'all' || overallOf(p) === filter));
+  if (!shown.length) { main.innerHTML = '<div class="empty">No plans here.</div>'; return; }
+  main.innerHTML = `<div class="grid">${shown.map((p, i) => {
+    const s = nowStep(p), ov = overallOf(p);
+    const now = ov === 'done' ? 'Every step finished' : s ? `Step ${s.n}: ${esc(s.title)}` : 'No steps yet';
+    return `<a class="plan" href="#${esc(p.name)}" style="animation-delay:${i * 70}ms">${donut(p)}
+      <div><div class="t">${esc(p.title)}</div><span class="badge s-${ov}">${WORD[ov]}</span> ${oldBadge(p)}
+      <div class="now">${now}</div>
+      <div class="now">${[p.steps.some(builtOf) ? `${p.steps.filter(builtOf).length} built, not merged` : '', ...Object.keys(WORD).map((k) => [k, count(p, k) - (k === 'next' ? p.steps.filter(builtOf).length : 0)]).filter(([, c]) => c).map(([k, c]) => `${c} ${WORD[k].toLowerCase()}`)].filter(Boolean).join(', ')}</div></div></a>`;
+  }).join('')}</div>`;
+  animate();
+}
+
+function list(title, items, mono) {
+  if (!items || !items.length) return '';
+  return `<div class="box"><h4>${title}</h4><ul>${items.map((x) => `<li class="${mono ? 'mono' : ''}">${esc(x)}</li>`).join('')}</ul></div>`;
+}
+
+function renderOne(p) {
+  document.body.classList.add('one');
+  const n = p.steps.length || 1;
+  const w = (st) => (100 * count(p, st) / n).toFixed(2);
+  const steps = p.steps.map((s, i) => {
+    const key = `${p.name}:${s.n}`;
+    const shut = key in open ? !open[key] : !(s.status === 'done' || s.status === 'ongoing' || s.status === 'replaced' || builtOf(s));
+    const changed = (s.changes || []).map((c) => `${when(c.at)}: ${c.field} changed, with your words "${c.hisYes}"`);
+    const details = list('Files changed', s.files, true) + list('Features added', s.features) + list('Tests added', s.tests, true) + list('Docs updated', s.docs, true) + list('Plan changed with your yes', changed);
+    const foot = [s.proof ? `<span><b>Proof:</b> ${esc(s.proof)}</span>` : '', s.pr ? `<a href="${PR_URL}${esc(s.pr)}" target="_blank">Commit ${esc(s.pr)}</a>` : '', s.at ? `<span>updated ${when(s.at)}</span>` : ''].join('');
+    const st = stateOf(p, s), v = verdictOf(p, s);
+    const mark = st === 'unproven' ? '!' : builtOf(s) ? '✓' : s.status === 'done' ? '✓' : s.status === 'replaced' ? '↺' : s.status === 'dropped' ? '×' : s.n;
+    const why = st === 'unproven' ? `<div class="problems">${(v && v.problems.length ? v.problems : ['the checker has not looked at it']).map((x) => esc(x)).join('<br>')}</div>` : '';
+    return `<div class="step ${st}" style="animation-delay:${i * 80}ms"><div class="node ${st}">${mark}</div>
+      <div class="card ${shut ? 'collapsed' : ''}" data-key="${esc(key)}"><div class="head"><span class="st">${esc(s.title)}</span>
+      ${v && v.grandfathered ? `<span class="badge s-old" title="${OLD_TIP}">Grandfathered</span>` : ''}<span class="badge s-${builtOf(s) ? 'ongoing' : st}">${builtOf(s) ? 'Built, not merged' : WORD[st]}${st === 'unproven' ? ` (${WORD[s.status]})` : ''}</span></div>
+      ${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${why}
+      ${s.what ? `<div class="what">${esc(s.what)}</div>` : ''}
+      ${details ? `<div class="details">${details}</div>` : ''}
+      ${foot ? `<div class="foot">${foot}</div>` : ''}</div></div>`;
+  }).join('');
+  document.getElementById('main').innerHTML = `
+    <div class="hero"><a class="back" href="#">&larr; All plans</a>
+      <div class="hero-row"><h2>${esc(p.title)}</h2><span class="badge s-${overallOf(p)}">${WORD[overallOf(p)]}</span>${oldBadge(p)}
+        <span class="badge ${p.locked ? 's-waiting' : 's-next'}" title="${p.locked ? esc('Approved ' + when(p.lockedAt) + ': ' + p.approvedBy) : 'Draft: the steps can still change'}">${p.locked ? 'Locked plan' : 'Draft'}</span>
+        <div class="stats">
+          <div class="stat"><b>${p.steps.filter(finished).length}/${p.steps.length}</b>steps finished</div>
+          <div class="stat"><b>${total(p, 'files')}</b>files changed</div>
+          <div class="stat"><b>${total(p, 'features')}</b>features added</div>
+          <div class="stat"><b>${total(p, 'tests')}</b>tests added</div>
+          <div class="stat"><b>${total(p, 'docs')}</b>docs updated</div>
+        </div></div>
+      <div class="bar"><span class="b-done" data-w="${w('done')}"></span><span class="b-replaced" data-w="${w('replaced')}"></span><span class="b-dropped" data-w="${w('dropped')}"></span><span class="b-ongoing" data-w="${w('ongoing')}"></span></div>
+    </div>
+    <div class="body"><div>
+      ${p.hisWords ? `<div class="quote"><small>Your words</small>${esc(p.hisWords)}</div>` : ''}
+      <div class="timeline">${steps || '<div class="empty">No steps yet.</div>'}</div></div>
+      <div class="side">
+        <div class="panel"><h3>Where it is written</h3><div class="mono">${esc(p.source || 'not given')}</div><div class="note">started ${when(p.started)}</div></div>
+        <div class="panel"><h3>${p.locked ? 'Locked plan' : 'Draft plan'}</h3><div class="note">${p.locked ? `Approved ${when(p.lockedAt)}: "${esc(p.approvedBy)}". Its steps change only with your words.` : 'Still being written; it locks when it is approved.'}</div></div>
+        <div class="panel totals"><h3>Steps</h3>${Object.keys(WORD).map((k) => count(p, k) ? `<div><span><span class="dot s-${k}"></span> ${WORD[k]}</span><b>${count(p, k)}</b></div>` : '').join('')}</div>
+        <div class="panel legend"><h3>What the colours mean</h3>${Object.keys(WORD).map((k) => `<div><span class="dot s-${k}"></span>${WORD[k]}</div>`).join('')}</div>
+      </div></div>`;
+  document.querySelectorAll('.card').forEach((c) => c.onclick = (e) => {
+    if (e.target.closest('a')) return;
+    c.classList.toggle('collapsed');
+    open[c.dataset.key] = !c.classList.contains('collapsed');
+  });
+  animate();
+}
+
+/** The donuts and the bar grow from zero on each new drawing. */
+function animate() {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('.donut .fg').forEach((c) => c.setAttribute('stroke-dashoffset', c.dataset.to));
+    document.querySelectorAll('.bar span').forEach((s) => s.style.width = s.dataset.w + '%');
+  }));
+}
+
+function render(plans) {
+  plansNow = plans;
+  const name = decodeURIComponent(location.hash.slice(1));
+  const p = name && plans.find((x) => x.name === name);
+  if (p) renderOne(p); else renderList(plans);
+}
+window.addEventListener('hashchange', () => { render(plansNow); window.scrollTo(0, 0); });
+
+function read(html) {
+  const m = /<script id="plans-data" type="application\/json">([\s\S]*?)<\/script>/.exec(html);
+  return m ? m[1] : '[]';
+}
+function show(raw) {
+  // Redrawn when the data changed, or when his Pacific day did, so Today turns over at midnight (a redraw replays the fade-in).
+  const pacific = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone:'America/Los_Angeles' }).format(ms);
+  if (raw === last && pacific(Date.now()) === pacific(drawnAt)) return;
+  last = raw; drawnAt = Date.now(); render(JSON.parse(raw));
+}
+show(document.getElementById('plans-data').textContent);
+// The page itself (everything but the data): when it changes, the open tab reloads, so it never shows an old design.
+const shell = (html) => html.replace(/<script id="plans-data" type="application\/json">[\s\S]*?<\/script>/, '');
+let myShell = null;
+setInterval(async () => {
+  try {
+    const html = await (await fetch(location.pathname, { cache:'no-store' })).text();
+    if (myShell === null) myShell = shell(html); else if (shell(html) !== myShell) { location.reload(); return; }
+    show(read(html));
+  } catch { /* server busy: next round */ }
+}, 2000);
+</script>
+</body>
+</html>
