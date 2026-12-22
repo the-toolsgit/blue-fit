@@ -131,5 +131,8 @@
       "changes": [],
       "at": "2026-12-21T12:00:00.000Z"
     }
-  ]
+  ],
+  "locked": true,
+  "lockedAt": "2026-12-22T00:47:42.837Z",
+  "approvedBy": "Approve all (chat 21 Dec 2026)"
 }
