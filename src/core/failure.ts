@@ -222,7 +222,8 @@ export function planFailure(day: RoutineDay, date: string, c0: FailureContext): 
     if (below) why.push("Below weekly target");
     // The plan repeats weekly, so the next time is usually the same day next week: say so when it's past this week
     const weekEnd = addDays(weekStart(date, c.settings.weekStartDay), 6);
-    why.push(spotG.has(g) ? "Spotlight muscle" : gap == null || addDays(date, gap) > weekEnd ? "Not trained again this week" : `${gap} days rest after`);
+    // Spotlight muscles: no rest line (they train daily by design; "Spotlight muscle" read as a reason, Leo Dec 22 2026)
+    if (!spotG.has(g)) why.push(gap == null || addDays(date, gap) > weekEnd ? "Not trained again this week" : `${gap} days rest after`);
     cands.push({ slot, index, prio: pr === "priority" ? 2 : pr === "normal" ? 1 : 0, below: below ? 1 : 0, why });
   });
   cands.sort((a, b) => b.prio - a.prio || b.below - a.below || b.index - a.index);

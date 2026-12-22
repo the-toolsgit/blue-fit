@@ -190,7 +190,7 @@ describe("Spotlight failure weeks", () => {
     const d2 = addDays(START, 7);
     const picks = planFailure(day, d2, ctx(d2));
     expect(picks.some((p) => arms(p.slotId))).toBe(true);
-    expect(picks.find((p) => arms(p.slotId))!.why).toContain("Spotlight muscle");
+    expect(picks.find((p) => arms(p.slotId))!.why).not.toContain("Spotlight muscle");
   });
 });
 
