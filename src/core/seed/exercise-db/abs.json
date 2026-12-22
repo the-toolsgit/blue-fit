@@ -2222,7 +2222,7 @@
   "defaultRestSec": 120,
   "incrementLb": 2.5,
   "bodyRegion": "upper",
-  "figureTemplate": "trunk-rotation",
+  "figureTemplate": "trunk-rotation-bar-seated",
   "figureAdjust": {
    "seated": true
   },
@@ -2272,7 +2272,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "trunk-rotation",
+  "figureTemplate": "landmine-rotation",
   "source": {
    "db": "free-exercise-db",
    "id": "Landmine_180s"

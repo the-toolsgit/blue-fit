@@ -104,9 +104,9 @@ export const TEMPLATES: Record<string, Template> = {
   // Chest-supported T-bar row (plate loaded): the bar runs from a floor pivot to the handles
   "row-tbar-chest": T({ base: { hx: 44, hy: 57, t: 45, th: 10, sh: -6 }, A: { ua: 5, fa: 5 }, B: { ua: -80, fa: 67 }, props: [{ line: [54, 61, 76, 39] }, { line: [58, 61, 58, 104] }, { rod: [6, 104], to: "ha" }, { pad: "ha", r: 2.4 }] }, { joint: "ha", dir: "up" }, "none"),
   // Straight body from the heels (fixed on the floor) to the head; hands stay on the bar (seen end-on)
-  "row-inverted": T({ base: { anchor: 1, ax: 102 }, A: { th: 76, sh: 76, t: -76 }, B: { th: 58, sh: 58, t: -58 }, props: [{ hold: [36, 48], kd: 0 }] }, { joint: "sh", dir: "up" }, "bar"),
+  "row-inverted": T({ base: { anchor: 1, ax: 102 }, A: { th: 76, sh: 76, t: -76 }, B: { th: 58, sh: 58, t: -58 }, props: [{ line: [36, 40, 36, 104] }, { hold: [36, 48], kd: 0 }] }, { joint: "sh", dir: "up" }, "bar"),
   // With straps: the strap from the hands up to its anchor
-  "row-inverted-straps": T({ base: { anchor: 1, ax: 102 }, A: { th: 76, sh: 76, t: -76 }, B: { th: 58, sh: 58, t: -58 }, props: [{ hold: [36, 48], kd: 0 }, { cable: [30, -20], to: "ha" }] }, { joint: "sh", dir: "up" }, "none"),
+  "row-inverted-straps": T({ base: { anchor: 1, ax: 102 }, A: { th: 76, sh: 76, t: -76 }, B: { th: 58, sh: 58, t: -58 }, props: [{ line: [30, -20, 30, 104] }, { line: [24, -20, 36, -20] }, { hold: [36, 48], kd: 0 }, { cable: [30, -20], to: "ha" }] }, { joint: "sh", dir: "up" }, "none"),
   // ── Back: lower back and hinges ──
   // A small knee bend held all rep; hips go back, the load stays close to the legs over mid-foot
   hinge: T({ base: { anchor: 1, ax: 60 }, A: { th: 12, sh: -4, t: 0, ua: 0, fa: 0 }, B: { th: 22, sh: 2, t: 75, ua: -25, fa: -25 }, props: [] }, { joint: "ha", dir: "down" }, "bar"),
@@ -321,6 +321,9 @@ export const TEMPLATES: Record<string, Template> = {
   "lateral-raise-lean-in": T({ v: "f", base: { cx: 52, la: 0, sa: 0, hw: 1.5, rot: -14, L: { ua: 29, fa: 29 } }, A: { ua: -8, fa: -8 }, B: { ua: 92, fa: 92 }, props: [{ line: [12, -14, 12, 104] }, { line: [6, 104, 18, 104] }] }, { joint: "haR", dir: "up" }, "db"),
   // Side-lying lateral raise (front view turned on its side, on a bench): the top arm from across the belly up to the ceiling
   "lateral-raise-lying": T({ v: "f", base: { rot: -90, cx: 106, lift: 28, la: 3, sa: 2, L: { ua: 178, fa: 178, al: 0.6, fl: 0.6 } }, A: { ua: -50, fa: -40, al: 0.55, fl: 0.55 }, B: { ua: 90, fa: 90, al: 1, fl: 1 }, props: [{ line: [10, 80, 112, 80] }, { line: [18, 80, 18, 104] }, { line: [104, 80, 104, 104] }, { db: "haR" }] }, { joint: "haR", dir: "up" }, "none"),
+  // Incline side-lying raise (Leo, Dec 22 2026: on its incline bench, not flat): lying on the side on the inclined back
+  // pad, legs along the seat
+  "lateral-raise-lying-incline": T({ v: "f", base: { rot: -60, cx: 100, lift: 28, la: 3, sa: 2, L: { ua: 178, fa: 178, al: 0.6, fl: 0.6 } }, A: { ua: -50, fa: -40, al: 0.55, fl: 0.55 }, B: { ua: 90, fa: 90, al: 1, fl: 1 }, props: [{ line: [18, 38, 60, 56] }, { line: [60, 56, 100, 81] }, { line: [60, 56, 60, 104] }, { line: [96, 79, 96, 104] }, { db: "haR" }] }, { joint: "haR", dir: "up" }, "none"),
   "landmine-press": T({ base: { t: 10 }, A: { ua: -20, fa: 160 }, B: { ua: 130, fa: 130 }, props: [{ rod: [110, 104], to: "ha" }] }, { joint: "ha", dir: "up" }, "none"),
   "y-raise-incline": T({ base: { hx: 44, hy: 58, t: 48, th: 20, sh: -10 }, A: { ua: 0, fa: 0 }, B: { ua: 140, fa: 140 }, props: [{ line: [52, 62, 74, 38] }, { line: [56, 62, 56, 104] }] }, { joint: "ha", dir: "up" }, "db"),
   // Arms stay straight; the shoulders pull down away from the ears and the body rises a little; knees bent, feet up
@@ -383,6 +386,11 @@ export const TEMPLATES: Record<string, Template> = {
   "trunk-rotation-cable": T({ v: "f", base: { la: 8, sa: 4 }, A: {}, B: {}, props: [{ hold: [60, 34, 86, 30], straight: 1 }, { hold: "haR", arm: "L", straight: 1 }, tower(114), { cable: [114, 34], to: "haR" }] }, { joint: "haR", dir: "away" }, "none"),
   // Seated version (variant for seated): sitting on the floor or a bench
   "trunk-rotation-seated": T({ v: "f", base: { hy: 66, lf: 0.45, la: 12, sa: 4 }, A: {}, B: {}, props: [{ line: [44, 68, 76, 68] }, { hold: [60, 43, 86, 39], straight: 1 }, { hold: "haR", arm: "L", straight: 1 }] }, { joint: "haR", dir: "away" }, "none"),
+  // Seated barbell twist (Leo, Dec 22 2026: show the bar): bar across the upper back, hands out on it; the twist
+  // turns the bar, so in the front view it looks shorter at the end of the turn
+  "trunk-rotation-bar-seated": { ...T({ v: "f", base: { hy: 66, lf: 0.45, la: 12, sa: 4 }, A: { al: 1, fl: 1 }, B: { al: 0.45, fl: 0.45 }, props: [{ line: [44, 68, 76, 68] }] }, { joint: "haR", dir: "toward" }, "bar"), backBar: true },
+  // Landmine rotation (180s): the trunk rotation holding the end of a landmine bar that pivots on the floor
+  "landmine-rotation": T({ v: "f", base: { la: 8, sa: 4 }, A: {}, B: {}, props: [{ hold: [60, 34, 86, 30], straight: 1 }, { hold: "haR", arm: "L", straight: 1 }, { rod: [60, 104], to: "haR" }] }, { joint: "haR", dir: "away" }, "none"),
   // Rotary torso machine: seated, back pad behind
   "trunk-rotation-machine": T({ v: "f", base: { ...SEAT_F }, A: {}, B: {}, props: [...seatF, { hold: [60, 51, 86, 47], straight: 1 }, { hold: "haR", arm: "L", straight: 1 }, ...backPadF(10)] }, { joint: "haR", dir: "away" }, "none"),
   // Standing cable crunch, back to a high pulley: the spine curls down from a slight arch
@@ -392,8 +400,9 @@ export const TEMPLATES: Record<string, Template> = {
   // Ab crunch machine: seat, back pad, handles by the head
   "crunch-machine-seated": T({ base: { hx: 52, hy: 80, th: 88, sh: 0 }, A: { t: -6, ua: 25, fa: 165 }, B: { t: 55, ua: 85, fa: 225 }, props: [{ line: [40, 84, 64, 84] }, { line: [52, 84, 52, 104] }, ln(48, 82, 44.4, 46, 3), ln(36, 23.3, 36, 104), ln(36, 23.3, 76.9, 23.3), { rod: [76.9, 23.3], to: "ha" }, { pad: "ha", r: 2.4 }] }, { joint: "sh", dir: "down" }, "none"),
   // Seated neck machine (variants for seated): torso still, only the head tips forward, or back
-  "neck-flexion-seated": T({ base: { hx: 50, hy: 80, t: 0, th: 88, sh: 0, ua: 20, fa: 80 }, A: { hn: 0 }, B: { hn: 40 }, props: [{ line: [38, 84, 62, 84] }, { line: [50, 84, 50, 104] }, { line: [84, 20, 84, 104] }, { cable: [84, 34], to: "head" }] }, { joint: "head", dir: "away" }, "none"),
-  "neck-extension-seated": T({ base: { hx: 50, hy: 80, t: 0, th: 88, sh: 0, ua: 20, fa: 80 }, A: { hn: 12 }, B: { hn: -24 }, props: [{ line: [38, 84, 62, 84] }, { line: [50, 84, 50, 104] }, { line: [16, 20, 16, 104] }, { cable: [16, 34], to: "head" }] }, { joint: "head", dir: "toward" }, "none"),
+  // Neck machines (Leo, Dec 22 2026: a machine, not a cable): the head presses a pad on a lever that pivots on the frame
+  "neck-flexion-seated": T({ base: { hx: 50, hy: 80, t: 0, th: 88, sh: 0, ua: 20, fa: 80 }, A: { hn: 0 }, B: { hn: 40 }, props: [{ line: [38, 84, 62, 84] }, { line: [50, 84, 50, 104] }, { line: [84, 20, 84, 104] }, { rod: [84, 34], to: "head", rdx: 7 }, { pad: "head", dx: 6, r: 2 }] }, { joint: "head", dir: "away" }, "none"),
+  "neck-extension-seated": T({ base: { hx: 50, hy: 80, t: 0, th: 88, sh: 0, ua: 20, fa: 80 }, A: { hn: 12 }, B: { hn: -24 }, props: [{ line: [38, 84, 62, 84] }, { line: [50, 84, 50, 104] }, { line: [16, 20, 16, 104] }, { rod: [16, 34], to: "head", rdx: -7 }, { pad: "head", dx: -6, r: 2 }] }, { joint: "head", dir: "toward" }, "none"),
   // Standing leg curl: one leg, thigh against a pad, heel curls up behind
   "leg-curl-standing": T({ base: { hx: 56, hy: 57, t: 10, th: 0, ua: 70, fa: 80 }, A: { sh: 0 }, B: { sh: -120 }, props: [{ leg2: [57, 104], kd: 90 }, { pad: "an" }, { line: [86, 30, 86, 104] }] }, { joint: "an", dir: "up" }, "none"),
   // Standing cable hip adduction (front view): leg pulled in across the body from a low pulley on its side
@@ -519,7 +528,7 @@ export const TEMPLATES: Record<string, Template> = {
   // Lying neck side raise: on the side on a bench, head off the end; the ear lifts toward the top shoulder
   "neck-side-raise-lying": T({ v: "f", base: { rot: -90, cx: 110, lift: 18, la: 3, sa: 2, ua: 150, fa: 250, al: 0.8, fl: 0.8, L: { ua: 0, fa: 0 } }, A: { hn: -20 }, B: { hn: 28 }, props: [{ line: [30, 92, 116, 92] }, { line: [36, 92, 36, 104] }, { line: [110, 92, 110, 104] }, { hold: "head", kd: 0 }] }, { joint: "head", dir: "up" }, "none"),
   // Seated neck side bend (front view): torso still, the head tilts to one side against a pad
-  "neck-side-bend-seated": T({ v: "f", base: { hy: 66, lf: 0.45, la: 12, sa: 4, ua: 20, fa: 20 }, A: { hn: 0 }, B: { hn: 28 }, props: [{ line: [44, 68, 76, 68] }, { line: [98, -6, 98, 104] }, { cable: [98, 18], to: "head" }] }, { joint: "head", dir: "away" }, "none"),
+  "neck-side-bend-seated": T({ v: "f", base: { hy: 66, lf: 0.45, la: 12, sa: 4, ua: 20, fa: 20 }, A: { hn: 0 }, B: { hn: 28 }, props: [{ line: [44, 68, 76, 68] }, { line: [98, -6, 98, 104] }, { rod: [98, 18], to: "head", rdx: 7 }, { pad: "head", dx: 6, r: 2 }] }, { joint: "head", dir: "away" }, "none"),
   // Assisted dip machine: kneeling on the assist pad, hands on the bars
   "dip-assisted": T({ base: { th: 20, sh: -80 }, A: { hy: 48, t: 10 }, B: { hy: 66, t: 25 }, props: [{ line: [44, 52, 82, 52] }, { line: [82, 52, 82, 104] }, { hold: [64, 52], kd: 270 }, { pad: "kn", r: 3 }, ln(100, 74.6, 100, 104), { rod: [100, 74.6], to: "kn" }] }, { joint: "sh", dir: "down" }, "none"),
   // Seated overhead machine extension: upper arms up on the pad, hands from behind the head to straight up

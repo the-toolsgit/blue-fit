@@ -584,7 +584,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "upper",
-  "figureTemplate": "lateral-raise-lying",
+  "figureTemplate": "lateral-raise-lying-incline",
   "source": {
    "db": "free-exercise-db",
    "id": "One-Arm_Incline_Lateral_Raise"

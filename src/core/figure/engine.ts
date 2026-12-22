@@ -227,8 +227,9 @@ export function poseFrame(f: FigureSpec, k: number): FigureFrame {
       const el = add(J.sh, V(o.arm2[0], 20)), ha = add(el, V(o.arm2[1], 18));
       J.lines.push([J.sh, el, ha]);
     }
-    // A rigid bar from a fixed point to a joint, e.g. a landmine or T-bar pivoting on the floor
-    if (o.rod) { const h = J[o.to || "ha"]; light.push({ kind: "line", x1: o.rod[0], y1: o.rod[1], x2: h[0].toFixed(1), y2: h[1].toFixed(1), width: 2.5 }); }
+    // A rigid bar from a fixed point to a joint (`rdx`: that much beside it, e.g. a pad on the side of the head), e.g. a
+    // landmine or T-bar pivoting on the floor
+    if (o.rod) { const h = J[o.to || "ha"], x = h[0] + (o.rdx || 0); light.push({ kind: "line", x1: o.rod[0], y1: o.rod[1], x2: x.toFixed(1), y2: h[1].toFixed(1), width: 2.5 }); }
     if (o.pad) { const h = J[o.pad]; light.push({ kind: "circle", cx: h[0] + (o.dx || 0), cy: h[1] + (o.dy || 0), r: o.r || 2.6, ...(o.hi ? { hi: true } : {}) }); }
     // A pad or sled that moves with a body segment: a line parallel to joint a → joint b, `off` to the side (+ = behind
     // a side-view torso, i.e. to the left of a → b), stretched `ext` [before a, past b]; e.g. a hack squat's back pad

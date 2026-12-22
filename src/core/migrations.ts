@@ -1025,6 +1025,33 @@ export const MIGRATIONS: Migration[] = [
     id: "2026-12-22-glute-ham-raise-ghd",
     run: (d) => replaceAppFigures(d, { "glute-ham-raise": { was: ["9wgbef"], figure: buildFigure("glute-ham-raise") as Exercise["figure"] } }),
   },
+  {
+    // Dec 22 2026 (Leo: no missing or floating equipment): the inverted rows get their rack upright, the seated barbell
+    // twist its bar, the landmine rotation its landmine, the incline side-lying raise its incline bench
+    id: "2026-12-22-figure-equipment",
+    run(d) {
+      const list: [string, string, string, string, FigureAdjust][] = [
+        ["inverted-row", "gwlu3b", "row-inverted", "bodyweight", {}],
+        ["inverted-row-with-straps", "j6wbh3", "row-inverted-straps", "bodyweight", {}],
+        ["seated-barbell-twist", "joz0bc", "trunk-rotation-bar-seated", "barbell", { seated: true }],
+        ["landmine-180s", "lk7h17", "landmine-rotation", "plateMachine", {}],
+        ["one-arm-incline-lateral-raise", "12jcewa", "lateral-raise-lying-incline", "dumbbell", {}],
+      ];
+      return replaceAppFigures(d, Object.fromEntries(list.map(([id, was, t, eq, adj]) => [id, { was: [was], figure: withPlates(buildFigure(t, adj), eq) as Exercise["figure"] }])));
+    },
+  },
+  {
+    // Dec 22 2026 (Leo: a machine, not a cable): the neck machines press a pad on a lever
+    id: "2026-12-22-neck-machine-lever",
+    run(d) {
+      const list: [string, string, string, FigureAdjust][] = [
+        ["machine-neck-flexion", "1595g9n", "neck-flexion", { seated: true }],
+        ["machine-neck-extension", "o51olo", "neck-extension", { seated: true }],
+        ["machine-neck-side-bend", "ysx285", "neck-side-bend-seated", {}],
+      ];
+      return replaceAppFigures(d, Object.fromEntries(list.map(([id, was, t, adj]) => [id, { was: [was], figure: withPlates(buildFigure(t, adj), "plateMachine") as Exercise["figure"] }])));
+    },
+  },
 ];
 
 /** Built-in exercise fields as [fingerprint of an earlier app value, new value] (seed/builtin-updates.json,
