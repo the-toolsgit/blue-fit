@@ -1020,6 +1020,11 @@ export const MIGRATIONS: Migration[] = [
     id: "2026-12-22-lean-away-db-no-cable",
     run: (d) => replaceAppFigures(d, { "lean-away-dumbbell-lateral-raise": { was: ["wfl8v1"], figure: withPlates(buildFigure("lateral-raise-lean-away", { equipmentProp: "db" }), "dumbbell") as Exercise["figure"] } }),
   },
+  {
+    // Dec 22 2026 (Leo): the glute-ham raise is drawn on its GHD machine (it was the Nordic curl on the floor)
+    id: "2026-12-22-glute-ham-raise-ghd",
+    run: (d) => replaceAppFigures(d, { "glute-ham-raise": { was: ["9wgbef"], figure: buildFigure("glute-ham-raise") as Exercise["figure"] } }),
+  },
 ];
 
 /** Built-in exercise fields as [fingerprint of an earlier app value, new value] (seed/builtin-updates.json,

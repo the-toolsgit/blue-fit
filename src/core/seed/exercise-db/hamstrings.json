@@ -210,7 +210,7 @@
   "defaultRestSec": 120,
   "incrementLb": 5,
   "bodyRegion": "lower",
-  "figureTemplate": "nordic",
+  "figureTemplate": "glute-ham-raise",
   "source": {
    "db": "free-exercise-db",
    "id": "Glute_Ham_Raise"

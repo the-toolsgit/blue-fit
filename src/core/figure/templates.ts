@@ -260,6 +260,9 @@ export const TEMPLATES: Record<string, Template> = {
   "leg-curl-lying": T({ base: { hx: 58, hy: 67, t: 90, th: -90, ua: 10, fa: 80 }, A: { sh: -90 }, B: { sh: -215 }, props: [{ line: [8, 75, 106, 75] }, { line: [30, 75, 30, 104] }, { line: [90, 75, 90, 104] }, { pad: "an" }] }, { joint: "an", dir: "up" }, "none"),
   "leg-curl-seated": T({ base: { hx: 45, hy: 72, t: 15, th: 90, ua: 20, fa: 40 }, A: { sh: 85 }, B: { sh: -15 }, props: [{ line: [36, 75, 66, 75] }, { line: [50, 67, 70, 67] }, { line: [52, 75, 52, 104] }, { pad: "an" }] }, { joint: "an", dir: "toward" }, "none"),
   nordic: T({ base: { sh: -90, nofoot: 1, ua: 20, fa: 120 }, A: { hx: 42, hy: 78, th: 0, t: 0 }, B: { hx: 65.2, hy: 95.8, th: -75, t: 75 }, props: [{ line: [18, 104, 30, 104] }] }, { joint: "sh", dir: "down" }, "none"),
+  // Glute-ham raise on a GHD (Leo, Dec 22 2026: the machine, not the floor): knees just behind the round thigh pad,
+  // feet against the foot plate under the ankle roller; same motion as the Nordic curl, raised to the machine
+  "glute-ham-raise": T({ base: { sh: -90, nofoot: 1, ua: 20, fa: 120 }, A: { hx: 42, hy: 48, th: 0, t: 0 }, B: { hx: 65.2, hy: 65.8, th: -75, t: 75 }, props: [{ pad: "kn", dx: 4, dy: 3.5, r: 4 }, { pad: "an", dy: -3, r: 2.6 }, { line: [14, 62, 14, 80] }, { line: [14, 80, 14, 104] }, { line: [46, 80, 46, 104] }, { line: [14, 88, 46, 88] }, { line: [8, 104, 52, 104] }] }, { joint: "sh", dir: "down" }, "none"),
   "good-morning": T({ base: { anchor: 1, ax: 60, ua: -25, fa: 150 }, A: { th: 12, sh: -4, t: 0 }, B: { th: 22, sh: 2, t: 78 }, props: [{ pad: "sh", r: 3 }] }, { joint: "sh", dir: "down" }, "none"),
   // ── Glutes ──
   // Shoulder blades stay on the bench edge, feet planted; hips low → body level; the load on the hips, hands on it
