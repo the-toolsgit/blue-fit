@@ -244,6 +244,9 @@ export const TEMPLATES: Record<string, Template> = {
   "hack-squat": T({ base: { t: -45, ua: 60, fa: 223 }, A: { hx: 48.4, hy: 46 }, B: { hx: 64.4, hy: 62.1 }, props: [{ foot: [84, 76], kd: 135, toe: 110 },
     ln(12, 25.2, 66, 79.2), ln(12, 25.2, 12, 104), ln(66, 79.2, 66, 104), ln(66, 79.2, 82.6, 78.1), ln(82.6, 78.1, 94.8, 73.7, 3), ln(90, 75.6, 90, 104),
     { along: ["hip", "sh"], off: 3, ext: [6, 2] }, { along: ["hip", "sh"], off: 7.3, ext: [-37, 18] }, { pad: "sh", dx: 2.1, dy: -2.1, r: 3 }] }, { joint: "hip", dir: "down" }, "none"),
+  // Pendulum squat (Leo, Dec 22 2026: not the hack squat's sled): shoulders under the pads of a long lever that swings
+  // from a pivot on the frame behind; the back pad rides with the torso. Pivot placed so the lever keeps its length.
+  "pendulum-squat": T({ base: { anchor: 1, ax: 60, ua: -25, fa: 150 }, A: { th: 0, sh: 0, t: 6 }, B: { th: 100, sh: -38, t: 22 }, props: [{ line: [14, 40.9, 14, 104] }, { line: [6, 104, 22, 104] }, { rod: [14, 40.9], to: "sh" }, { along: ["hip", "sh"], off: 3, ext: [-2, 2] }, { pad: "sh", r: 3 }] }, { joint: "hip", dir: "down" }, "none"),
   "leg-press": T({ base: { hx: 40, hy: 80, t: -45, ua: 20, fa: 40 }, A: { th: 125, sh: 128 }, B: { th: 168, sh: 78 }, props: [ln(42.5, 86, 12, 55.5, 3), ln(42, 86, 42, 104), { pad: "ha", r: 2.2 },
     ln(57.4, 72.5, 93.2, 40.5), ln(93.2, 40.5, 93.2, 104), ln(57.4, 72.5, 57.4, 104), { foot: [72.8, 50.7, 59.4, 62.7], kd: 222, toe: 222 }, { along: ["an", "toe"], off: -1.8, ext: [6, 4] }] }, { joint: "an", dir: "toward" }, "none"),
   lunge: { ...T({ base: { anchor: 1, ax: 72 }, A: { th: 39.6, sh: 11.8, t: 2 }, B: { th: 87.4, sh: -4.9, t: 6 }, props: [{ leg2: [30, 100], kd: 0, toe: 120 }] }, { joint: "hip", dir: "down" }, "db"), backBar: true },

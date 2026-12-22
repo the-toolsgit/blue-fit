@@ -1052,6 +1052,11 @@ export const MIGRATIONS: Migration[] = [
       return replaceAppFigures(d, Object.fromEntries(list.map(([id, was, t, adj]) => [id, { was: [was], figure: withPlates(buildFigure(t, adj), "plateMachine") as Exercise["figure"] }])));
     },
   },
+  {
+    // Dec 22 2026 (Leo): the pendulum squat has its own machine (it was drawn as the hack squat)
+    id: "2026-12-22-pendulum-squat",
+    run: (d) => replaceAppFigures(d, { "pendulum-squat": { was: ["1n747o8"], figure: withPlates(buildFigure("pendulum-squat"), "plateMachine") as Exercise["figure"] } }),
+  },
 ];
 
 /** Built-in exercise fields as [fingerprint of an earlier app value, new value] (seed/builtin-updates.json,
