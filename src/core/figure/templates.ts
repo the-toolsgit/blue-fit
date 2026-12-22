@@ -174,7 +174,7 @@ export const TEMPLATES: Record<string, Template> = {
   "reverse-fly-cable-both": T({ v: "f", base: {}, A: { ua: 105, fa: 105, al: -0.6, fl: -0.6 }, B: { ua: 90, fa: 90, al: 1, fl: 1 }, props: [tower(12), tower(108), { cable: [12, 24], to: "haR" }, { cable: [108, 24], to: "haL" }] }, { joint: "haR", dir: "away" }, "none"),
   "reverse-fly-cable": T({ v: "f", base: { L: { ua: 4, fa: 4 }, ua: 90, fa: 90 }, A: { al: -0.55, fl: -0.55 }, B: { al: 1, fl: 1 }, props: [tower(12), { cable: [12, 24], to: "haR" }] }, { joint: "haR", dir: "away" }, "none"),
   "reverse-fly-bent": { ...T({ base: { hx: 46, hy: 58, t: 70, th: 14, sh: -8 }, A: { ua: 0, fa: 0 }, B: { ua: -80, fa: -80 }, props: [] }, { joint: "ha", dir: "up" }, "db", [80, 104]) },
-  "face-pull": T({ base: { hx: 48, th: 4, sh: -3 }, A: { t: 0, ua: 95, fa: 95, al: 1, fl: 1 }, B: { t: 0, ua: 92, al: 0.3, fa: 168, fl: 0.75 }, props: [{ line: [110, -16, 110, 104] }, { line: [100, 104, 116, 104] }, { line: [104, -16, 110, -16] }, { cable: [106, 16], to: "ha" }] }, { joint: "ha", dir: "toward" }, "none"),
+  "face-pull": T({ base: { hx: 48, th: 4, sh: -3 }, A: { t: 0, ua: 95, fa: 95, al: 1, fl: 1 }, B: { t: 0, ua: 92, al: 0.3, fa: 168, fl: 0.75 }, props: [{ line: [110, -16, 110, 104] }, { line: [100, 104, 116, 104] }, { line: [104, -16, 110, -16] }, { cable: [110, 16], to: "ha" }] }, { joint: "ha", dir: "toward" }, "none"),
   "kelso-shrug": T({ base: { hx: 46, hy: 59, t: 42, th: 10, sh: -6, ua: 35, fa: 35 }, A: { sb: 0, tq: 0 }, B: { sb: -4, tq: 1 }, props: [{ line: [56, 63, 78, 41] }, { trap: true }] }, { joint: "ha", dir: "toward" }, "db"),
   "y-raise": T({ v: "f", base: { L: { ua: 4, fa: 4 } }, A: { ua: 15, fa: 15 }, B: { ua: 155, fa: 155 }, props: [tower(114), { cable: [114, 104], to: "haR" }] }, { joint: "haR", dir: "up" }, "none"),
   // One arm, cable across the body (One-arm Cable Y-Raise, Dec 10 2026): the tower on the far side
@@ -224,7 +224,7 @@ export const TEMPLATES: Record<string, Template> = {
   // Behind the head: upper arms angled back, the bar goes past the top of the head
   "skullcrusher-behind": T({ base: { hx: 74, hy: 72, t: -90, th: 70, sh: 0, ua: 215 }, A: { fa: 215 }, B: { fa: 335 }, props: [{ line: [32, 80, 86, 80] }, { line: [48, 80, 48, 104] }] }, { joint: "ha", dir: "down" }, "bar", [6, 96]),
   "skullcrusher-incline": T({ base: { hx: 58, hy: 78, t: -55, th: 80, sh: 0, ua: 200 }, A: { fa: 200 }, B: { fa: 350 }, props: [{ line: [56, 84, 26, 64] }, { line: [52, 82, 72, 82] }] }, { joint: "ha", dir: "down" }, "bar"),
-  "kickback-standing": { ...T({ base: { hx: 66, hy: 58, t: -12, th: 12, sh: 12, ua: -15 }, A: { fa: 80 }, B: { fa: -15 }, props: [{ line: [94, -14, 94, 104] }, { arm2: [106, 106] }] }, { joint: "ha", dir: "toward" }, "cable", [92, -8]), post: false },
+  "kickback-standing": { ...T({ base: { hx: 66, hy: 58, t: -12, th: 12, sh: 12, ua: -15 }, A: { fa: 80 }, B: { fa: -15 }, props: [{ line: [94, -14, 94, 104] }, { arm2: [106, 106] }] }, { joint: "ha", dir: "toward" }, "cable", [94, -8]), post: false },
   "kickback-bent": T({ base: { hx: 46, hy: 58, t: 60, th: 14, sh: -8, ua: -80 }, A: { fa: 0 }, B: { fa: -80 }, props: [] }, { joint: "ha", dir: "toward" }, "db", [100, 100]),
   // ── Quads ──
   squat: T({ base: { anchor: 1, ax: 60, ua: -25, fa: 150 }, A: { th: 0, sh: 0, t: 8 }, B: { th: 95, sh: -32, t: 40 }, props: [{ pad: "sh", r: 3 }] }, { joint: "hip", dir: "down" }, "none"),
@@ -645,6 +645,8 @@ export function buildFigure(templateId: string, adj: FigureAdjust = {}): FigureS
   }
   // Bar on the upper back (squat style): hands up beside the shoulders
   const prop = adj.equipmentProp ?? t.prop;
+  // A dumbbell or kettlebell version of a cable template has no cable (Leo, Dec 22 2026: no made-up equipment)
+  if (prop === "db" || prop === "kb") for (let i = props.length; i--;) if (props[i].cable) props.splice(i, 1);
   if (t.backBar && prop === "bar") {
     for (const q of [A, B]) { delete q.ua; delete q.fa; }
     for (let i = props.length; i--;) if (props[i].hold || props[i].db) props.splice(i, 1);

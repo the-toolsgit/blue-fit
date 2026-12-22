@@ -987,6 +987,39 @@ export const MIGRATIONS: Migration[] = [
       return replaceAppFigures(d, Object.fromEntries(list.map(([id, was, t, adj]) => [id, { was: [was], figure: withPlates(buildFigure(t, adj), "cable") as Exercise["figure"] }])));
     },
   },
+  {
+    // Dec 22 2026 (Leo): a pulley drawn floating beside its tower (face pull, standing kickback) moves onto the tower.
+    // Built-in exercises only; a pulley more than 6 units from any tower is left as it is.
+    id: "2026-12-22-pulley-onto-tower",
+    run(d) {
+      let changed = false;
+      const exercises = d.exercises.map((e) => {
+        if (e.isCustom || !e.figure?.props) return e;
+        const props = e.figure.props as Record<string, unknown>[];
+        const cols = props.flatMap((q) => { const l = q.line as number[] | undefined; return l && Math.abs(l[0] - l[2]) < 0.5 ? [l] : []; });
+        let moved = false;
+        const next = props.map((q) => {
+          const c = q.cable as number[] | undefined;
+          if (!c) return q;
+          const [x, y] = c, spans = (l: number[]) => Math.min(l[1], l[3]) <= y + 0.5 && Math.max(l[1], l[3]) >= y - 0.5;
+          if (cols.some((l) => Math.abs(l[0] - x) < 0.5 && spans(l))) return q;
+          const near = cols.find((l) => spans(l) && Math.abs(l[0] - x) <= 6);
+          if (!near) return q;
+          moved = true;
+          return { ...q, cable: [near[0], y] };
+        });
+        if (!moved) return e;
+        changed = true;
+        return { ...e, figure: { ...e.figure, props: next } as Exercise["figure"] };
+      });
+      return changed ? { ...d, exercises } : null;
+    },
+  },
+  {
+    // Dec 22 2026 (Leo: no made-up equipment): the lean-away dumbbell lateral raise drew a cable from the post.
+    id: "2026-12-22-lean-away-db-no-cable",
+    run: (d) => replaceAppFigures(d, { "lean-away-dumbbell-lateral-raise": { was: ["wfl8v1"], figure: withPlates(buildFigure("lateral-raise-lean-away", { equipmentProp: "db" }), "dumbbell") as Exercise["figure"] } }),
+  },
 ];
 
 /** Built-in exercise fields as [fingerprint of an earlier app value, new value] (seed/builtin-updates.json,
