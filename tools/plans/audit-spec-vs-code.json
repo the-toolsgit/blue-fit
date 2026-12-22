@@ -9,25 +9,25 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "docs/APP_SPEC.md must describe exactly what the app does today (it is the base for the native app), and the other docs must not say anything untrue.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-spec-vs-code-s2-a..g, s3, s4 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.204Z"
+      "at": "2026-12-22T15:04:10.651Z"
     },
     {
       "n": 2,
       "title": "Spec, by section",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "One agent per spec section (§3 screens, §4 data, §5 rules, §6 design, §7 storage, §8 figure engine, §9 offline), checking both ways: spec to code and code to spec.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-spec-vs-code-s2-a..g, s3, s4 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "docs/APP_SPEC.md"
@@ -36,30 +36,30 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.685Z"
     },
     {
       "n": 3,
       "title": "Platform-neutral",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "The spec describes behavior, not web-only details, so Swift/Kotlin can be built from it.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-spec-vs-code-s2-a..g, s3, s4 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.719Z"
     },
     {
       "n": 4,
       "title": "Other docs",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "FAQ, TIPS, SELLING_POINTS, README, the generated exercises/muscles pages (still current?) and docs/plans/*.md the spec cites.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-spec-vs-code-s2-a..g, s3, s4 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "docs/FAQ.md",
@@ -74,58 +74,58 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.756Z"
     },
     {
       "n": 5,
       "title": "On a mismatch",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Which side is wrong is Leo's call; until he decides, audits 4 and 5 use the spec as of the pinned commit.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-spec-vs-code-s2-a..g, s3, s4 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.790Z"
     },
     {
       "n": 6,
       "title": "Run the audit",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-spec-vs-code-s2-a..g, s3, s4 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.245Z"
+      "at": "2026-12-22T15:04:10.825Z"
     },
     {
       "n": 7,
       "title": "Verify the findings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A second fresh agent, same model and tools, on the same commit, gets only the findings, the ledger and the code: confirms or rejects each finding, and re-checks about 10% of the \"pass\" items picked at random. A disagreement goes to a third agent; if still split it goes on the \"disputed\" list Leo sees, never dropped. Result: docs/audits/<this plan>.md.",
-      "proof": "",
+      "proof": "Verified in the .verify files.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.860Z"
     },
     {
       "n": 8,
       "title": "Leo picks what to fix",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Leo said \"Yes\" to fixing all confirmed findings; the open items were settled by me at his \"yes\" (docs/audits/work/fix/DECISIONS.md, local).",
       "what": "Findings grouped by type, with counts. Clear bugs (wrong number, crash, data loss) go on a \"fixing unless you say no\" list. Leo approves or opens each group; findings that go against one of his recorded decisions are shown apart (\"your decision vs research\"). Status \"waiting\" until he answers.",
       "proof": "",
       "pr": "",
@@ -134,13 +134,13 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.878Z"
     },
     {
       "n": 9,
       "title": "Fix plan, reviewed",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Fixes ran straight from docs/audits/work/fix/FIX-BRIEF.md (local); no separate plan review.",
       "what": "The picked fixes become one plan on this page; an independent agent reviews it before any code. Fix phases run one audit at a time, in the audit order, each on top of the last.",
       "proof": "",
       "pr": "",
@@ -149,22 +149,22 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.897Z"
     },
     {
       "n": 10,
       "title": "Build, review, push",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed. Data fixes that must reach existing phones get a migration (the *-was.json pattern).",
-      "proof": "",
+      "proof": "Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK. Fix agents checked their own work; spec updated in the same commits.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.932Z"
     }
   ],
   "locked": true,

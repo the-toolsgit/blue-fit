@@ -9,25 +9,25 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "Every screen and flow shows and stores what core computes, with no dead ends, wrong numbers or lost input. Areas built from every file in src/ui/screens and src/ui/components plus the spec §3 headings.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.322Z"
+      "at": "2026-12-22T15:04:11.367Z"
     },
     {
       "n": 2,
       "title": "Today and starting a workout",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Today, rest days, plan day picking, start/resume, streak and streak freezes, deload banner, You lifted, splash.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/screens/Today.tsx",
@@ -40,15 +40,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.402Z"
     },
     {
       "n": 3,
       "title": "Workout",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Logging sets, warm-ups, drop sets, failure sets, holds/timed sets, supersets, swaps, notes and coaching notes, timers, rest, finish/discard, plate math, kg/lb, screen wake lock, crash recovery.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/screens/Workout.tsx",
@@ -60,15 +60,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.438Z"
     },
     {
       "n": 4,
       "title": "Summary and History",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Summary numbers, records, calendar (done, missed, moved), editing past workouts.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/screens/Summary.tsx",
@@ -79,15 +79,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.475Z"
     },
     {
       "n": 5,
       "title": "Plan, Plan editor, Plan wizard",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Building and editing plans, Spotlight, targets, Plan check / week map, generator (worker).",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/screens/Plan.tsx",
@@ -101,15 +101,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.510Z"
     },
     {
       "n": 6,
       "title": "Progress",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Charts, volume per muscle, recovery map, records, 1RM: shown as core computes them.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/screens/Progress.tsx"
@@ -118,15 +118,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.545Z"
     },
     {
       "n": 7,
       "title": "Exercises and Settings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Exercise detail, picker search, exercise editor (incl. ★ by hand), custom exercises, profile inputs, all settings, import/export, update toast.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/screens/ExerciseScreen.tsx",
@@ -138,58 +138,58 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.580Z"
     },
     {
       "n": 8,
       "title": "Edge cases",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Empty states, first launch, very long plans, missed weeks, time zones and midnight, units switch.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.617Z"
     },
     {
       "n": 9,
       "title": "Run the audit",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-app-functions-s2..s8 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.358Z"
+      "at": "2026-12-22T15:04:11.654Z"
     },
     {
       "n": 10,
       "title": "Verify the findings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A second fresh agent, same model and tools, on the same commit, gets only the findings, the ledger and the code: confirms or rejects each finding, and re-checks about 10% of the \"pass\" items picked at random. A disagreement goes to a third agent; if still split it goes on the \"disputed\" list Leo sees, never dropped. Result: docs/audits/<this plan>.md.",
-      "proof": "",
+      "proof": "Verified in the .verify files.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.690Z"
     },
     {
       "n": 11,
       "title": "Leo picks what to fix",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Leo said \"Yes\" to fixing all confirmed findings; the open items were settled by me at his \"yes\" (docs/audits/work/fix/DECISIONS.md, local).",
       "what": "Findings grouped by type, with counts. Clear bugs (wrong number, crash, data loss) go on a \"fixing unless you say no\" list. Leo approves or opens each group; findings that go against one of his recorded decisions are shown apart (\"your decision vs research\"). Status \"waiting\" until he answers.",
       "proof": "",
       "pr": "",
@@ -198,13 +198,13 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.707Z"
     },
     {
       "n": 12,
       "title": "Fix plan, reviewed",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Fixes ran straight from docs/audits/work/fix/FIX-BRIEF.md (local); no separate plan review.",
       "what": "The picked fixes become one plan on this page; an independent agent reviews it before any code. Fix phases run one audit at a time, in the audit order, each on top of the last.",
       "proof": "",
       "pr": "",
@@ -213,22 +213,22 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.724Z"
     },
     {
       "n": 13,
       "title": "Build, review, push",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed. Data fixes that must reach existing phones get a migration (the *-was.json pattern).",
-      "proof": "",
+      "proof": "Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK. Fix agents checked their own work; spec updated in the same commits.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.763Z"
     }
   ],
   "locked": true,

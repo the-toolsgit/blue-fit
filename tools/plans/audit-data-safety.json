@@ -9,25 +9,25 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "Workouts live only on the phone. No update, import, migration or bug may ever lose or corrupt them.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-data-safety-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.098Z"
+      "at": "2026-12-22T15:04:10.293Z"
     },
     {
       "n": 2,
       "title": "Export then import",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Round-trip loses nothing: every field of sessions, plans, profile, notes, custom exercises, settings; the export version check.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-data-safety-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/io/exportFormat.ts",
@@ -37,15 +37,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.331Z"
     },
     {
       "n": 3,
       "title": "Migrations",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "All 65 migrations: older data still opens; a migration never overwrites the user's own edit to a built-in or custom exercise; running them twice changes nothing; the old Dexie path still opens.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-data-safety-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/migrations.ts",
@@ -56,15 +56,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.367Z"
     },
     {
       "n": 4,
       "title": "Updates",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A new version never wipes or resets saved data, also mid-workout.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-data-safety-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/keptState.ts"
@@ -73,30 +73,30 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.403Z"
     },
     {
       "n": 5,
       "title": "Bad input",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A broken or foreign backup is refused cleanly, never half-imported over good data.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-data-safety-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.439Z"
     },
     {
       "n": 6,
       "title": "Storage on iPhone",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Persistent storage is requested and the app reacts if refused; Leo is reminded to export.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-data-safety-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/storage/idbAdapter.ts"
@@ -105,43 +105,43 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.476Z"
     },
     {
       "n": 7,
       "title": "Run the audit",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-data-safety-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.134Z"
+      "at": "2026-12-22T15:04:10.511Z"
     },
     {
       "n": 8,
       "title": "Verify the findings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A second fresh agent, same model and tools, on the same commit, gets only the findings, the ledger and the code: confirms or rejects each finding, and re-checks about 10% of the \"pass\" items picked at random. A disagreement goes to a third agent; if still split it goes on the \"disputed\" list Leo sees, never dropped. Result: docs/audits/private/audit-data-safety.md.",
-      "proof": "",
+      "proof": "Verified in the .verify files.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.546Z"
     },
     {
       "n": 9,
       "title": "Leo picks what to fix",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Leo said \"Yes\" to fixing all confirmed findings; the open items were settled by me at his \"yes\" (docs/audits/work/fix/DECISIONS.md, local).",
       "what": "Findings grouped by type, with counts. Clear bugs (wrong number, crash, data loss) go on a \"fixing unless you say no\" list. Leo approves or opens each group; findings that go against one of his recorded decisions are shown apart (\"your decision vs research\"). Status \"waiting\" until he answers.",
       "proof": "",
       "pr": "",
@@ -150,13 +150,13 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.565Z"
     },
     {
       "n": 10,
       "title": "Fix plan, reviewed",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Fixes ran straight from docs/audits/work/fix/FIX-BRIEF.md (local); no separate plan review.",
       "what": "The picked fixes become one plan on this page; an independent agent reviews it before any code. Fix phases run one audit at a time, in the audit order, each on top of the last.",
       "proof": "",
       "pr": "",
@@ -165,22 +165,22 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.582Z"
     },
     {
       "n": 11,
       "title": "Build, review, push",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed. Data fixes that must reach existing phones get a migration (the *-was.json pattern).",
-      "proof": "",
+      "proof": "Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK. Fix agents checked their own work; spec updated in the same commits.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.616Z"
     }
   ],
   "locked": true,

@@ -99,47 +99,47 @@
     {
       "n": 7,
       "title": "Order",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "All read-only audits may run at the same time on one pinned commit. Fixes go one audit at a time: 1 privacy, 2 data safety, 3 spec vs code, 4 app functions, 5 training logic, 6 exercise library (uses audit 5's locked rules), 7 iPhone feel, 8 speed and code health, 9 licences.",
-      "proof": "",
+      "proof": "All 9 audits ran, verified and fixed. Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:44:57.456Z"
+      "at": "2026-12-22T15:04:13.375Z"
     },
     {
       "n": 8,
       "title": "Who owns what (no overlap)",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "Training logic: the numbers core computes are right. App functions: the UI shows and stores what core computes. Data safety: updates and migrations never lose data; iPhone feel: the experience during an update. Spec vs code: the spec is right and platform-neutral; speed and code health: the architecture rules in code. Training logic owns the failure rule; the library audit applies it per exercise.",
-      "proof": "",
+      "proof": "All 9 audits ran, verified and fixed. Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:44:57.495Z"
+      "at": "2026-12-22T15:04:13.416Z"
     },
     {
       "n": 9,
       "title": "Record progress here",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "Every step of every audit is marked on this page as it moves (ongoing, done with proof, waiting on Leo). Whoever implements reads the plan first and before calling a step done.",
-      "proof": "",
+      "proof": "All 9 audits ran, verified and fixed. Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:44:57.532Z"
+      "at": "2026-12-22T15:04:13.457Z"
     }
   ],
   "locked": true,

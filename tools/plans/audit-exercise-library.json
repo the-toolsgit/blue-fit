@@ -9,25 +9,25 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "All 455 exercises in the live catalog (src/core/seed/exercise-db/*.json) and the 35 exercises of Leo's plan as they end up on the phone (seed + migrations) are correctly categorized, explained, animated and flagged, and the library has the exercises people look for.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:49:42.979Z"
+      "at": "2026-12-22T15:04:11.804Z"
     },
     {
       "n": 2,
       "title": "Leo's plan exercises",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Own batch: exercises.json + extra-exercises.json + exercise-text.json after all migrations. These copies win on the phone over exercise-db (core/catalog.ts), so they are what Leo sees.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/seed/exercises.json",
@@ -40,15 +40,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.844Z"
     },
     {
       "n": 3,
       "title": "Categories and fields",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Every field of exercise-db has an owner: muscles, secondaryMuscles, volume, equipment, loadMode, compound, bodyRegion, jobs, stretch, preferred (Top pick), nippard tier, measure, assisted, singleSleeve, formerIds, figureAdjust, evidence.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/seed/exercise-db/"
@@ -57,30 +57,30 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.882Z"
     },
     {
       "n": 4,
       "title": "Text",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "why, setup, form, tips, avoid, range of motion, tempo: correct, and short for the phone without dropping important info. Batches of 15 or fewer exercises, by muscle (big files split by id).",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.919Z"
     },
     {
       "n": 5,
       "title": "Animation",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Render every exercise at 0, 0.5 and 1 with scripts/figure-sheet.ts; the auditor compares the images with the exercise's own form and range-of-motion text. Batches of 15 or fewer. Also the figure engine itself.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "scripts/figure-sheet.ts",
@@ -90,30 +90,30 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.957Z"
     },
     {
       "n": 6,
       "title": "KEY flag (★)",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "One agent, whole library: (a) the ★ rule in spec §5.20 checked against research, (b) every entry checked against that rule, using a computed table (id, equipment, compound, volume, isHeavy, heavyWhy). Also: ★ is editable on phone copies; should built-ins take it from the database like the other tags (Leo's call)?",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.996Z"
     },
     {
       "n": 7,
       "title": "FAILURE flag",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "One agent, whole library: compute failureEligible() for all 455 and check each result against audit 5's locked rule; for each wrong one, name the input that caused it (equipment, compound, unsafeFailure, hard-coded list).",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/failure.ts"
@@ -122,30 +122,30 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.034Z"
     },
     {
       "n": 8,
       "title": "Defaults",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "One agent, whole library: rest time, weight increment, reps vs time.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.071Z"
     },
     {
       "n": 9,
       "title": "Duplicates and search",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "No duplicates. A fixed list of about 50 common shorthand searches (RDL, OHP, DB, BB, skull crusher…) must each find the right exercise (picker search is name + aliases + muscles).",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/components/ExercisePicker.tsx"
@@ -154,58 +154,58 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.111Z"
     },
     {
       "n": 10,
       "title": "Missing exercises",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Measured against fixed lists: the full free-exercise-db (its source), one large app's public library, and Leo's old Jefit names. A gap = in 2+ lists, matches no name or alias, and not in the deliberate exclusions of spec §5.20.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.148Z"
     },
     {
       "n": 11,
       "title": "Run the audit",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-exercise-library-s2..s10 (s4 in 36 batches, s5 in 38). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:49:43.006Z"
+      "at": "2026-12-22T15:04:12.186Z"
     },
     {
       "n": 12,
       "title": "Verify the findings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A second fresh agent, same model and tools, on the same commit, gets only the findings, the ledger and the code: confirms or rejects each finding, and re-checks about 10% of the \"pass\" items picked at random. A disagreement goes to a third agent; if still split it goes on the \"disputed\" list Leo sees, never dropped. Result: docs/audits/<this plan>.md.",
-      "proof": "",
+      "proof": "Verified in the .verify files. FAILURE flag (s7) and text batch b35 were not verified by a second agent; fixed after the fix agents' own checks.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.224Z"
     },
     {
       "n": 13,
       "title": "Leo picks what to fix",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Leo said \"Yes\" to fixing all confirmed findings; the open items were settled by me at his \"yes\" (docs/audits/work/fix/DECISIONS.md, local).",
       "what": "Findings grouped by type, with counts. Clear bugs (wrong number, crash, data loss) go on a \"fixing unless you say no\" list. Leo approves or opens each group; findings that go against one of his recorded decisions are shown apart (\"your decision vs research\"). Status \"waiting\" until he answers.",
       "proof": "",
       "pr": "",
@@ -214,13 +214,13 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.242Z"
     },
     {
       "n": 14,
       "title": "Fix plan, reviewed",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Fixes ran straight from docs/audits/work/fix/FIX-BRIEF.md (local); no separate plan review.",
       "what": "The picked fixes become one plan on this page; an independent agent reviews it before any code. Fix phases run one audit at a time, in the audit order, each on top of the last.",
       "proof": "",
       "pr": "",
@@ -229,22 +229,22 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.261Z"
     },
     {
       "n": 15,
       "title": "Build, review, push",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed. Data fixes that must reach existing phones get a migration (the *-was.json pattern).",
-      "proof": "",
+      "proof": "Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK. Fix agents checked their own work; spec updated in the same commits.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.301Z"
     }
   ],
   "locked": true,

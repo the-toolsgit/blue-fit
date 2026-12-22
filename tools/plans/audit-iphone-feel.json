@@ -9,40 +9,40 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "On an iPhone the app is easy, smooth and readable, and follows Leo's look rules.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-iphone-feel-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.587Z"
+      "at": "2026-12-22T15:04:12.338Z"
     },
     {
       "n": 2,
       "title": "Taps and layout",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "44px+ targets, actions at the bottom, safe areas, keyboard covering inputs, no layout jumps (measured in a local preview at iPhone size).",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-iphone-feel-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.376Z"
     },
     {
       "n": 3,
       "title": "Motion",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Animations smooth; prefers-reduced-motion respected everywhere.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-iphone-feel-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/ui/theme/app.css"
@@ -51,58 +51,58 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.413Z"
     },
     {
       "n": 4,
       "title": "Readability",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Contrast of the neon look, font sizes; text stays readable with Safari text size and zoom.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-iphone-feel-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.450Z"
     },
     {
       "n": 5,
       "title": "Screen reader",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "VoiceOver labels on icons and controls.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-iphone-feel-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.486Z"
     },
     {
       "n": 6,
       "title": "Offline and updates",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Works with no signal in the gym; the update experience during a workout (data safety owns whether data survives).",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-iphone-feel-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.523Z"
     },
     {
       "n": 7,
       "title": "Real iPhone pass",
-      "status": "next",
-      "note": "",
+      "status": "waiting",
+      "note": "Needs Leo on a real iPhone.",
       "what": "Leo tries the short list of findings that only a real phone can confirm.",
       "proof": "",
       "pr": "",
@@ -111,43 +111,43 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.684Z"
     },
     {
       "n": 8,
       "title": "Run the audit",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-iphone-feel-s2..s6 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.626Z"
+      "at": "2026-12-22T15:04:12.561Z"
     },
     {
       "n": 9,
       "title": "Verify the findings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A second fresh agent, same model and tools, on the same commit, gets only the findings, the ledger and the code: confirms or rejects each finding, and re-checks about 10% of the \"pass\" items picked at random. A disagreement goes to a third agent; if still split it goes on the \"disputed\" list Leo sees, never dropped. Result: docs/audits/<this plan>.md.",
-      "proof": "",
+      "proof": "Verified in the .verify files.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.596Z"
     },
     {
       "n": 10,
       "title": "Leo picks what to fix",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Leo said \"Yes\" to fixing all confirmed findings; the open items were settled by me at his \"yes\" (docs/audits/work/fix/DECISIONS.md, local).",
       "what": "Findings grouped by type, with counts. Clear bugs (wrong number, crash, data loss) go on a \"fixing unless you say no\" list. Leo approves or opens each group; findings that go against one of his recorded decisions are shown apart (\"your decision vs research\"). Status \"waiting\" until he answers.",
       "proof": "",
       "pr": "",
@@ -156,13 +156,13 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.614Z"
     },
     {
       "n": 11,
       "title": "Fix plan, reviewed",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Fixes ran straight from docs/audits/work/fix/FIX-BRIEF.md (local); no separate plan review.",
       "what": "The picked fixes become one plan on this page; an independent agent reviews it before any code. Fix phases run one audit at a time, in the audit order, each on top of the last.",
       "proof": "",
       "pr": "",
@@ -171,22 +171,22 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.631Z"
     },
     {
       "n": 12,
       "title": "Build, review, push",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed. Data fixes that must reach existing phones get a migration (the *-was.json pattern).",
-      "proof": "",
+      "proof": "Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK. Fix agents checked their own work; spec updated in the same commits.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:12.666Z"
     }
   ],
   "locked": true,

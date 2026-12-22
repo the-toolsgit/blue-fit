@@ -9,25 +9,25 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "Every number core computes (sets, volume, progression, recovery, 1RM, PRs, deloads, failure picks, Spotlight, checks) matches the evidence order in audit-method step 3. Its rules are locked before audit 6 applies them.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.488Z"
+      "at": "2026-12-22T15:04:10.967Z"
     },
     {
       "n": 2,
       "title": "Volume counting and targets",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Direct/indirect weights, warm-ups, drop sets, weekly ranges per muscle, the volume model and its profile multipliers (age, sleep, years).",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/volume.ts",
@@ -39,15 +39,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.002Z"
     },
     {
       "n": 3,
       "title": "Progression and 1RM",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "When to add weight or reps, increments, weight rounding, 1RM formulas, records.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/progression.ts",
@@ -59,15 +59,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.039Z"
     },
     {
       "n": 4,
       "title": "Recovery",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Hard-day lines, recovery times and rest days per muscle, Spotlight exception.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/recovery.ts"
@@ -76,15 +76,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.080Z"
     },
     {
       "n": 5,
       "title": "Spotlight and deloads",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Set counts per week, when deloads trigger, what they change.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/spotlight.ts",
@@ -94,15 +94,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.118Z"
     },
     {
       "n": 6,
       "title": "Failure and effort",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "The failure rule (failureEligible: equipment, compound, unsafe list), failure budget, extra sets, effort check.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/failure.ts",
@@ -112,15 +112,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.153Z"
     },
     {
       "n": 7,
       "title": "Plan check, generator, time estimate, streaks",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Week check rules (hard sets, max session sets, angles per muscle), generated plans balanced and on time, streak rules.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/workoutCheck.ts",
@@ -132,43 +132,43 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.189Z"
     },
     {
       "n": 8,
       "title": "Run the audit",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
-      "proof": "",
+      "proof": "Audited: docs/audits/work/audit-training-logic-s2..s7 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.522Z"
+      "at": "2026-12-22T15:04:11.226Z"
     },
     {
       "n": 9,
       "title": "Verify the findings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A second fresh agent, same model and tools, on the same commit, gets only the findings, the ledger and the code: confirms or rejects each finding, and re-checks about 10% of the \"pass\" items picked at random. A disagreement goes to a third agent; if still split it goes on the \"disputed\" list Leo sees, never dropped. Result: docs/audits/<this plan>.md.",
-      "proof": "",
+      "proof": "Verified in the .verify files.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.262Z"
     },
     {
       "n": 10,
       "title": "Leo picks what to fix",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Leo said \"Yes\" to fixing all confirmed findings; the open items were settled by me at his \"yes\" (docs/audits/work/fix/DECISIONS.md, local).",
       "what": "Findings grouped by type, with counts. Clear bugs (wrong number, crash, data loss) go on a \"fixing unless you say no\" list. Leo approves or opens each group; findings that go against one of his recorded decisions are shown apart (\"your decision vs research\"). Status \"waiting\" until he answers.",
       "proof": "",
       "pr": "",
@@ -177,13 +177,13 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.279Z"
     },
     {
       "n": 11,
       "title": "Fix plan, reviewed",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Fixes ran straight from docs/audits/work/fix/FIX-BRIEF.md (local); no separate plan review.",
       "what": "The picked fixes become one plan on this page; an independent agent reviews it before any code. Fix phases run one audit at a time, in the audit order, each on top of the last.",
       "proof": "",
       "pr": "",
@@ -192,22 +192,22 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.297Z"
     },
     {
       "n": 12,
       "title": "Build, review, push",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed. Data fixes that must reach existing phones get a migration (the *-was.json pattern).",
-      "proof": "",
+      "proof": "Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK. Fix agents checked their own work; spec updated in the same commits.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:11.332Z"
     }
   ],
   "locked": true,

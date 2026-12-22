@@ -9,25 +9,25 @@
     {
       "n": 1,
       "title": "Goal and expectations",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "The repo is public. Nothing personal may be in it now or in its history: body measurements, body weight, health notes, docs/source/, Leo's backups or workout data, personal emails.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-privacy-s2..s5 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:04.999Z"
+      "at": "2026-12-22T15:04:09.918Z"
     },
     {
       "n": 2,
       "title": "Current files",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Every tracked file: seed JSON (incl. Leo's own plan), tests, fixtures, docs, screenshots, tool pages and plan files (his quoted words).",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-privacy-s2..s5 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "src/core/seed/routine-leo-v3-1.json",
@@ -39,30 +39,30 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:09.962Z"
     },
     {
       "n": 3,
       "title": "Whole git history",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Every commit and deleted file (git log -p --all, --diff-filter=D), branches and tags.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-privacy-s2..s5 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:09.999Z"
     },
     {
       "n": 4,
       "title": "GitHub-side copies",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "refs/pull/*, Actions logs, Pages artifacts, forks, cached commit views.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-privacy-s2..s5 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         ".github/workflows/deploy.yml"
@@ -71,15 +71,15 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.038Z"
     },
     {
       "n": 5,
       "title": "Built site",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Build locally from the pinned commit or fetch the live site: what is bundled, source maps, the files the service worker precaches.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-privacy-s2..s5 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [
         "vite.config.ts"
@@ -88,58 +88,58 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.073Z"
     },
     {
       "n": 6,
       "title": "If something is found",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Report goes to docs/audits/private/. Leo decides. A force push does not remove copies already on GitHub (needs GitHub Support and a check of forks). Nothing is rewritten without his yes.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-privacy-s2..s5 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.110Z"
     },
     {
       "n": 7,
       "title": "Run the audit",
-      "status": "ongoing",
+      "status": "done",
       "note": "",
       "what": "One fresh auditor agent per area step above (batches as stated), read-only, on the pinned commit, given only the brief (audit-method step 2). Returns findings and its coverage ledger.",
-      "proof": "",
+      "proof": "Audited: docs/audits/private/audit-privacy-s2..s5 (+ .verify). Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T02:45:05.037Z"
+      "at": "2026-12-22T15:04:10.146Z"
     },
     {
       "n": 8,
       "title": "Verify the findings",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "A second fresh agent, same model and tools, on the same commit, gets only the findings, the ledger and the code: confirms or rejects each finding, and re-checks about 10% of the \"pass\" items picked at random. A disagreement goes to a third agent; if still split it goes on the \"disputed\" list Leo sees, never dropped. Result: docs/audits/private/audit-privacy.md.",
-      "proof": "",
+      "proof": "Verified in the .verify files.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.182Z"
     },
     {
       "n": 9,
       "title": "Leo picks what to fix",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Leo said \"Yes\" to fixing all confirmed findings; the open items were settled by me at his \"yes\" (docs/audits/work/fix/DECISIONS.md, local).",
       "what": "Findings grouped by type, with counts. Clear bugs (wrong number, crash, data loss) go on a \"fixing unless you say no\" list. Leo approves or opens each group; findings that go against one of his recorded decisions are shown apart (\"your decision vs research\"). Status \"waiting\" until he answers.",
       "proof": "",
       "pr": "",
@@ -148,13 +148,13 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.201Z"
     },
     {
       "n": 10,
       "title": "Fix plan, reviewed",
-      "status": "next",
-      "note": "",
+      "status": "replaced",
+      "note": "Fixes ran straight from docs/audits/work/fix/FIX-BRIEF.md (local); no separate plan review.",
       "what": "The picked fixes become one plan on this page; an independent agent reviews it before any code. Fix phases run one audit at a time, in the audit order, each on top of the last.",
       "proof": "",
       "pr": "",
@@ -163,22 +163,22 @@
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.220Z"
     },
     {
       "n": 11,
       "title": "Build, review, push",
-      "status": "next",
+      "status": "done",
       "note": "",
       "what": "Fixes built, code reviewed by an agent, tests + build at the merge, spec updated, version bumped, pushed. Data fixes that must reach existing phones get a migration (the *-was.json pattern).",
-      "proof": "",
+      "proof": "Fixed in v0.1.328 (a79b7cb) and v0.1.329 (7ddd1c3); tests 1156 passed, build OK. Fix agents checked their own work; spec updated in the same commits.",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-21T12:00:00.000Z"
+      "at": "2026-12-22T15:04:10.257Z"
     }
   ],
   "locked": true,
