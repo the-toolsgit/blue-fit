@@ -1,4 +1,4 @@
-// Drop sets (Nov 24 2026, Leo; plan: docs/plans/drop-sets.md). Right after the last working set, lower the weight and
+// Drop sets (Nov 24 2026, Leo). Right after the last working set, lower the weight and
 // keep going with no rest. Similar growth to normal sets in less time (Sødal 2023 meta-analysis; Fink 2018); counts ½
 // set toward weekly sets (core/volume.ts volumeShare).
 import { failureEligible } from "./failure";

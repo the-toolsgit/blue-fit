@@ -1,7 +1,7 @@
 // Progress series for charts. All inputs are finished sessions; pure functions.
 import { epley } from "./oneRm";
 import { entryVolume } from "./records";
-import { MUSCLE_GROUPS, type Exercise, type MuscleGroup, type Session } from "./types";
+import { type Exercise, type Session } from "./types";
 import { addDays, weekStart } from "./util";
 import { countsForLoad, countsForVolume, sessionsVolume, tonnage, type GroupTotals } from "./volume";
 
@@ -126,31 +126,4 @@ export function weeklyTotals(sessions: Session[], exMap: Map<string, Exercise>, 
   return out;
 }
 
-/** Average weekly sets per group over the weeks given (all weeks count, including empty ones). */
-export function averageSets(weeks: WeekTotals[]): GroupTotals {
-  const t = Object.fromEntries(MUSCLE_GROUPS.map((m) => [m.id, 0])) as GroupTotals;
-  if (!weeks.length) return t;
-  for (const w of weeks) for (const m of MUSCLE_GROUPS) t[m.id] += w.sets[m.id];
-  for (const m of MUSCLE_GROUPS) t[m.id] = Math.round((t[m.id] / weeks.length) * 10) / 10;
-  return t;
-}
-
-/**
- * Training frequency: average number of workouts per week in which the group got
- * at least one direct (weight 1) working/failure set.
- */
-export function muscleFrequency(sessions: Session[], exMap: Map<string, Exercise>, weekCount: number): Record<MuscleGroup, number> {
-  const f = Object.fromEntries(MUSCLE_GROUPS.map((m) => [m.id, 0])) as Record<MuscleGroup, number>;
-  for (const s of sessions) {
-    const hit = new Set<MuscleGroup>();
-    for (const e of s.entries) {
-      const ex = exMap.get(e.exerciseId);
-      if (!ex || !e.sets.some((x) => x.done && countsForVolume(x.type))) continue;
-      ex.volume.filter((v) => v.weight === 1).forEach((v) => hit.add(v.group));
-    }
-    hit.forEach((g) => f[g]++);
-  }
-  if (weekCount > 0) for (const m of MUSCLE_GROUPS) f[m.id] = Math.round((f[m.id] / weekCount) * 10) / 10;
-  return f;
-}
 

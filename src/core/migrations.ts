@@ -117,7 +117,7 @@ export const MIGRATIONS: Migration[] = [
     },
   },
   {
-    // Nov 17 2026: ★ by the library rule (docs/plans/exercise-library.md), Leo agreed: calf raises, Kelso shrug,
+    // Nov 17 2026: ★ by the library rule (spec §5.20), Leo agreed: calf raises, Kelso shrug,
     // single-arm cable lat pulldown, single-arm DB row. Built-in exercises only.
     id: "2026-11-17-library-heavy",
     run(d) {

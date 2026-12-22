@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSeed } from "./seed";
-import { dailyLoad, setSessionDate, setSessionDuration, weeklyStreak } from "./history";
-import { averageSets, exerciseSeries, lastChanges, muscleFrequency, rangeStart, weeklyTotals } from "./progress";
+import { dailyLoad, setSessionDate, weeklyStreak } from "./history";
+import { exerciseSeries, lastChanges, rangeStart, weeklyTotals } from "./progress";
 import { recoveryStatus } from "./recovery";
 import type { LoggedSet, Session } from "./types";
 import { weekOrder, weekStart } from "./util";
@@ -96,7 +96,6 @@ describe("editing a past workout", () => {
     expect(s.date).toBe("2026-11-04");
     expect(s.startedAt).toBe("2026-11-04T10:00:00.000Z");
     expect(s.finishedAt).toBe("2026-11-04T11:00:00.000Z");
-    expect(setSessionDuration(s, 75).finishedAt).toBe("2026-11-04T11:15:00.000Z");
   });
 });
 
@@ -110,15 +109,12 @@ describe("progress series", () => {
     expect(p[0].volume).toBe(1660);
     expect(p[1].e1rm).toBe(140);
   });
-  it("weekly totals include empty weeks; averages and frequency", () => {
+  it("weekly totals include empty weeks", () => {
     const w = weeklyTotals(hist, exMap, rangeStart("4w", "2026-11-16"), "2026-11-16");
     expect(w.map((x) => x.weekStart)).toEqual(["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16"]);
     expect(w[1].sets.quads).toBe(2);
     expect(w[1].sets.adductors).toBe(1);
     expect(w[1].tonnage).toBe(3320); // leg press is logged per side: both sides count
-    expect(averageSets(w).quads).toBe(0.8); // 3 / 4 weeks = 0.75 → 0.8
-    expect(muscleFrequency(hist, exMap, 4).quads).toBe(0.5);
-    expect(muscleFrequency(hist, exMap, 4).adductors).toBe(0);
   });
   it("range starts", () => {
     expect(rangeStart("12w", "2026-11-16")).toBe("2026-08-31");

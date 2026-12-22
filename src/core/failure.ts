@@ -2,7 +2,7 @@
 // last working set to failure; the user's on/off choice in Edit plan always wins. Pure and framework-free.
 // Evidence: growth rises as sets end closer to failure (Robinson 2024); true failure adds little over stopping just
 // short and costs more fatigue (Refalo 2023); failure needs roughly 24–48 h more recovery (Morán-Navarro 2017).
-// Numbers marked *judgment* are our own reasoning. Plan: docs/plans/failure-strategy.md.
+// Numbers marked *judgment* are our own reasoning. Rules: spec §5.
 import { muscleLabel, type Exercise, type Goal, type MuscleGroup, type ProfileDraft, type Routine, type RoutineDay, type Session, type Settings, type Slot, type VolumeTarget } from "./types";
 import { countsForVolume, isFocus, planVolume, slotVolumeSets, volumeShare } from "./volume";
 import { HARD_SETS, MAX_SESSION_SETS } from "./workoutCheck";

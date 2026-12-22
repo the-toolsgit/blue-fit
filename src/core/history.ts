@@ -125,7 +125,3 @@ export function setSessionDate(s: Session, date: string): Session {
   return { ...s, date, startedAt: shift(s.startedAt)!, finishedAt: shift(s.finishedAt) };
 }
 
-/** Change a finished workout's duration (minutes) by moving its finish time. */
-export function setSessionDuration(s: Session, minutes: number): Session {
-  return { ...s, finishedAt: new Date(Date.parse(s.startedAt) + Math.max(0, minutes) * 60_000).toISOString() };
-}

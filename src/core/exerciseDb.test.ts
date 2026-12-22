@@ -1,15 +1,13 @@
-// Checks for the exercise database (src/core/seed/exercise-db/*.json), docs/plans/exercise-database.md §5.
+// Checks for the exercise database (src/core/seed/exercise-db/*.json), spec §5.25.
 import { describe, expect, it } from "vitest";
 import { buildFigure, TEMPLATES } from "./figure/templates";
 import { tempoPhases } from "./figure/tempo";
 import { MUSCLE_DB } from "./muscles";
-import libraryData from "./seed/library.json";
 import planData from "./seed/exercises.json";
 
 const mods = import.meta.glob("./seed/exercise-db/*.json", { eager: true }) as Record<string, { default: any[] }>;
 const files = Object.keys(mods).map((k) => k.split("/").pop()!);
 const all: any[] = Object.entries(mods).flatMap(([k, m]) => m.default.map((e: any) => ({ ...e, _file: k.split("/").pop() })));
-const library = (libraryData as any).exercises as any[];
 const plan = planData as any[];
 const EQUIPMENT = ["barbell", "dumbbell", "cable", "machine", "plateMachine", "smith", "fixedBar", "bodyweight", "other"];
 const angles = new Map(MUSCLE_DB.map((m) => [m.id, m.angles.map((a) => a.name)]));
@@ -25,7 +23,7 @@ describe("exercise database", () => {
   it("every old id of the covered muscles still resolves (id or formerIds)", () => {
     const covered = new Set(files.map((f) => f.replace(".json", "")));
     const known = new Set(all.flatMap((e) => [e.id, ...(e.formerIds ?? [])]));
-    const old = [...library, ...plan].filter((e) => covered.has(e.volume?.find((v: any) => v.weight === 1)?.group));
+    const old = [...plan].filter((e) => covered.has(e.volume?.find((v: any) => v.weight === 1)?.group));
     // Reverse curls moved to biceps from forearms; pullovers to back from chest: those are checked in their own phase
     for (const e of old) if (covered.has(e.volume.find((v: any) => v.weight === 1).group)) expect(known, e.id).toContain(e.id);
   });

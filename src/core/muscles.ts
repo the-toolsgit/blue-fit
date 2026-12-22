@@ -1,5 +1,5 @@
 // The muscle database (seed/muscles.json): one place for everything the app knows about each muscle. The Plan check,
-// recovery, weekly target suggestions and the muscle page (scripts/muscle-doc.ts) all read it. Pure and framework-free.
+// recovery, weekly target suggestions all read it. Pure and framework-free.
 import db from "./seed/muscles.json";
 import type { MuscleGroup } from "./types";
 

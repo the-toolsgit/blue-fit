@@ -1,5 +1,5 @@
 {
-  "_about": "Blue Fit muscle database. One entry per muscle group the app tracks (ids match MuscleGroup in src/core/types.ts). The app reads this file (src/core/muscles.ts). Exercise lists are not stored here: they come from the exercise library (src/core/seed/library.json, each exercise's `volume`), so the exercise database links to this file by muscle id. Evidence tags: R = research, C = coaching practice, J = our call (judgment). Sets are per week, sets that hit the muscle only partly count as half.",
+  "_about": "Blue Fit muscle database. One entry per muscle group the app tracks (ids match MuscleGroup in src/core/types.ts). The app reads this file (src/core/muscles.ts). Exercise lists are not stored here: they come from the exercise database (src/core/seed/exercise-db/, each exercise's `volume`), so the exercise database links to this file by muscle id. Evidence tags: R = research, C = coaching practice, J = our call (judgment). Sets are per week, sets that hit the muscle only partly count as half.",
   "rules": {
     "maxSetsPerWorkout": {
       "value": 11,

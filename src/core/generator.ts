@@ -684,7 +684,7 @@ export function generatePlan(input: GenInput): RoutineDay[] {
 }
 
 /**
- * Step 8f of generatePlan: drop sets where time is short (Leo, Nov 24 2026; docs/plans/drop-sets.md). Runs last, once
+ * Step 8f of generatePlan: drop sets where time is short (Leo, Nov 24 2026; spec §5.19b). Runs last, once
  * every exercise, set and rep range is in place, so no earlier step sees or undoes them. Only on eligible slots
  * (dropSlotOk), one per exercise, never past a ceiling or 11 sets a workout.
  *  1. A day still over its length: 3+ set exercises become one set fewer + a drop set (≈ 2¼ min saved, ½ set lost

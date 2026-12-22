@@ -1,4 +1,4 @@
-// Joins the exercise database (built-in) with the exercises saved on the phone. Plan: docs/plans/app-reads-exercise-db.md.
+// Joins the exercise database (built-in) with the exercises saved on the phone.
 // Phone exercises win on name, text, volume, figure; for the app's own (not custom) exercises the tags always come
 // from the database. Database-only exercises are listed for picking; picking one saves a full copy on the phone.
 import { muscleLabel, type Exercise, type Goal } from "./types";

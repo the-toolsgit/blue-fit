@@ -58,7 +58,7 @@ const LOWER = new Set(["Smith Squat","Leg Extension","Prone Leg Curl","Hip Adduc
 /** ★ in the plan but not a heavy lift (Leo, Nov 17 2026): small single-joint move, can't be loaded like a row or press. */
 const NOT_HEAVY = new Set(["db-hammer-curl"]);
 /** Not ★ in the plan but ★ by the library rule (Leo, Nov 17 2026): calf raises, shrugs, one-arm rows/pulldowns. */
-/** Multi-joint plan exercises (as in the exercise library, src/core/seed/library.json). */
+/** Multi-joint plan exercises (as in the exercise database). */
 const COMPOUND = new Set(["t-bar-reverse-row", "single-arm-cable-lat-pulldown", "single-arm-db-row", "machine-shoulder-press", "smith-squat", "wide-grip-lat-pulldown", "cable-seated-row", "machine-dip", "leg-press"]);
 const HEAVY = new Set(["standing-calf-raise", "seated-calf-raise", "kelso-shrug", "single-arm-cable-lat-pulldown", "single-arm-db-row"]);
 

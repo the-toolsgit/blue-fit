@@ -1,4 +1,4 @@
-// Spotlight (Dec 7 2026, docs/plans/focus-block.md): one or two muscles trained on every training day for 6 weeks, the
+// Spotlight (Dec 7 2026, spec §5.28): one or two muscles trained on every training day for 6 weeks, the
 // rest of the body at the low end of its targets, small muscles on Maintain. Pure and framework-free.
 import data from "./seed/spotlight.json";
 import { isTopPick, tierPoints } from "./catalog";

@@ -1,4 +1,4 @@
-// Movement templates for the exercise database (docs/plans/exercise-database.md §3): one figure per movement, built
+// Movement templates for the exercise database (spec §5.25): one figure per movement, built
 // with the figure engine, plus a pure builder that adds an exercise's adjustments and equipment. Pose A is always where
 // the tempo's first move starts (startsAt "A"), so the animation follows the tempo text. Pure and framework-free.
 import type { FigureSpec } from "../types";
