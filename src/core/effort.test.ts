@@ -19,7 +19,9 @@ describe("effort check", () => {
   });
   it("uses a manual failure set, and ignores the pick on a deload", () => {
     expect(effortGap(entry([set("a", 50, 8), set("b", 50, 12, "failure")], false))?.sets).toEqual([1]);
-    expect(effortLine(effortGap(entry([set("a", 50, 8), set("b", 50, 11), set("c", 50, 12)]))!)).toBe("Failure at 12 reps. Go from 8 to 10 reps on set 1 to stay a couple short of failure.");
+    expect(effortGap(entry([set("a", 50, 8), set("b", 50, 11), set("c", 50, 12)]))).toBeNull(); // best set (11) within 2 of failure
+    expect(effortGap(entry([set("a", 50, 10), set("b", 50, 11), set("c", 50, 11), set("d", 50, 13)]))).toBeNull(); // Leo, Dec 22 2026
+    expect(effortLine(effortGap(entry([set("a", 50, 8), set("b", 50, 9), set("c", 50, 12)]))!)).toBe("Failure at 12 reps. Go from 8 or 9 to 10 reps to stay a couple short of failure.");
     expect(effortGap(entry([set("a", 50, 8), set("b", 50, 12)]), true)).toBeNull();
   });
   it("the beat-last-time hint uses the effort target", async () => {

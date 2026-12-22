@@ -40,6 +40,9 @@ export function effortGap(e: SessionEntry, deload = false): EffortGap | null {
   if (!f || f.reps == null || f.weight == null) return null;
   const work = e.sets.filter(isWork);
   const before = work.slice(0, work.indexOf(f));
+  // Judged by the best earlier set at that weight: within 2 reps of failure, nothing is flagged (Leo, Dec 22 2026)
+  const best = Math.max(-Infinity, ...before.filter((x) => x.done && x.reps != null && x.weight === f.weight).map((x) => x.reps!));
+  if (f.reps - best <= REPS_LEFT_MAX) return null;
   const bad = before.flatMap((x, i) => (x.done && x.reps != null && x.weight === f.weight && f.reps! - x.reps > REPS_LEFT_MAX ? [{ n: i + 1, left: f.reps! - x.reps }] : []));
   if (!bad.length) return null;
   const lefts = bad.map((b) => b.left);
