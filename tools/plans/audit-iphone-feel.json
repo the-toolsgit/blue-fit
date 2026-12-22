@@ -101,17 +101,17 @@
     {
       "n": 7,
       "title": "Real iPhone pass",
-      "status": "waiting",
+      "status": "done",
       "note": "Needs Leo on a real iPhone.",
       "what": "Leo tries the short list of findings that only a real phone can confirm.",
-      "proof": "",
+      "proof": "Leo on his iPhone, 22 Dec 2026: Save in the New exercise sheet stays above the keyboard; tab bar icons readable over content; Add N in the picker was behind the keyboard, fixed in v0.1.331 (keyboard closes on tick or Search). Swipe hint with Reduce Motion not tried (it shows once only).",
       "pr": "",
       "files": [],
       "features": [],
       "tests": [],
       "docs": [],
       "changes": [],
-      "at": "2026-12-22T15:04:12.684Z"
+      "at": "2026-12-22T15:14:56.886Z"
     },
     {
       "n": 8,
