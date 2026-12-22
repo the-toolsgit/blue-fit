@@ -971,6 +971,22 @@ export const MIGRATIONS: Migration[] = [
     id: "2026-12-22-bent-over-pulley-tower",
     run: (d) => replaceAppFigures(d, { "bent-over-low-pulley-side-lateral": { was: ["f4msj"], figure: withPlates(buildFigure("reverse-fly-bent", { equipmentProp: "cable" }), "cable") as Exercise["figure"] } }),
   },
+  {
+    // Dec 22 2026 (Leo): no other made-up pulleys either: each cable figure draws its tower at the pulley (no floor or
+    // mid-air beam over to a post). Phone copies still on the old figure get the new one.
+    id: "2026-12-22-pulleys-on-towers",
+    run(d) {
+      const list: [string, string, string, FigureAdjust][] = [
+        ["incline-cable-curl", "ivv6qc", "curl-incline", { bench: "incline", equipmentProp: "cable" }],
+        ["flat-bench-cable-flyes", "1qjjo2k", "fly-lying", { equipmentProp: "cable" }],
+        ["incline-cable-flye", "xor8p2", "fly-lying", { equipmentProp: "cable", bench: "incline" }],
+        ["cable-press-around", "1rymb2d", "press-around", { oneArm: true }],
+        ["front-cable-raise", "hwnz3u", "front-raise", { equipmentProp: "cable" }],
+        ["cable-seated-lateral-raise", "18kvodz", "reverse-fly-bent", { seated: true, equipmentProp: "cable" }],
+      ];
+      return replaceAppFigures(d, Object.fromEntries(list.map(([id, was, t, adj]) => [id, { was: [was], figure: withPlates(buildFigure(t, adj), "cable") as Exercise["figure"] }])));
+    },
+  },
 ];
 
 /** Built-in exercise fields as [fingerprint of an earlier app value, new value] (seed/builtin-updates.json,

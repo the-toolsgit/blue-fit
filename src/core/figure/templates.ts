@@ -126,7 +126,7 @@ export const TEMPLATES: Record<string, Template> = {
   "curl-standing": T({ base: { ua: 0 }, A: { fa: 0 }, B: { fa: 145 }, props: [] }, { joint: "ha", dir: "up" }, "db", [84, 100]),
   "curl-hammer": T({ base: { ua: 0 }, A: { fa: 0 }, B: { fa: 145 }, props: [] }, { joint: "ha", dir: "up" }, "db", [84, 100]),
   "curl-cable-standing": T({ base: { ua: 0, t: -4 }, A: { fa: 10 }, B: { fa: 145 }, props: [] }, { joint: "ha", dir: "up" }, "cable", [84, 100]),
-  "curl-incline": { ...T({ base: { hx: 52, hy: 80, t: -45, th: 88, sh: 0, ua: -5 }, A: { fa: -5 }, B: { fa: 140 }, props: [{ line: [49, 85, 25, 61] }, { line: [48, 84, 70, 85] }, { line: [58, 85, 58, 104] }] }, { joint: "ha", dir: "up" }, "db", [34, 104]), post: false },
+  "curl-incline": { ...T({ base: { hx: 52, hy: 80, t: -45, th: 88, sh: 0, ua: -5 }, A: { fa: -5 }, B: { fa: 140 }, props: [{ line: [49, 85, 25, 61] }, { line: [48, 84, 70, 85] }, { line: [58, 85, 58, 104] }] }, { joint: "ha", dir: "up" }, "db", [34, 104]) },
   "curl-bayesian": T({ base: { t: 6, ua: -28, th: 14, sh: -6 }, A: { fa: -28 }, B: { fa: 115 }, props: [{ leg2: [46, 104], kd: 90 }] }, { joint: "ha", dir: "up" }, "cable", [16, 84]),
   // Upper arm flat on the pad (pad top at the armpit), sitting on the seat
   "curl-preacher": T({ base: { hx: 45, hy: 78, t: 12, th: 88, sh: 0, ua: 45 }, A: { fa: 60 }, B: { fa: 165 }, props: [{ line: [50, 47, 70, 67] }, { line: [66, 67, 66, 104] }, ln(34, 82, 56, 82), ln(45, 82, 45, 104)] }, { joint: "ha", dir: "up" }, "db", [100, 100]),
@@ -161,7 +161,7 @@ export const TEMPLATES: Record<string, Template> = {
   "lateral-raise-cable": T({ v: "f", base: { L: { ua: 45, fa: 45 }, cx: 60 }, A: { ua: -30, fa: -32 }, B: { ua: 90, fa: 92 }, props: [{ line: [22, -14, 22, 104] }, { line: [16, 104, 30, 104] }, { cable: [22, 96], to: "haR" }] }, { joint: "haR", dir: "up" }, "none"),
   "lateral-raise-lean-away": T({ v: "f", base: { cx: 36, la: 0, sa: 0, hw: 1.5, rot: 20, L: { ua: 22, fa: 22 } }, A: { ua: -10, fa: -10 }, B: { ua: 98, fa: 98 }, props: [{ line: [28, -14, 28, 104] }, { line: [22, 104, 36, 104] }, { cable: [28, 96], to: "haR" }] }, { joint: "haR", dir: "up" }, "none"),
   // Cable version: low pulley behind, facing away, the cable running back between the legs
-  "front-raise": { ...T({ base: { ua: 0 }, A: { ua: 0, fa: 0 }, B: { ua: 95, fa: 95 }, props: [] }, { joint: "ha", dir: "up" }, "db", [34, 102]), post: 30 },
+  "front-raise": { ...T({ base: { ua: 0 }, A: { ua: 0, fa: 0 }, B: { ua: 95, fa: 95 }, props: [] }, { joint: "ha", dir: "up" }, "db", [34, 102]) },
   // Plate held at 3 and 9 o'clock, raised from the waist to eye height
   "front-raise-plate": T({ base: {}, A: { ua: 10, fa: 10 }, B: { ua: 110, fa: 110 }, props: [{ perp: "ha", ang: 0, len: 12 }] }, { joint: "ha", dir: "up" }, "none"),
   "upright-row": { ...T({ v: "f", base: {}, A: { ua: 6, fa: 6, al: 1 }, B: { ua: 100, fa: -35, al: 0.8 }, props: [] }, { joint: "haR", dir: "up" }, "bar", [60, 104]), post: false },
@@ -344,7 +344,7 @@ export const TEMPLATES: Record<string, Template> = {
   // Lean-in cable raise: post and low pulley on the working side, body leaning toward the free hand's post
   "lateral-raise-lean-in-cable": T({ v: "f", base: { cx: 52, la: 0, sa: 0, hw: 1.5, rot: -14, L: { ua: 29, fa: 29 } }, A: { ua: -20, fa: -22 }, B: { ua: 92, fa: 92 }, props: [{ line: [12, -14, 12, 104] }, { line: [6, 104, 18, 104] }, { cable: [12, 96], to: "haR" }] }, { joint: "haR", dir: "up" }, "none"),
   // Lying fly (flat bench): arms up over the chest, then open wide (side view: the arms drop and shorten as they go out)
-  "fly-lying": { ...T({ base: { hx: 70, hy: 72, t: -90, th: 70, sh: 0 }, A: { ua: 180, fa: 180, al: 1, fl: 1 }, B: { ua: 190, fa: 205, al: 0.3, fl: 0.45 }, props: [{ line: [28, 80, 82, 80] }, { line: [44, 80, 44, 104] }, { db: "ha" }] }, { joint: "ha", dir: "down" }, "none", [30, 104]), post: false },
+  "fly-lying": { ...T({ base: { hx: 70, hy: 72, t: -90, th: 70, sh: 0 }, A: { ua: 180, fa: 180, al: 1, fl: 1 }, B: { ua: 190, fa: 205, al: 0.3, fl: 0.45 }, props: [{ line: [28, 80, 82, 80] }, { line: [44, 80, 44, 104] }, { db: "ha" }] }, { joint: "ha", dir: "down" }, "none", [30, 104]) },
   // Standing front raise all the way overhead
   "front-raise-full": T({ base: {}, A: { ua: 0, fa: 0 }, B: { ua: 170, fa: 170 }, props: [] }, { joint: "ha", dir: "up" }, "db", [86, 100]),
   // Chest on an incline bench, arms hanging, raised out to the sides (drawn like reverse-fly-bent)
@@ -352,7 +352,7 @@ export const TEMPLATES: Record<string, Template> = {
   // Face down on a flat bench (variant for bench: "flat")
   "reverse-fly-prone-flat": T({ base: { hx: 68, hy: 58, t: -90, th: 90, sh: 90, nofoot: 1 }, A: { ua: 0, fa: 0, al: 1, fl: 1 }, B: { ua: -20, fa: -20, al: 0.25, fl: 0.25 }, props: [{ line: [40, 66, 104, 66] }, { line: [48, 66, 48, 104] }, { line: [96, 66, 96, 104] }] }, { joint: "ha", dir: "up" }, "db"),
   // Seated on a bench end, chest on the thighs, arms from under the knees out to the sides (variant for seated)
-  "reverse-fly-bent-seated": { ...T({ base: { hx: 40, hy: 76, t: 72, th: 88, sh: 0 }, A: { ua: 0, fa: 0, al: 1, fl: 1 }, B: { ua: -80, fa: -80, al: 0.7, fl: 0.7 }, props: [{ line: [26, 80, 50, 80] }, { line: [36, 80, 36, 104] }] }, { joint: "ha", dir: "up" }, "db", [76, 104]), post: 112 },
+  "reverse-fly-bent-seated": { ...T({ base: { hx: 40, hy: 76, t: 72, th: 88, sh: 0 }, A: { ua: 0, fa: 0, al: 1, fl: 1 }, B: { ua: -80, fa: -80, al: 0.7, fl: 0.7 }, props: [{ line: [26, 80, 50, 80] }, { line: [36, 80, 36, 104] }] }, { joint: "ha", dir: "up" }, "db", [76, 104]) },
   // Seated cable row to the neck, elbows high and wide
   "row-rear-delt-seated": T({ base: { hx: 40, hy: 88, th: 85, sh: 85, t: 0 }, A: { ua: 90, fa: 90, al: 1, fl: 1 }, B: { ua: 90, fa: 170, al: 0.3, fl: 0.75 }, props: [tower(118), { line: [20, 92, 50, 92] }, { line: [93, 70, 93, 95] }, { cable: [118, 52], to: "ha" }] }, { joint: "ha", dir: "toward" }, "none"),
   // Back extension starting at the top: body straight in line with the bench, then hinge down
@@ -430,7 +430,7 @@ export const TEMPLATES: Record<string, Template> = {
   // Seated cable fly (variant for seated): pulleys at shoulder height on both sides
   "fly-cable-seated": T({ v: "f", base: { hy: 66, lf: 0.45, la: 12, sa: 4, ua: 92, fa: 92 }, A: { al: 1, fl: 1 }, B: { al: -0.3, fl: -0.3 }, props: [tower(114), tower(6), { line: [44, 68, 76, 68] }, { cable: [114, 32], to: "haR" }, { cable: [6, 32], to: "haL" }] }, { joint: "haR", dir: "toward" }, "none"),
   // Cable press-around (front view): one hand from beside the chest, forward and across past the middle
-  "press-around": T({ v: "f", base: { L: { ua: 4, fa: 4 } }, A: { ua: 35, fa: 165, al: 0.7, fl: 0.6 }, B: { ua: -75, fa: -80, al: 0.6, fl: 0.6 }, props: [ln(84, 14, 110, 14), tower(110), { cable: [84, 14], to: "haR" }] }, { joint: "haR", dir: "toward" }, "none"),
+  "press-around": T({ v: "f", base: { L: { ua: 4, fa: 4 } }, A: { ua: 35, fa: 165, al: 0.7, fl: 0.6 }, B: { ua: -75, fa: -80, al: 0.6, fl: 0.6 }, props: [tower(84), { cable: [84, 14], to: "haR" }] }, { joint: "haR", dir: "toward" }, "none"),
   // Push-ups: hands on a bench (incline), feet on a bench (decline), hands on blocks (deficit)
   // Hands on the bench under the shoulders at the bottom: arms straight at the top, chest to the hands
   "pushup-incline": T({ base: { anchor: 1, ax: 102 }, A: { th: 42, sh: 42, t: -42 }, B: { th: 62, sh: 62, t: -62 }, props: [{ line: [20, 81, 48, 81] }, { line: [24, 81, 24, 104] }, { line: [44, 81, 44, 104] }, { hold: [34, 80], kd: 135 }] }, { joint: "sh", dir: "down" }, "none"),
@@ -531,8 +531,8 @@ export const TEMPLATES: Record<string, Template> = {
   "sit-up-decline": T({ base: { hx: 64, hy: 76, th: 125, sh: 70, ua: 150, fa: 230 }, A: { t: -114, ub: 0 }, B: { t: -10, ub: 30 }, props: [{ line: [20, 103, 96, 69] }, { line: [82, 75, 82, 104] }, { pad: "an" }, { hold: "chest", kd: 120 }, { pad: "ha", r: 5 }] }, { joint: "sh", dir: "up" }, "none"),
   // ── Audit fixes (Dec 22 2026): variants the adjustments asked for but that did not exist ──
   // Incline / decline flyes: the press-incline / press-decline bench and body, the fly arms (opening out toward the viewer)
-  "fly-lying-incline": { ...T({ base: { hx: 66, hy: 80, t: -55, th: 88, sh: 0 }, A: { ua: 150, fa: 150, al: 1, fl: 1 }, B: { ua: 160, fa: 175, al: 0.3, fl: 0.45 }, props: [{ line: [64, 86, 34, 64] }, { line: [62, 84, 82, 84] }, { line: [66, 86, 66, 104] }, { db: "ha" }] }, { joint: "ha", dir: "down" }, "none", [30, 104]), post: false },
-  "fly-lying-decline": { ...T({ base: { hx: 50, hy: 61, t: -110, th: 60, sh: 0 }, A: { ua: 185, fa: 185, al: 1, fl: 1 }, B: { ua: 195, fa: 210, al: 0.3, fl: 0.45 }, props: [{ line: [16, 80, 62, 66] }, { line: [36, 74, 36, 104] }, { pad: "an", noPlate: 1 }, { db: "ha" }] }, { joint: "ha", dir: "down" }, "none", [30, 104]), post: false },
+  "fly-lying-incline": { ...T({ base: { hx: 66, hy: 80, t: -55, th: 88, sh: 0 }, A: { ua: 150, fa: 150, al: 1, fl: 1 }, B: { ua: 160, fa: 175, al: 0.3, fl: 0.45 }, props: [{ line: [64, 86, 34, 64] }, { line: [62, 84, 82, 84] }, { line: [66, 86, 66, 104] }, { db: "ha" }] }, { joint: "ha", dir: "down" }, "none", [30, 104]) },
+  "fly-lying-decline": { ...T({ base: { hx: 50, hy: 61, t: -110, th: 60, sh: 0 }, A: { ua: 185, fa: 185, al: 1, fl: 1 }, B: { ua: 195, fa: 210, al: 0.3, fl: 0.45 }, props: [{ line: [16, 80, 62, 66] }, { line: [36, 74, 36, 104] }, { pad: "an", noPlate: 1 }, { db: "ha" }] }, { joint: "ha", dir: "down" }, "none", [30, 104]) },
   // Decline lying extension: head low, legs hooked under the roller, upper arms still, forearms bend to the forehead
   "skullcrusher-decline": T({ base: { hx: 64, hy: 61, t: -110, th: 60, sh: 0, ua: 195 }, A: { fa: 195 }, B: { fa: 320 }, props: [{ line: [30, 80, 76, 66] }, { line: [50, 74, 50, 104] }, { pad: "an", noPlate: 1 }] }, { joint: "ha", dir: "down" }, "bar"),
   // Incline bench facing away from a high pulley: arms overhead in line with the body → bar at the thighs
